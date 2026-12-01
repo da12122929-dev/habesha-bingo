@@ -211,7 +211,9 @@
       background: #10b981;
       color: #042812;
       border-color: #6ee7b7;
-      cursor: default;
+    }
+    .card-num-btn.locked {
+      cursor: not-allowed;
     }
     .card-num-btn.full-cap:not(.picked) {
       opacity: 0.55;
@@ -653,7 +655,7 @@
         <div class="wallet-box">
           <div class="pill" id="lobby-bal">0 ETB</div>
           <button class="icon-btn" type="button" onclick="goDeposit()">+</button>
-          <button class="icon-btn" type="button" onclick="location.reload()">↻</button>
+          <button class="icon-btn" type="button" onclick="refreshCurrentScreen()">↻</button>
         </div>
       </div>
 
@@ -714,7 +716,7 @@
         <div class="top-cell" onclick="toggleSound()">
           <span class="ico" id="sound-ico">🔊</span><span class="val" id="sound-txt">On</span>
         </div>
-        <div class="top-cell" onclick="resetRound()">
+        <div class="top-cell" onclick="refreshCurrentScreen()">
           <span class="ico">↻</span><span class="val">Refresh</span>
         </div>
       </div>
@@ -861,6 +863,7 @@
     const initialBal = parseFloat(params.get("bal") || "100");
     let currentBal = isNaN(initialBal) ? 100 : initialBal;
     let currentStake = 10;
+    let currentMiniGame = null;
 
     const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
 
@@ -894,6 +897,10 @@
     let aviatorMult = 1.0;
     let aviatorFlying = false;
     let aviatorCrashAt = 1.0;
+
+    function isCardSelectionLocked() {
+      return isLive || countdownActive;
+    }
 
     function computeWinForStake(stake) {
       return baseWinByStake[stake] || Math.round(stake * 1.8);
@@ -1022,11 +1029,39 @@
       refreshTopHud();
     }
 
+    /* Refresh ስትጫን ባለበት ሁኔታ አድሶ ያሳያል — ከዜሮ አይጀምርም */
+    function refreshCurrentScreen() {
+      refreshTopHud();
+      syncSoundUI();
+      const activeScreen = document.querySelector(".screen.active");
+      const activeId = activeScreen ? activeScreen.id : "screen-lobby";
+
+      if (activeId === "screen-bingo") {
+        if (isLive) {
+          document.getElementById("pre-game-view").style.display = "none";
+          document.getElementById("live-game-view").style.display = "block";
+          render75Board();
+          renderCallStage();
+          renderLiveCards();
+        } else {
+          document.getElementById("live-game-view").style.display = "none";
+          document.getElementById("pre-game-view").style.display = "block";
+          updatePreGameUI();
+        }
+      } else if (activeId === "screen-minigame") {
+        if (currentMiniGame === "chicken") renderChickenSteps();
+        else if (currentMiniGame === "keno") renderKenoGrid();
+        else if (currentMiniGame === "aviator") {
+          document.getElementById("aviator-mult").textContent = aviatorMult.toFixed(2) + "x";
+        }
+      }
+    }
+
     function openBingoStakes() {
       showScreen("screen-stakes");
     }
 
-    /* ጨዋታ እየተጫወተ ቢሆንም ባይሆንም Back ስትል ሳይቋረጥ ወደ Stakes ይመለሳል */
+    /* Back ስትል የተመረጡ ቁጥሮችን እና ጨዋታውን ሳያቋርጥ ወደ Stakes ይመለሳል */
     function leaveBingoToStakes() {
       showScreen("screen-stakes");
     }
@@ -1060,11 +1095,6 @@
     }
 
     function leaveMiniGame() {
-      if (aviatorTimer) {
-        clearInterval(aviatorTimer);
-        aviatorTimer = null;
-      }
-      aviatorFlying = false;
       showScreen("screen-lobby");
     }
 
@@ -1257,16 +1287,19 @@
     }
 
     function openMiniGame(gameKey) {
+      currentMiniGame = gameKey;
       showScreen("screen-minigame");
       document.getElementById("panel-chicken").style.display = gameKey === "chicken" ? "block" : "none";
       document.getElementById("panel-keno").style.display = gameKey === "keno" ? "block" : "none";
       document.getElementById("panel-aviator").style.display = gameKey === "aviator" ? "block" : "none";
 
-      if (gameKey === "chicken") {
+      if (gameKey === "chicken" && chickenStep === 0 && !chickenBust) {
         resetChickenGame();
+      } else if (gameKey === "chicken") {
+        renderChickenSteps();
       } else if (gameKey === "keno") {
-        resetKeno();
-      } else if (gameKey === "aviator") {
+        renderKenoGrid();
+      } else if (gameKey === "aviator" && !aviatorFlying && aviatorMult === 1.0) {
         resetAviator();
       }
     }
@@ -1299,17 +1332,21 @@
     function render150Grid() {
       const grid = document.getElementById("cards-150-grid");
       grid.innerHTML = "";
+      const locked = isCardSelectionLocked();
       const atMax = selectedCards.length >= MAX_CARDS;
       for (let i = 1; i <= 150; i++) {
         const btn = document.createElement("div");
         const isPicked = selectedCards.includes(i);
-        btn.className = "card-num-btn" + (isPicked ? " picked" : "") + (!isPicked && atMax ? " full-cap" : "");
+        btn.className = "card-num-btn" +
+          (isPicked ? " picked" : "") +
+          (locked ? " locked" : "") +
+          (!isPicked && atMax ? " full-cap" : "");
         btn.textContent = i;
-        btn.onclick = () => addCardSelection(i);
+        btn.onclick = () => onCardGridClick(i);
         grid.appendChild(btn);
       }
-      document.getElementById("rand-x1-btn").disabled = atMax;
-      document.getElementById("rand-x2-btn").disabled = atMax;
+      document.getElementById("rand-x1-btn").disabled = locked || atMax;
+      document.getElementById("rand-x2-btn").disabled = locked || atMax;
     }
 
     function addSingleCardIfAllowed(num) {
@@ -1321,14 +1358,28 @@
       return true;
     }
 
-    function addCardSelection(num) {
-      if (isLive) return;
+    function removeSingleCard(num) {
+      const idx = selectedCards.indexOf(num);
+      if (idx === -1) return;
+      selectedCards.splice(idx, 1);
+      delete cardMatrices[num];
+      delete markedByCard[num];
+    }
+
+    /* START ከመባሉ በፊት ቁጥርን መቀየር/መሰረዝ ይቻላል፤ START ከተባለ በኋላ ይቆለፋል */
+    function onCardGridClick(num) {
+      if (isCardSelectionLocked()) {
+        alert("START ስለተባለ ቁጥር መቀየር ወይም መሰረዝ አይቻልም!");
+        return;
+      }
       if (selectedCards.includes(num)) {
-        alert("ይህ ካርድ ቀድሞ ተመርጧል — የተመረጠ ካርድ መቀየር/መሰረዝ አይቻልም፣ ተጨማሪ ብቻ መጨመር ይቻላል።");
+        removeSingleCard(num);
+        refreshTopHud();
+        updatePreGameUI();
         return;
       }
       if (!addSingleCardIfAllowed(num)) {
-        alert("በአንድ ዙር እስከ 3 ካርዶች ብቻ መያዝ ይቻላል!");
+        alert("በአንድ ዙር እስከ 3 ካርዶች ብቻ መያዝ ይቻላል! ሌላ ለመቀየር የተመረጠውን ቁጥር ተጭነው ያንሱት።");
         return;
       }
       document.getElementById("missed-round-banner").classList.remove("show");
@@ -1337,7 +1388,10 @@
     }
 
     function pickRandomCards(count) {
-      if (isLive) return;
+      if (isCardSelectionLocked()) {
+        alert("START ስለተባለ ካርድ መቀየር አይቻልም!");
+        return;
+      }
       const availableSlots = MAX_CARDS - selectedCards.length;
       if (availableSlots <= 0) {
         alert("ቀድሞ 3 ካርዶች መርጠዋል!");
@@ -1408,8 +1462,8 @@
       startBtn.classList.add("ready");
       const canAddMore = selectedCards.length < MAX_CARDS;
       statusEl.textContent = countdownActive
-        ? (canAddMore ? "45s (Can +Add)" : "45s (3/3 Full)")
-        : (canAddMore ? "Ready (Can +Add)" : "Ready (3/3 Full)");
+        ? "45s (Locked)"
+        : (canAddMore ? "Can Change (+Add)" : "3/3 (Can Change)");
       const lastCard = selectedCards[selectedCards.length - 1];
       box.innerHTML = createBingoTableHTML(lastCard);
     }
@@ -1655,10 +1709,6 @@
         clearInterval(drawTimer);
         drawTimer = null;
       }
-    }
-
-    function resetRound() {
-      enterIdleCardPicker(false);
     }
 
     function goDeposit() {
