@@ -75,6 +75,11 @@
     .bingo { background: linear-gradient(135deg, #ec4899, #7c3aed); }
     .conquer { background: linear-gradient(135deg, #15803d, #14532d); }
     .crazy8 { background: linear-gradient(135deg, #dc2626, #166534); }
+    .chicken { background: linear-gradient(135deg, #eab308, #c2410c); }
+    .keno { background: linear-gradient(135deg, #06b6d4, #1d4ed8); }
+    .mines { background: linear-gradient(135deg, #8b5cf6, #4c1d95); }
+    .aviator { background: linear-gradient(135deg, #f43f5e, #881337); }
+    .dice { background: linear-gradient(135deg, #10b981, #065f46); }
     .emoji { font-size: 26px; margin-bottom: 4px; }
     .meta {
       margin-top: 5px;
@@ -322,7 +327,7 @@
       color: #fca5a5;
     }
 
-    /* Bingo Cards Display: Always 2-column narrow slot even when 1 card is held */
+    /* Bingo Cards Display */
     .cards-showcase {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -468,6 +473,113 @@
       cursor: pointer;
     }
 
+    /* --- SCREEN 4: MINI GAMES (CHICKEN ROAD, FAST KENO & MORE) --- */
+    .mini-dark {
+      background: #0b0d12;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .mini-box {
+      background: #12151e;
+      border: 1px solid #232a3d;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .mini-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .mini-sub {
+      font-size: 13px;
+      color: #b8c0d4;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .road-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .road-tile {
+      background: #1a1f2e;
+      border: 1px solid #2f3852;
+      border-radius: 10px;
+      padding: 12px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .road-tile.safe {
+      background: #14532d;
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+    .road-tile.boom {
+      background: #7f1d1d;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .keno-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .keno-num {
+      background: #1a1f2e;
+      border: 1px solid #2d3650;
+      border-radius: 8px;
+      padding: 9px 0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .keno-num.picked {
+      background: #2563eb;
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+    .keno-num.drawn {
+      background: #10b981;
+      border-color: #6ee7b7;
+      color: #052e16;
+    }
+    .action-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-action-main {
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-action-alt {
+      background: #f59e0b;
+      color: #1f1300;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     /* Winner Modal (Green) */
     .win-modal {
       display: none;
@@ -537,33 +649,53 @@
       </div>
 
       <div class="grid-3">
-        <div class="game-card" onclick="sendOrInfo('game_ludo')">
-          <div class="thumb ludo"><div class="emoji">🎲</div>LUDO</div>
-          <div class="meta"><span>👤 10</span><span>Ludo</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_penalty')">
-          <div class="thumb penalty"><div class="emoji">⚽</div>PENALTY</div>
-          <div class="meta"><span>👤 2.6k</span><span>Penalty</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_carrom')">
-          <div class="thumb carrom"><div class="emoji">🎱</div>CARROM</div>
-          <div class="meta"><span>👤 25.9k</span><span>Carrom</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_poker')">
-          <div class="thumb poker"><div class="emoji">🃏</div>POKER</div>
-          <div class="meta"><span>👤 4</span><span>Poker</span></div>
-        </div>
         <div class="game-card" onclick="openBingoStakes()">
           <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
           <div class="meta"><span>👤 24</span><span>Bingo</span></div>
         </div>
-        <div class="game-card" onclick="sendOrInfo('game_conquer')">
+        <div class="game-card" onclick="openMiniGame('chicken')">
+          <div class="thumb chicken"><div class="emoji">🐔</div>CHICKEN ROAD</div>
+          <div class="meta"><span>👤 1.4k</span><span>Chicken Road</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('keno')">
+          <div class="thumb keno"><div class="emoji">🔢</div>FAST KENO</div>
+          <div class="meta"><span>👤 890</span><span>Fast Keno</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('ludo')">
+          <div class="thumb ludo"><div class="emoji">🎲</div>LUDO</div>
+          <div class="meta"><span>👤 10</span><span>Ludo</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('penalty')">
+          <div class="thumb penalty"><div class="emoji">⚽</div>PENALTY</div>
+          <div class="meta"><span>👤 2.6k</span><span>Penalty</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('carrom')">
+          <div class="thumb carrom"><div class="emoji">🎱</div>CARROM</div>
+          <div class="meta"><span>👤 25.9k</span><span>Carrom</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('poker')">
+          <div class="thumb poker"><div class="emoji">🃏</div>POKER</div>
+          <div class="meta"><span>👤 4</span><span>Poker</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('conquer')">
           <div class="thumb conquer"><div class="emoji">♟️</div>CONQUER</div>
           <div class="meta"><span>👤 30</span><span>Conquer</span></div>
         </div>
-        <div class="game-card" onclick="sendOrInfo('game_crazy8')">
+        <div class="game-card" onclick="openMiniGame('crazy8')">
           <div class="thumb crazy8"><div class="emoji">🃏</div>CRAZY 8</div>
           <div class="meta"><span>👤 3</span><span>Crazy 8</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('mines')">
+          <div class="thumb mines"><div class="emoji">💣</div>MINES</div>
+          <div class="meta"><span>👤 520</span><span>Mines</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('aviator')">
+          <div class="thumb aviator"><div class="emoji">✈️</div>AVIATOR</div>
+          <div class="meta"><span>👤 740</span><span>Aviator</span></div>
+        </div>
+        <div class="game-card" onclick="openMiniGame('dice')">
+          <div class="thumb dice"><div class="emoji">🎯</div>DICE</div>
+          <div class="meta"><span>👤 310</span><span>Dice</span></div>
         </div>
       </div>
     </div>
@@ -677,6 +809,48 @@
     </div>
   </div>
 
+  <!-- SCREEN 4: MINI GAMES SCREEN -->
+  <div id="screen-minigame" class="screen">
+    <div class="mini-dark">
+      <div class="mini-top">
+        <button class="icon-btn" type="button" onclick="showScreen('screen-lobby')">← Lobby</button>
+        <div class="pill" id="mini-bal">0 ETB</div>
+      </div>
+
+      <!-- CHICKEN ROAD PANEL -->
+      <div class="mini-box" id="panel-chicken" style="display:none;">
+        <div class="mini-title">🐔 Chicken Road</div>
+        <div class="mini-sub" id="chicken-status">ደረጃ በደረጃ ይራመዱ (Stake: 10 ETB)። ሲያሸንፉ "Cash Out" ይበሉ።</div>
+        <div class="road-steps" id="chicken-steps"></div>
+        <div class="action-row-2">
+          <button class="btn-action-main" type="button" onclick="stepChickenRoad()">Step Forward</button>
+          <button class="btn-action-alt" type="button" onclick="cashOutChicken()">Cash Out</button>
+        </div>
+      </div>
+
+      <!-- FAST KENO PANEL -->
+      <div class="mini-box" id="panel-keno" style="display:none;">
+        <div class="mini-title">🔢 Fast Keno</div>
+        <div class="mini-sub" id="keno-status">እስከ 5 ቁጥሮች ይምረጡ (Stake: 10 ETB) ከዚያ "Draw Keno" ይጫኑ።</div>
+        <div class="keno-grid" id="keno-grid"></div>
+        <div class="action-row-2">
+          <button class="btn-action-main" type="button" onclick="drawFastKeno()">Draw Keno</button>
+          <button class="btn-action-alt" type="button" onclick="resetKeno()">Clear</button>
+        </div>
+      </div>
+
+      <!-- OTHER GAMES PANEL -->
+      <div class="mini-box" id="panel-other" style="display:none;">
+        <div class="mini-title" id="other-game-title">🎲 Game</div>
+        <div class="mini-sub" id="other-game-desc">ጨዋታውን ለመጀመር "Play Round" ይጫኑ።</div>
+        <div class="action-row-2">
+          <button class="btn-action-main" type="button" onclick="playOtherGame()">Play Round</button>
+          <button class="btn-action-alt" type="button" onclick="resetOtherGame()">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- WINNER MODAL -->
   <div class="win-modal" id="win-modal">
     <div class="win-card-box">
@@ -723,6 +897,15 @@
     let soundEnabled = true;
     let checkAllStep = 0;
     let audioCtx = null;
+
+    /* Mini-game states */
+    let activeOtherGame = { name: "Ludo", emoji: "🎲", label: "ዳይስ ተንከባልሏል — ቁጥር: " };
+    let chickenStep = 0;
+    let chickenMult = 1.0;
+    let chickenBust = false;
+    const chickenMults = [1.3, 1.7, 2.2, 3.0, 4.5];
+    let kenoPicked = new Set();
+    let kenoDrawn = new Set();
 
     function computeWinForStake(stake) {
       return baseWinByStake[stake] || Math.round(stake * 1.8);
@@ -833,6 +1016,7 @@
       document.getElementById("top-stake").textContent = `${currentStake}`;
       document.getElementById("top-win").textContent = `${winAmt} ETB`;
       document.getElementById("top-count").textContent = `${calledNumbers.length}/75`;
+      document.getElementById("mini-bal").textContent = `${Math.round(currentBal)} ETB`;
       renderStakeButtons();
     }
 
@@ -860,6 +1044,180 @@
       enterIdleCardPicker(false);
     }
 
+    /* --- CHICKEN ROAD LOGIC --- */
+    function renderChickenSteps() {
+      const box = document.getElementById("chicken-steps");
+      box.innerHTML = chickenMults.map((m, i) => {
+        const idx = i + 1;
+        let cls = "road-tile";
+        let label = `${m}x`;
+        if (idx <= chickenStep) {
+          cls += chickenBust && idx === chickenStep ? " boom" : " safe";
+          label = chickenBust && idx === chickenStep ? "💥" : `${m}x ✓`;
+        }
+        return `<div class="${cls}">${label}</div>`;
+      }).join("");
+    }
+
+    function resetChickenGame() {
+      chickenStep = 0;
+      chickenMult = 1.0;
+      chickenBust = false;
+      document.getElementById("chicken-status").textContent = "ደረጃ በደረጃ ይራመዱ (Stake: 10 ETB)። ሲያሸንፉ 'Cash Out' ይበሉ።";
+      renderChickenSteps();
+    }
+
+    function stepChickenRoad() {
+      if (chickenBust) {
+        resetChickenGame();
+        return;
+      }
+      if (chickenStep === 0) {
+        if (currentBal < 10) {
+          document.getElementById("chicken-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
+          return;
+        }
+        currentBal -= 10;
+      }
+      if (chickenStep >= chickenMults.length) {
+        cashOutChicken();
+        return;
+      }
+      if (Math.random() < 0.28) {
+        chickenStep += 1;
+        chickenBust = true;
+        document.getElementById("chicken-status").textContent = "💥 ዶሮው ተሰናከለ! አዲስ ዙር ለመጀመር 'Step Forward' ይጫኑ።";
+        refreshTopHud();
+        renderChickenSteps();
+        return;
+      }
+      chickenStep += 1;
+      chickenMult = chickenMults[chickenStep - 1];
+      document.getElementById("chicken-status").textContent = `✅ ደረጃ ${chickenStep}/${chickenMults.length} · Multiplier: ${chickenMult}x (${Math.round(10 * chickenMult)} ETB)`;
+      refreshTopHud();
+      renderChickenSteps();
+    }
+
+    function cashOutChicken() {
+      if (chickenBust || chickenStep === 0) {
+        document.getElementById("chicken-status").textContent = "መጀመሪያ ቢያንስ 1 ደረጃ ይራመዱ።";
+        return;
+      }
+      const payout = Math.round(10 * chickenMult);
+      currentBal += payout;
+      document.getElementById("chicken-status").textContent = `🎉 Cash Out! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
+      refreshTopHud();
+      chickenStep = 0;
+      chickenMult = 1.0;
+      renderChickenSteps();
+    }
+
+    /* --- FAST KENO LOGIC --- */
+    function renderKenoGrid() {
+      const box = document.getElementById("keno-grid");
+      box.innerHTML = "";
+      for (let n = 1; n <= 32; n++) {
+        const d = document.createElement("div");
+        const isPicked = kenoPicked.has(n);
+        const isDrawn = kenoDrawn.has(n);
+        let cls = "keno-num";
+        if (isDrawn && isPicked) cls += " drawn";
+        else if (isPicked) cls += " picked";
+        d.className = cls;
+        d.textContent = n;
+        d.onclick = () => {
+          if (kenoPicked.has(n)) {
+            kenoPicked.delete(n);
+          } else {
+            if (kenoPicked.size >= 5) {
+              alert("እስከ 5 ቁጥሮች ብቻ መምረጥ ይቻላል።");
+              return;
+            }
+            kenoPicked.add(n);
+          }
+          kenoDrawn.clear();
+          renderKenoGrid();
+        };
+        box.appendChild(d);
+      }
+    }
+
+    function resetKeno() {
+      kenoPicked.clear();
+      kenoDrawn.clear();
+      document.getElementById("keno-status").textContent = "እስከ 5 ቁጥሮች ይምረጡ (Stake: 10 ETB) ከዚያ 'Draw Keno' ይጫኑ።";
+      renderKenoGrid();
+    }
+
+    function drawFastKeno() {
+      if (kenoPicked.size === 0) {
+        alert("መጀመሪያ ቢያንስ 1 ቁጥር ይምረጡ።");
+        return;
+      }
+      if (currentBal < 10) {
+        document.getElementById("keno-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
+        return;
+      }
+      currentBal -= 10;
+      const pool = Array.from({ length: 32 }, (_, i) => i + 1);
+      kenoDrawn.clear();
+      for (let i = 0; i < 8; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        kenoDrawn.add(pool.splice(idx, 1)[0]);
+      }
+      let hits = 0;
+      kenoPicked.forEach(n => {
+        if (kenoDrawn.has(n)) hits += 1;
+      });
+      const prizeMap = { 0: 0, 1: 8, 2: 20, 3: 45, 4: 90, 5: 180 };
+      const won = prizeMap[hits] || 0;
+      currentBal += won;
+      document.getElementById("keno-status").textContent = `🎯 ${hits}/${kenoPicked.size} ተመሳሰለ! ${won > 0 ? "+" + won + " ETB አሸንፈዋል።" : "ሽልማት አልወጣም።"}`;
+      refreshTopHud();
+      renderKenoGrid();
+    }
+
+    /* --- OTHER GAMES --- */
+    const otherGameMeta = {
+      ludo: { name: "🎲 Ludo", label: "ዳይስ ተንከባልሏል — ቁጥር: " },
+      penalty: { name: "⚽ Penalty", label: "ፔናልቲ ተመቷል — ውጤት: " },
+      carrom: { name: "🎱 Carrom", label: "ካሮም ተጫውቷል — ነጥብ: " },
+      poker: { name: "🃏 Poker", label: "ፖከር እጅ ተከፍቷል — ካርድ: " },
+      conquer: { name: "♟️ Conquer", label: "እንቅስቃሴ ተደርጓል — ደረጃ: " },
+      crazy8: { name: "🃏 Crazy 8", label: "Crazy 8 ካርድ ወጥቷል — ውጤት: " },
+      mines: { name: "💣 Mines", label: "ሳጥን ተከፍቷል — Multiplier: " },
+      aviator: { name: "✈️ Aviator", label: "በረራ ተጠናቋል — Multiplier: " },
+      dice: { name: "🎯 Dice", label: "ዳይስ ተጣለ — ውጤት: " }
+    };
+
+    function openMiniGame(gameKey) {
+      stopAllTimers();
+      showScreen("screen-minigame");
+      document.getElementById("panel-chicken").style.display = gameKey === "chicken" ? "block" : "none";
+      document.getElementById("panel-keno").style.display = gameKey === "keno" ? "block" : "none";
+      document.getElementById("panel-other").style.display = (gameKey !== "chicken" && gameKey !== "keno") ? "block" : "none";
+
+      if (gameKey === "chicken") {
+        resetChickenGame();
+      } else if (gameKey === "keno") {
+        resetKeno();
+      } else {
+        activeOtherGame = otherGameMeta[gameKey] || { name: "🎲 Game", label: "ውጤት: " };
+        document.getElementById("other-game-title").textContent = activeOtherGame.name;
+        document.getElementById("other-game-desc").textContent = "ጨዋታውን ለመጀመር 'Play Round' ይጫኑ።";
+      }
+    }
+
+    function playOtherGame() {
+      const val = (Math.random() * 2.5 + 1.1).toFixed(2);
+      document.getElementById("other-game-desc").textContent = activeOtherGame.label + val + "x";
+    }
+
+    function resetOtherGame() {
+      document.getElementById("other-game-desc").textContent = "ጨዋታውን ለመጀመር 'Play Round' ይጫኑ።";
+    }
+
+    /* --- BINGO LOGIC --- */
     function buildMatrix(cardNum) {
       const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
       let seed = cardNum * 131 + currentStake * 19;
@@ -1253,16 +1611,6 @@
         } catch (e) {}
       }
       alert("Deposit በቦቱ ውስጥ ይከፈታል።");
-    }
-
-    function sendOrInfo(actionName) {
-      if (tg && typeof tg.sendData === "function") {
-        try {
-          tg.sendData(JSON.stringify({ action: actionName }));
-          return;
-        } catch (e) {}
-      }
-      alert("Selected: " + actionName);
     }
 
     syncSoundUI();
