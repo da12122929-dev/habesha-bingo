@@ -25,6 +25,11 @@ TOTAL_SEATS = 24
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
 
+TELEBIRR_NUMBER = "0935003385"
+CBE_ACCOUNT = "1000716855458"
+RECEIVER_NAME = "Daniel Gebreslase"
+MIN_DEPOSIT = 20
+
 occupied_seats = {10: 0, 20: 0, 50: 0, 100: 0}
 user_balances = {}
 
@@ -59,9 +64,21 @@ def main_reply_menu(user_id: int) -> ReplyKeyboardMarkup:
         [
             [KeyboardButton("🎮 Open Habesha Games", web_app=WebAppInfo(url=url))],
             [KeyboardButton("🪑 24 Seats & Win"), KeyboardButton("💰 Balance")],
+            [KeyboardButton("💳 Deposit (20+ ETB)"), KeyboardButton("💸 Withdraw")],
             [KeyboardButton("➕ Join Seat (+1)"), KeyboardButton("🔄 Reset Seats")],
         ],
         resize_keyboard=True,
+    )
+
+
+def payment_options_text(bal: int) -> str:
+    return (
+        f"💳 **የክፍያ አማራጮች (ዝቅተኛ {MIN_DEPOSIT} ETB)**\n"
+        f"💰 የአሁኑ ባላንስ: **{bal} ETB**\n\n"
+        f"📱 **Telebirr:** `{TELEBIRR_NUMBER}`\n"
+        f"🏦 **CBE:** `{CBE_ACCOUNT}`\n"
+        f"👤 **ስም:** {RECEIVER_NAME}\n\n"
+        f"ገንዘብ ከላኩ በኋላ (ቢያንስ {MIN_DEPOSIT} ETB) የክፍያ ማረጋገጫ ኮድ (Transaction ID) ወይም Screenshot እዚህ ይላኩ።"
     )
 
 
@@ -89,10 +106,10 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     bal = get_balance(user.id)
     text = (
-        f"ሰላም {user.first_name}! ወደ **Habesha Games (24 Seats Bingo)** እንኳን ደህና መጡ።\n\n"
+        f"ሰላም {user.first_name}! ወደ **Habesha Games** እንኳን ደህና መጡ።\n\n"
         f"💳 ባላንስ: **{bal} ETB**\n"
-        f"🪑 አጠቃላይ መቀመጫ: **{TOTAL_SEATS} Seats** በእያንዳንዱ Stake\n"
-        f"🏆 አንድ ሰው ሲቀመጥ በ Stake መጠን (`+10`, `+20`, `+50`, `+100`) `Win:` ይጨምራል።"
+        f"🎲 ጨዋታዎች: **BINGO & LUDO**\n"
+        f"🪑 አጠቃላይ መቀመጫ: **{TOTAL_SEATS} Seats** በእያንዳንዱ Bingo Stake"
     )
     await update.message.reply_text(
         text,
@@ -109,6 +126,20 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     if msg == "💰 Balance":
         await update.message.reply_text(
             f"💳 የአሁኑ ባላንስ: **{bal} ETB**",
+            parse_mode="Markdown",
+            reply_markup=main_reply_menu(user.id),
+        )
+    elif "Deposit" in msg or "ዲፖዚት" in msg:
+        await update.message.reply_text(
+            payment_options_text(bal),
+            parse_mode="Markdown",
+            reply_markup=main_reply_menu(user.id),
+        )
+    elif "Withdraw" in msg or "ማውጣት" in msg:
+        await update.message.reply_text(
+            f"💸 **ገንዘብ ማውጣት (Withdraw)**\n"
+            f"💳 ባላንስ: **{bal} ETB**\n\n"
+            f"የሚያወጡትን የብር መጠን እና የ **Telebirr** ወይም **CBE** ሂሳብ/ስልክ ቁጥር እዚህ ይላኩ።",
             parse_mode="Markdown",
             reply_markup=main_reply_menu(user.id),
         )
@@ -188,7 +219,39 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
         payload = {"raw": raw}
 
     action = payload.get("action", "")
-    if action == "deposit":
+
+    if action == "deposit_request":
+        method = payload.get("method", "Telebirr")
+        amount = payload.get("amount", MIN_DEPOSIT)
+        try:
+            amt_num = float(amount)
+        except Exception:
+            amt_num = MIN_DEPOSIT
+
+        if amt_num < MIN_DEPOSIT:
+            await update.message.reply_text(
+                f"⚠️ የገንዘብ መጠን ቢያንስ **{MIN_DEPOSIT} ETB** መሆን አለበት።",
+                parse_mode="Markdown",
+                reply_markup=main_reply_menu(user.id),
+            )
+            return
+
+        acc_line = (
+            f"📱 **Telebirr:** `{TELEBIRR_NUMBER}`"
+            if method == "Telebirr"
+            else f"🏦 **CBE:** `{CBE_ACCOUNT}`"
+        )
+        await update.message.reply_text(
+            f"✅ **የክፍያ ጥያቄ ተቀብለናል**\n\n"
+            f"• መንገድ: **{method}**\n"
+            f"• መጠን: **{amt_num:g} ETB**\n"
+            f"• ተቀባይ ስም: **{RECEIVER_NAME}**\n"
+            f"• {acc_line}\n\n"
+            f"ገንዘቡን ከላኩ በኋላ የክፍያ ማረጋገጫ ኮድ (Transaction ID) ወይም Screenshot እዚህ ይላኩ።",
+            parse_mode="Markdown",
+            reply_markup=main_reply_menu(user.id),
+        )
+    elif action == "deposit":
         user_balances[user.id] = get_balance(user.id) + 100
         await update.message.reply_text(
             f"➕ 100 ETB ዲፖዚት ታክሏል። አዲስ ባላንስ: **{user_balances[user.id]} ETB**",
@@ -214,6 +277,9 @@ def main() -> None:
     app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, handle_webapp_data))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
 
-   
+    print("✅ Habesha Games Bot በ 24/7 ላይ ተነስቷል...")
+    app.run_polling(drop_pending_updates=True)
+
+
 if __name__ == "__main__":
     main()
