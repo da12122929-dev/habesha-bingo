@@ -176,6 +176,13 @@
       color: #1f1300;
     }
 
+    .btn-bingo {
+      background: var(--bingo-grad);
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -215,7 +222,7 @@
       margin-bottom: 6px;
       text-align: center;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 17px;
       color: #f472b6;
     }
 
@@ -260,8 +267,8 @@
     }
 
     .called-ball {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: var(--bingo-grad);
       display: flex;
@@ -278,11 +285,34 @@
       line-height: 1.4;
     }
 
+    .history-bar {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
     .actions-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-top: 12px;
+    }
+
+    .win-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      font-weight: 800;
+      font-size: 13px;
+      display: none;
+    }
+
+    .win-banner.show {
+      display: block;
     }
   </style>
 </head>
@@ -290,7 +320,7 @@
   <div class="topbar">
     <div class="brand">HABESHA GAMES</div>
     <div class="top-actions">
-      <div class="pill" id="balPill">0 ETB</div>
+      <div class="pill" id="balPill">100 ETB</div>
       <button class="icon-btn" id="plusBtn" title="Deposit">+</button>
       <button class="icon-btn" id="reloadBtn" title="Reload">↻</button>
     </div>
@@ -335,7 +365,7 @@
         <div class="called-box">
           <div class="called-ball" id="calledBall">--</div>
           <div class="status-text" id="bingoStatus">
-            ቁጥር ለመጥራት "Call Number" ይጫኑ ወይም በካርድዎ ላይ ያሉ ቁጥሮችን ይንኩ።
+            ቁጥር ለመጥራት "Call" ይጫኑ ወይም በካርድዎ ላይ ያሉ ቁጥሮችን ይንኩ። ረድፍ/ዓምድ/ዳያጎናል ሲሞላ "BINGO!" ይጫኑ።
           </div>
         </div>
 
@@ -345,9 +375,13 @@
         <div class="bingo-grid" id="bingoGrid"></div>
 
         <div class="actions-row">
-          <button class="btn btn-amber" id="callNumBtn" type="button">Call Number</button>
+          <button class="btn btn-amber" id="callNumBtn" type="button">Call</button>
           <button class="btn btn-primary" id="newCardBtn" type="button">New Card</button>
+          <button class="btn btn-bingo" id="claimBingoBtn" type="button">BINGO!</button>
         </div>
+
+        <div class="win-banner" id="winBanner"></div>
+        <div class="history-bar" id="historyBar">የተጠሩ ቁጥሮች: የሉም</div>
       </div>
     </div>
 
@@ -386,178 +420,4 @@
       const seatsMap = {
         10: parseInt(params.get("seats10") || "0", 10) || 0,
         20: parseInt(params.get("seats20") || "0", 10) || 0,
-        50: parseInt(params.get("seats50") || "0", 10) || 0,
-        100: parseInt(params.get("seats100") || "0", 10) || 0,
-      };
-      const baseWinMap = { 10: 18, 20: 36, 50: 90, 100: 180 };
-
-      let currentStake = 10;
-      let calledNumbers = [];
-      let cardNumbers = [];
-      let markedCells = new Set([12]); // center FREE
-
-      const balPill = document.getElementById("balPill");
-      const lobbyScreen = document.getElementById("lobbyScreen");
-      const bingoScreen = document.getElementById("bingoScreen");
-      const ludoScreen = document.getElementById("ludoScreen");
-      const bingoGrid = document.getElementById("bingoGrid");
-      const calledBall = document.getElementById("calledBall");
-      const bingoStatus = document.getElementById("bingoStatus");
-      const bingoSeatInfo = document.getElementById("bingoSeatInfo");
-
-      function updateBalanceUI() {
-        balPill.textContent = balance + " ETB";
-      }
-
-      function updateSeatInfoUI() {
-        const used = seatsMap[currentStake] || 0;
-        const winAmt = (baseWinMap[currentStake] || currentStake * 2) + used * currentStake;
-        bingoSeatInfo.textContent = "Seats: " + used + "/24 · Win: " + winAmt + " ETB";
-      }
-
-      function showScreen(name) {
-        lobbyScreen.classList.remove("active");
-        bingoScreen.classList.remove("active");
-        ludoScreen.classList.remove("active");
-        if (name === "bingo") bingoScreen.classList.add("active");
-        else if (name === "ludo") ludoScreen.classList.add("active");
-        else lobbyScreen.classList.add("active");
-      }
-
-      function generateBingoCard() {
-        const cols = [
-          [1, 15],
-          [16, 30],
-          [31, 45],
-          [46, 60],
-          [61, 75],
-        ];
-        const grid = [];
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) {
-            if (r === 2 && c === 2) {
-              grid.push("FREE");
-            } else {
-              const [min, max] = cols[c];
-              let n;
-              do {
-                n = Math.floor(Math.random() * (max - min + 1)) + min;
-              } while (grid.includes(n));
-              grid.push(n);
-            }
-          }
-        }
-        cardNumbers = grid;
-        markedCells = new Set([12]);
-        calledNumbers = [];
-        calledBall.textContent = "--";
-        bingoStatus.textContent = "አዲስ ካርድ ተፈጥሯል። ቁጥር ለመጥራት 'Call Number' ይጫኑ።";
-        renderBingoGrid();
-      }
-
-      function renderBingoGrid() {
-        bingoGrid.innerHTML = "";
-        for (let i = 0; i < 25; i++) {
-          const val = cardNumbers[i];
-          const cell = document.createElement("button");
-          cell.type = "button";
-          cell.className = "cell";
-          if (val === "FREE") {
-            cell.textContent = "FREE";
-            cell.classList.add("free", "marked");
-          } else {
-            cell.textContent = val;
-            if (markedCells.has(i)) cell.classList.add("marked");
-          }
-          cell.addEventListener("click", function () {
-            if (val === "FREE") return;
-            if (markedCells.has(i)) markedCells.delete(i);
-            else markedCells.add(i);
-            renderBingoGrid();
-          });
-          bingoGrid.appendChild(cell);
-        }
-      }
-
-      document.getElementById("openBingoBtn").addEventListener("click", function () {
-        updateSeatInfoUI();
-        if (!cardNumbers.length) generateBingoCard();
-        showScreen("bingo");
-      });
-
-      document.getElementById("openLudoBtn").addEventListener("click", function () {
-        showScreen("ludo");
-      });
-
-      document.getElementById("bingoBackBtn").addEventListener("click", function () {
-        showScreen("lobby");
-      });
-
-      document.getElementById("ludoBackBtn").addEventListener("click", function () {
-        showScreen("lobby");
-      });
-
-      document.querySelectorAll(".stake-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          document.querySelectorAll(".stake-btn").forEach(function (b) {
-            b.classList.remove("selected");
-          });
-          btn.classList.add("selected");
-          currentStake = parseInt(btn.getAttribute("data-stake"), 10) || 10;
-          updateSeatInfoUI();
-        });
-      });
-
-      document.getElementById("callNumBtn").addEventListener("click", function () {
-        if (calledNumbers.length >= 75) {
-          bingoStatus.textContent = "ሁሉም 75 ቁጥሮች ተጠርተዋል። 'New Card' ይጫኑ።";
-          return;
-        }
-        let num;
-        do {
-          num = Math.floor(Math.random() * 75) + 1;
-        } while (calledNumbers.includes(num));
-        calledNumbers.push(num);
-        calledBall.textContent = num;
-
-        const idx = cardNumbers.indexOf(num);
-        if (idx !== -1) {
-          markedCells.add(idx);
-          renderBingoGrid();
-          bingoStatus.textContent = "ቁጥር " + num + " ተጠርቷል — በካርድዎ ላይ ተመዝግቧል!";
-        } else {
-          bingoStatus.textContent = "ቁጥር " + num + " ተጠርቷል (" + calledNumbers.length + "/75)።";
-        }
-      });
-
-      document.getElementById("newCardBtn").addEventListener("click", function () {
-        generateBingoCard();
-      });
-
-      document.getElementById("rollDiceBtn").addEventListener("click", function () {
-        const roll = Math.floor(Math.random() * 6) + 1;
-        document.getElementById("diceBox").textContent = roll;
-        document.getElementById("ludoStatus").textContent = "ዳይስ " + roll + " ወጥቷል።";
-      });
-
-      document.getElementById("plusBtn").addEventListener("click", function () {
-        if (tg && typeof tg.sendData === "function") {
-          try {
-            tg.sendData(JSON.stringify({ action: "deposit_request", method: "Telebirr", amount: 20 }));
-            return;
-          } catch (e) {}
-        }
-        balance += 20;
-        updateBalanceUI();
-      });
-
-      document.getElementById("reloadBtn").addEventListener("click", function () {
-        window.location.reload();
-      });
-
-      updateBalanceUI();
-      updateSeatInfoUI();
-    })();
-  </script>
-</body>
-</html>
+        50: parseInt(params.get("
