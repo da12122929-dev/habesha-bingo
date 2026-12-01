@@ -47,37 +47,34 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .grid-3 {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding: 14px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
     }
     .game-card { cursor: pointer; }
     .thumb {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 15px;
       text-align: center;
-      padding: 6px;
-      border: 2px solid rgba(255,255,255,0.08);
+      padding: 10px;
+      border: 2px solid rgba(255,255,255,0.1);
     }
     .ludo { background: linear-gradient(135deg, #f59e0b, #b45309); }
-    .penalty { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
-    .carrom { background: linear-gradient(135deg, #92400e, #451a03); }
-    .poker { background: linear-gradient(135deg, #047857, #064e3b); }
     .bingo { background: linear-gradient(135deg, #ec4899, #7c3aed); }
-    .conquer { background: linear-gradient(135deg, #15803d, #14532d); }
-    .crazy8 { background: linear-gradient(135deg, #dc2626, #166534); }
-    .emoji { font-size: 26px; margin-bottom: 4px; }
+    .emoji { font-size: 32px; margin-bottom: 6px; }
     .meta {
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 12px;
       color: #b8c0d4;
       display: flex;
@@ -349,7 +346,7 @@
       color: #fca5a5;
     }
 
-    /* Bingo Cards Display: Always 2-column narrow slot even when 1 card is held */
+    /* Bingo Cards Display */
     .cards-showcase {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -495,7 +492,7 @@
       cursor: pointer;
     }
 
-    /* Winner Modal (Green) */
+    /* Winner Modal */
     .win-modal {
       display: none;
       position: fixed;
@@ -547,11 +544,197 @@
       font-weight: 900;
       cursor: pointer;
     }
+
+    /* --- SCREEN 4: CLASSIC LUDO BOARD --- */
+    .ludo-screen-bg {
+      background: radial-gradient(circle at top, #173b63, #091829);
+      min-height: 100vh;
+      padding: 10px;
+      color: #ffffff;
+    }
+    .ludo-top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .ludo-player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 27, 46, 0.92);
+      border: 1px solid #2b4f78;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 6px 0;
+    }
+    .ludo-dice-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      border: 2px solid #93c5fd;
+      background: linear-gradient(145deg, #f8fafc, #cbd5e1);
+      color: #0f172a;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .ludo-dice-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .ludo-board-15 {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      margin: 8px auto;
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .l-cell {
+      border: 0.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: bold;
+      color: #334155;
+      position: relative;
+    }
+    .l-red { background: #dc2626 !important; color: #ffffff !important; }
+    .l-green { background: #16a34a !important; color: #ffffff !important; }
+    .l-blue { background: #0284c7 !important; color: #ffffff !important; }
+    .l-yellow { background: #eab308 !important; color: #111827 !important; }
+    .l-home-center {
+      background: conic-gradient(
+        #16a34a 0deg 90deg,
+        #eab308 90deg 180deg,
+        #0284c7 180deg 270deg,
+        #dc2626 270deg 360deg
+      ) !important;
+    }
+    .l-yard-dot {
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .l-pawn-blue {
+      width: 76%;
+      height: 76%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #0369a1);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+    .l-pawn-green {
+      width: 76%;
+      height: 76%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #86efac, #15803d);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* --- SCREEN 5: DEPOSIT (TELEBIRR & CBE, MIN 20 ETB) --- */
+    .pay-screen-bg {
+      background: #0b0d12;
+      min-height: 100vh;
+      padding: 14px;
+      color: #ffffff;
+    }
+    .pay-box {
+      background: #12151e;
+      border: 1px solid #1e2330;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .pay-method-btn {
+      width: 100%;
+      background: #1a1f2e;
+      border: 1px solid #2a3146;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .pay-method-btn.active {
+      border-color: #10b981;
+      background: #063d1c;
+    }
+    .amt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .amt-chip {
+      background: #1a1f2e;
+      border: 1px solid #2a3146;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 10px 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .amt-chip.active {
+      background: #10b981;
+      color: #052e16;
+      border-color: #6ee7b7;
+    }
+    .custom-amt-input {
+      width: 100%;
+      background: #1a1f2e;
+      border: 1px solid #2a3146;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .custom-amt-input:focus {
+      border-color: #10b981;
+    }
+    .pay-err-msg {
+      color: #fca5a5;
+      font-size: 12px;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+    .pay-submit-btn {
+      width: 100%;
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-  <!-- SCREEN 1: GAMES LOBBY -->
+  <!-- SCREEN 1: GAMES LOBBY (BINGO & LUDO ONLY) -->
   <div id="screen-lobby" class="screen active">
     <div class="lobby-dark">
       <div class="topbar">
@@ -563,34 +746,14 @@
         </div>
       </div>
 
-      <div class="grid-3">
-        <div class="game-card" onclick="sendOrInfo('game_ludo')">
+      <div class="grid-2">
+        <div class="game-card" onclick="openLudoGame()">
           <div class="thumb ludo"><div class="emoji">🎲</div>LUDO</div>
-          <div class="meta"><span>👤 10</span><span>Ludo</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_penalty')">
-          <div class="thumb penalty"><div class="emoji">⚽</div>PENALTY</div>
-          <div class="meta"><span>👤 2.6k</span><span>Penalty</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_carrom')">
-          <div class="thumb carrom"><div class="emoji">🎱</div>CARROM</div>
-          <div class="meta"><span>👤 25.9k</span><span>Carrom</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_poker')">
-          <div class="thumb poker"><div class="emoji">🃏</div>POKER</div>
-          <div class="meta"><span>👤 4</span><span>Poker</span></div>
+          <div class="meta"><span>👤 2</span><span>Ludo</span></div>
         </div>
         <div class="game-card" onclick="openBingoStakes()">
           <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
           <div class="meta"><span>👤 24</span><span>Bingo</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_conquer')">
-          <div class="thumb conquer"><div class="emoji">♟️</div>CONQUER</div>
-          <div class="meta"><span>👤 30</span><span>Conquer</span></div>
-        </div>
-        <div class="game-card" onclick="sendOrInfo('game_crazy8')">
-          <div class="thumb crazy8"><div class="emoji">🃏</div>CRAZY 8</div>
-          <div class="meta"><span>👤 3</span><span>Crazy 8</span></div>
         </div>
       </div>
     </div>
@@ -707,6 +870,84 @@
     </div>
   </div>
 
+  <!-- SCREEN 4: CLASSIC LUDO BOARD -->
+  <div id="screen-ludo" class="screen">
+    <div class="ludo-screen-bg">
+      <div class="ludo-top-hud">
+        <button class="icon-btn" onclick="showScreen('screen-lobby')">← Lobby</button>
+        <div class="pill" id="ludo-turn-banner">PLAYER1 Roll</div>
+        <button class="icon-btn" onclick="initClassicLudo()">↻</button>
+      </div>
+
+      <div class="ludo-player-bar">
+        <div>
+          <strong style="color:#4ade80;">🟢 PLAYER2 (Bot)</strong>
+          <div style="font-size:11px; color:#cbd5e1;" id="ludo-p2-info">Home: 0/4</div>
+        </div>
+        <div class="ludo-dice-btn" id="ludo-p2-dice">🎲</div>
+      </div>
+
+      <div class="ludo-board-15" id="ludo-board-15"></div>
+
+      <div class="ludo-player-bar">
+        <div>
+          <strong style="color:#38bdf8;">🔵 PLAYER1 (You)</strong>
+          <div style="font-size:11px; color:#cbd5e1;" id="ludo-p1-info">Home: 0/4 · 6 ሲወጣ ይወጣል</div>
+        </div>
+        <button class="ludo-dice-btn" id="ludo-p1-dice" onclick="ludoPlayerRoll()">🎲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: DEPOSIT (TELEBIRR & CBE, MIN 20 ETB) -->
+  <div id="screen-deposit" class="screen">
+    <div class="pay-screen-bg">
+      <div class="stake-top">
+        <button class="icon-btn" onclick="showScreen('screen-lobby')">← Lobby</button>
+        <div class="bal-card">
+          <small>BALANCE</small>
+          <strong id="pay-bal">0 ETB</strong>
+        </div>
+      </div>
+
+      <div class="pay-box">
+        <h3 style="margin-bottom:10px;">💳 ክፍያ ያስገቡ (ዝቅተኛ 20 ETB)</h3>
+
+        <button type="button" class="pay-method-btn active" id="pm-telebirr" onclick="selectPayMethod('Telebirr', this)">
+          📱 Telebirr — 0935003385 (ስም: Daniel Gebreslase)
+        </button>
+        <button type="button" class="pay-method-btn" id="pm-cbe" onclick="selectPayMethod('CBE', this)">
+          🏦 CBE — 1000716855458 (ስም: Daniel Gebreslase)
+        </button>
+
+        <div style="font-size:13px; color:#b8c0d4; margin-top:8px;">መጠን ይምረጡ ወይም ያስገቡ (ቢያንስ 20 ETB):</div>
+        <div class="amt-grid">
+          <button type="button" class="amt-chip active" onclick="selectPayAmt(20, this)">20</button>
+          <button type="button" class="amt-chip" onclick="selectPayAmt(50, this)">50</button>
+          <button type="button" class="amt-chip" onclick="selectPayAmt(100, this)">100</button>
+          <button type="button" class="amt-chip" onclick="selectPayAmt(200, this)">200</button>
+        </div>
+
+        <input
+          type="number"
+          min="20"
+          step="1"
+          id="custom-pay-amt"
+          class="custom-amt-input"
+          value="20"
+          placeholder="ቢያንስ 20 ETB ያስገቡ..."
+          oninput="onCustomAmtInput()"
+        />
+
+        <div class="pay-err-msg" id="pay-err-msg"></div>
+
+        <button type="button" class="pay-submit-btn" onclick="submitDepositRequest()">
+          ✅ ወደ Bot ላክ
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- WINNER MODAL -->
   <div class="win-modal" id="win-modal">
     <div class="win-card-box">
@@ -724,6 +965,7 @@
     const TOTAL_SEATS = 24;
     const PICK_COUNTDOWN_SEC = 45;
     const AUTO_DRAW_INTERVAL_MS = 2200;
+    const MIN_DEPOSIT_ETB = 20;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -738,4 +980,455 @@
 
     const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
     const occupiedSeatsByStake = {
-      10: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats10") ||
+      10: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats10") || "0", 10) || 0)),
+      20: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats20") || "0", 10) || 0)),
+      50: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats50") || "0", 10) || 0)),
+      100: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats100") || "0", 10) || 0))
+    };
+
+    let selectedCards = [];
+    let calledNumbers = [];
+    let recentBalls = [];
+    let autoWinEnabled = true;
+    let soundEnabled = true;
+    let checkAllUsedCount = 0;
+    const MAX_CHECK_ALL = 5;
+
+    let pickTimerInterval = null;
+    let pickSecondsLeft = PICK_COUNTDOWN_SEC;
+    let pickCountdownActive = false;
+    let drawInterval = null;
+    let gamePhase = "pre";
+
+    const bingoCardsCache = {};
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      refreshAllBalances();
+    }
+
+    function refreshAllBalances() {
+      const txt = `${currentBal} ETB`;
+      ["lobby-bal", "stake-bal", "pay-bal"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      const topBal = document.getElementById("top-bal");
+      if (topBal) topBal.textContent = `${currentBal}`;
+    }
+
+    /* --- DEPOSIT (TELEBIRR & CBE, MIN 20 ETB) --- */
+    let selectedPayMethod = "Telebirr";
+    let selectedPayAmt = MIN_DEPOSIT_ETB;
+
+    function goDeposit() {
+      selectedPayAmt = MIN_DEPOSIT_ETB;
+      document.getElementById("custom-pay-amt").value = MIN_DEPOSIT_ETB;
+      document.getElementById("pay-err-msg").textContent = "";
+      document.querySelectorAll(".amt-chip").forEach((b, idx) => {
+        b.classList.toggle("active", idx === 0);
+      });
+      showScreen("screen-deposit");
+    }
+
+    function selectPayMethod(method, el) {
+      selectedPayMethod = method;
+      document.querySelectorAll(".pay-method-btn").forEach((b) => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function selectPayAmt(amt, el) {
+      const val = Math.max(MIN_DEPOSIT_ETB, Number(amt) || MIN_DEPOSIT_ETB);
+      selectedPayAmt = val;
+      document.getElementById("custom-pay-amt").value = val;
+      document.getElementById("pay-err-msg").textContent = "";
+      document.querySelectorAll(".amt-chip").forEach((b) => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function onCustomAmtInput() {
+      const raw = document.getElementById("custom-pay-amt").value;
+      const num = parseFloat(raw);
+      document.querySelectorAll(".amt-chip").forEach((b) => b.classList.remove("active"));
+
+      if (isNaN(num) || num < MIN_DEPOSIT_ETB) {
+        document.getElementById("pay-err-msg").textContent = `⚠️ የገንዘብ መጠን ቢያንስ ${MIN_DEPOSIT_ETB} ETB መሆን አለበት።`;
+      } else {
+        selectedPayAmt = num;
+        document.getElementById("pay-err-msg").textContent = "";
+      }
+    }
+
+    function submitDepositRequest() {
+      const raw = document.getElementById("custom-pay-amt").value;
+      const amt = parseFloat(raw);
+
+      if (isNaN(amt) || amt < MIN_DEPOSIT_ETB) {
+        document.getElementById("pay-err-msg").textContent = `⚠️ ከ ${MIN_DEPOSIT_ETB} ETB በታች ማስገባት አይቻልም። 20 ወይም ከዚያ በላይ ያስገቡ።`;
+        return;
+      }
+
+      document.getElementById("pay-err-msg").textContent = "";
+      const payload = JSON.stringify({
+        action: "deposit_request",
+        method: selectedPayMethod,
+        amount: amt,
+        receiver_name: "Daniel Gebreslase"
+      });
+
+      if (tg && tg.sendData) {
+        tg.sendData(payload);
+      } else {
+        alert(`የተመረጠው: ${selectedPayMethod} — ${amt} ETB (Daniel Gebreslase)`);
+      }
+    }
+
+    /* --- BINGO STAKES & GAMEPLAY --- */
+    function openBingoStakes() {
+      stopAllTimers();
+      const box = document.getElementById("stake-list-box");
+      box.innerHTML = "";
+      [10, 20, 50, 100].forEach((st) => {
+        const win = baseWinByStake[st] || st * 1.8;
+        const seats = occupiedSeatsByStake[st] || 0;
+        const btn = document.createElement("button");
+        btn.className = "stake-btn";
+        btn.onclick = () => selectBingoStake(st);
+        btn.innerHTML = `
+          <div>
+            <h3>Stake ${st} ETB</h3>
+            <p>Win up to ${win} ETB · Seats: ${seats}/${TOTAL_SEATS}</p>
+          </div>
+          <span>›</span>
+        `;
+        box.appendChild(btn);
+      });
+      showScreen("screen-stakes");
+    }
+
+    function selectBingoStake(st) {
+      currentStake = st;
+      document.getElementById("top-stake").textContent = `${st}`;
+      document.getElementById("top-win").textContent = `${baseWinByStake[st] || st * 1.8} ETB`;
+      resetRound(false);
+      showScreen("screen-bingo");
+    }
+
+    function stopAllTimers() {
+      if (pickTimerInterval) {
+        clearInterval(pickTimerInterval);
+        pickTimerInterval = null;
+      }
+      if (drawInterval) {
+        clearInterval(drawInterval);
+        drawInterval = null;
+      }
+      pickCountdownActive = false;
+    }
+
+    function resetRound(showMissed = false) {
+      stopAllTimers();
+      gamePhase = "pre";
+      selectedCards = [];
+      calledNumbers = [];
+      recentBalls = [];
+      checkAllUsedCount = 0;
+      pickSecondsLeft = PICK_COUNTDOWN_SEC;
+
+      document.getElementById("pre-game-view").style.display = "block";
+      document.getElementById("live-game-view").style.display = "none";
+      document.getElementById("missed-round-banner").classList.toggle("show", Boolean(showMissed));
+      document.getElementById("top-count").textContent = "0/75";
+      document.getElementById("check-all-btn").textContent = `Check All (0/${MAX_CHECK_ALL})`;
+
+      updateTimerBadge(PICK_COUNTDOWN_SEC, true);
+      document.getElementById("pre-status").textContent = "Waiting for card...";
+      renderSeats24();
+      renderCards150();
+      updatePickUI();
+    }
+
+    function updateTimerBadge(sec, idle = false) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const badge = document.getElementById("pre-timer-badge");
+      badge.textContent = `${m}:${s < 10 ? "0" : ""}${s}`;
+      badge.classList.toggle("idle", idle);
+    }
+
+    function renderSeats24() {
+      const taken = occupiedSeatsByStake[currentStake] || 0;
+      const grid = document.getElementById("seats-24-grid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= TOTAL_SEATS; i++) {
+        const slot = document.createElement("div");
+        slot.className = "seat-slot" + (i <= taken ? " taken" : "");
+        slot.textContent = i;
+        grid.appendChild(slot);
+      }
+      document.getElementById("seats-24-badge").textContent = `Seats: ${taken}/${TOTAL_SEATS}`;
+    }
+
+    function renderCards150() {
+      const grid = document.getElementById("cards-150-grid");
+      grid.innerHTML = "";
+      const atMax = selectedCards.length >= MAX_CARDS;
+      for (let n = 1; n <= 150; n++) {
+        const btn = document.createElement("div");
+        const isPicked = selectedCards.includes(n);
+        btn.className = "card-num-btn" + (isPicked ? " picked" : "") + (atMax && !isPicked ? " full-cap" : "");
+        btn.textContent = n;
+        if (!isPicked && !atMax) {
+          btn.onclick = () => toggleSelectCard(n);
+        }
+        grid.appendChild(btn);
+      }
+    }
+
+    function toggleSelectCard(num) {
+      if (gamePhase !== "pre") return;
+      if (selectedCards.includes(num)) return;
+      if (selectedCards.length >= MAX_CARDS) return;
+      selectedCards.push(num);
+      document.getElementById("missed-round-banner").classList.remove("show");
+      renderCards150();
+      updatePickUI();
+    }
+
+    function pickRandomCards(count) {
+      if (gamePhase !== "pre") return;
+      const space = MAX_CARDS - selectedCards.length;
+      const toAdd = Math.min(count, space);
+      if (toAdd <= 0) return;
+
+      const available = [];
+      for (let n = 1; n <= 150; n++) {
+        if (!selectedCards.includes(n)) available.push(n);
+      }
+      for (let i = 0; i < toAdd && available.length > 0; i++) {
+        const idx = Math.floor(Math.random() * available.length);
+        selectedCards.push(available.splice(idx, 1)[0]);
+      }
+      document.getElementById("missed-round-banner").classList.remove("show");
+      renderCards150();
+      updatePickUI();
+    }
+
+    function updatePickUI() {
+      const cnt = selectedCards.length;
+      document.getElementById("picked-summary").textContent =
+        `ካርዶች (${cnt}/${MAX_CARDS}): ${cnt ? selectedCards.join(", ") : "የለም"}`;
+
+      const remaining = MAX_CARDS - cnt;
+      document.getElementById("rand-x1-btn").disabled = remaining < 1;
+      document.getElementById("rand-x2-btn").disabled = remaining < 2;
+
+      const startBtn = document.getElementById("start-game-btn");
+      if (cnt >= 1) {
+        startBtn.classList.add("ready");
+        document.getElementById("pre-status").textContent = "Ready to start";
+      } else {
+        startBtn.classList.remove("ready");
+        document.getElementById("pre-status").textContent = "Waiting for card...";
+      }
+
+      const prev = document.getElementById("pre-preview-box");
+      if (cnt === 0) {
+        prev.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards and press START!</div>`;
+      } else {
+        prev.innerHTML = "";
+        selectedCards.slice(0, 2).forEach((cNum) => {
+          prev.appendChild(buildBingoCardElement(cNum, new Set(), false));
+        });
+      }
+    }
+
+    function triggerStartCountdown() {
+      if (gamePhase !== "pre") return;
+      if (selectedCards.length < 1) {
+        document.getElementById("pre-status").textContent = "Pick at least 1 card!";
+        return;
+      }
+      if (pickCountdownActive) return;
+      pickCountdownActive = true;
+      pickSecondsLeft = PICK_COUNTDOWN_SEC;
+      document.getElementById("pre-status").textContent = "Starting soon...";
+      updateTimerBadge(pickSecondsLeft, false);
+
+      pickTimerInterval = setInterval(() => {
+        pickSecondsLeft--;
+        updateTimerBadge(pickSecondsLeft, false);
+        if (pickSecondsLeft <= 0) {
+          clearInterval(pickTimerInterval);
+          pickTimerInterval = null;
+          pickCountdownActive = false;
+          if (selectedCards.length < 1) {
+            resetRound(true);
+          } else {
+            startLiveBingo();
+          }
+        }
+      }, 1000);
+    }
+
+    function getBingoCardGrid(cardNum) {
+      if (bingoCardsCache[cardNum]) return bingoCardsCache[cardNum];
+      let seed = cardNum * 9301 + 49297;
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+      const cols = [
+        [1, 15],
+        [16, 30],
+        [31, 45],
+        [46, 60],
+        [61, 75]
+      ];
+      const grid = Array.from({ length: 5 }, () => Array(5).fill(0));
+      for (let c = 0; c < 5; c++) {
+        const [minV, maxV] = cols[c];
+        const pool = [];
+        for (let v = minV; v <= maxV; v++) pool.push(v);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        for (let r = 0; r < 5; r++) {
+          if (r === 2 && c === 2) {
+            grid[r][c] = "FREE";
+          } else {
+            grid[r][c] = pool[r];
+          }
+        }
+      }
+      bingoCardsCache[cardNum] = grid;
+      return grid;
+    }
+
+    function buildBingoCardElement(cardNum, calledSet, winHighlight = false) {
+      const panel = document.createElement("div");
+      panel.className = "single-card-panel";
+
+      const head = document.createElement("div");
+      head.className = "bingo-head-row";
+      ["B", "I", "N", "G", "O"].forEach((ch) => {
+        const d = document.createElement("div");
+        d.className = "b-letter";
+        d.textContent = ch;
+        head.appendChild(d);
+      });
+      panel.appendChild(head);
+
+      const grid = getBingoCardGrid(cardNum);
+      const tbl = document.createElement("table");
+      tbl.className = "bingo-table";
+      for (let r = 0; r < 5; r++) {
+        const tr = document.createElement("tr");
+        for (let c = 0; c < 5; c++) {
+          const val = grid[r][c];
+          const td = document.createElement("td");
+          const isHit = val === "FREE" || calledSet.has(val);
+          if (isHit) {
+            td.classList.add(winHighlight ? "win-hit" : "marked");
+          }
+          td.textContent = val === "FREE" ? "★" : val;
+          tr.appendChild(td);
+        }
+        tbl.appendChild(tr);
+      }
+      panel.appendChild(tbl);
+
+      const cap = document.createElement("div");
+      cap.className = "card-caption";
+      cap.textContent = `Card #${cardNum}`;
+      panel.appendChild(cap);
+
+      return panel;
+    }
+
+    function startLiveBingo() {
+      stopAllTimers();
+      gamePhase = "live";
+      calledNumbers = [];
+      recentBalls = [];
+      document.getElementById("pre-game-view").style.display = "none";
+      document.getElementById("live-game-view").style.display = "block";
+      renderBoard75();
+      renderLiveCards();
+      drawNextBall();
+      drawInterval = setInterval(drawNextBall, AUTO_DRAW_INTERVAL_MS);
+    }
+
+    function getBallLetter(num) {
+      if (num <= 15) return "B";
+      if (num <= 30) return "I";
+      if (num <= 45) return "N";
+      if (num <= 60) return "G";
+      return "O";
+    }
+
+    function drawNextBall() {
+      if (gamePhase !== "live" || calledNumbers.length >= 75) return;
+      const pool = [];
+      for (let n = 1; n <= 75; n++) {
+        if (!calledNumbers.includes(n)) pool.push(n);
+      }
+      const nextNum = pool[Math.floor(Math.random() * pool.length)];
+      calledNumbers.push(nextNum);
+
+      const col = getBallLetter(nextNum);
+      document.getElementById("current-ball-col").textContent = col;
+      document.getElementById("current-ball-num").textContent = nextNum;
+      document.getElementById("top-count").textContent = `${calledNumbers.length}/75`;
+
+      recentBalls.unshift({ col, num: nextNum });
+      if (recentBalls.length > 4) recentBalls.pop();
+
+      const recBox = document.getElementById("recent-balls");
+      recBox.innerHTML = "";
+      recentBalls.slice(1).forEach((b) => {
+        const m = document.createElement("div");
+        m.className = "mini-ball";
+        m.innerHTML = `<span>${b.col}</span><span>${b.num}</span>`;
+        recBox.appendChild(m);
+      });
+
+      renderBoard75();
+      renderLiveCards();
+
+      if (autoWinEnabled) {
+        const winCard = findWinningCard();
+        if (winCard) openWinnerModal(winCard);
+      }
+    }
+
+    function renderBoard75() {
+      const box = document.getElementById("board-75-grid");
+      box.innerHTML = "";
+      const set = new Set(calledNumbers);
+      for (let n = 1; n <= 75; n++) {
+        const cell = document.createElement("div");
+        cell.className = "b75-cell" + (set.has(n) ? " called" : "");
+        cell.textContent = n;
+        box.appendChild(cell);
+      }
+    }
+
+    function renderLiveCards() {
+      const box = document.getElementById("live-cards-showcase");
+      box.innerHTML = "";
+      const set = new Set(calledNumbers);
+      selectedCards.forEach((cNum) => {
+        box.appendChild(buildBingoCardElement(cNum, set, false));
+      });
+    }
+
+    function toggleAutoWin() {
+      autoWinEnabled = !autoWinEnabled;
+      const pill = document.getElementById("autowin-toggle");
+      const tag = document.getElementById("autowin-state");
+      pill.classList.toggle("off", !autoWinEnabled);
+      tag.textContent =
