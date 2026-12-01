@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habesha Games</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      background: #063d1c;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* --- SCREEN 1: GAMES LOBBY --- */
+    .lobby-dark { background: #0b0d12; min-height: 100vh; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #12151e;
+      border-bottom: 1px solid #1e2330;
+    }
+    .brand { font-size: 17px; font-weight: 900; }
+    .wallet-box { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      background: #1a1f2e;
+      border: 1px solid #2a3146;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .icon-btn {
+      background: #1a1f2e;
+      color: #fff;
+      border: 1px solid #2a3146;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 14px;
+    }
+    .game-card { cursor: pointer; }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      padding: 6px;
+      border: 2px solid rgba(255,255,255,0.08);
+    }
+    .ludo { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .penalty { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
+    .carrom { background: linear-gradient(135deg, #92400e, #451a03); }
+    .poker { background: linear-gradient(135deg, #047857, #064e3b); }
+    .bingo { background: linear-gradient(135deg, #ec4899, #7c3aed); }
+    .conquer { background: linear-gradient(135deg, #15803d, #14532d); }
+    .crazy8 { background: linear-gradient(135deg, #dc2626, #166534); }
+    .emoji { font-size: 26px; margin-bottom: 4px; }
+    .meta {
+      margin-top: 5px;
+      font-size: 12px;
+      color: #b8c0d4;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* --- SCREEN 2: BINGO STAKE SELECTOR --- */
+    .bingo-green {
+      background: #0a5c2b;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .stake-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .bal-card {
+      background: #063d1c;
+      border: 1px solid #167a3e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-align: right;
+    }
+    .bal-card small { display: block; font-size: 10px; color: #9be7b8; }
+    .bal-card strong { font-size: 15px; }
+    .stake-list { display: flex; flex-direction: column; gap: 10px; }
+    .stake-btn {
+      background: #07391b;
+      border: 1px solid #17783d;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+    }
+    .stake-btn h3 { font-size: 18px; color: #fff; }
+    .stake-btn p { font-size: 13px; color: #8ce3ae; margin-top: 3px; }
+    .stake-btn span { font-size: 20px; color: #8ce3ae; }
+
+    /* --- SCREEN 3: TOP NAV BAR & LOBBY/GAME --- */
+    .top-icon-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      padding: 8px 6px;
+      background: #07391b;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 11px;
+    }
+    .top-cell {
+      padding: 4px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .top-cell .ico { font-size: 15px; display: block; margin-bottom: 2px; }
+    .top-cell .val { font-weight: bold; color: #d1fae5; }
+
+    .banner-strip {
+      background: #07391b;
+      border: 1px solid #167a3e;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-dark {
+      background: #042812;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      color: #a7f3d0;
+      white-space: nowrap;
+    }
+    .badge-timer {
+      background: #10b981;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 900;
+      color: #052e16;
+      white-space: nowrap;
+    }
+    .badge-timer.idle {
+      background: #14532d;
+      color: #a7f3d0;
+    }
+    .missed-note {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .missed-note.show { display: block; }
+
+    /* 24 Seats Strip */
+    .seats-24-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 3px;
+      background: #07391b;
+      border: 1px solid #17783d;
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .seat-slot {
+      background: #0b4f26;
+      border: 1px solid #19783e;
+      border-radius: 4px;
+      padding: 4px 0;
+      text-align: center;
+      font-size: 10px;
+      font-weight: bold;
+      color: #a7f3d0;
+    }
+    .seat-slot.taken {
+      background: #10b981;
+      color: #052e16;
+      border-color: #6ee7b7;
+    }
+
+    /* 1-150 Card Selector Grid */
+    .cards-150 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #07391b;
+      padding: 6px;
+      border-radius: 10px;
+    }
+    .card-num-btn {
+      background: #0b4f26;
+      border: 1px solid #19783e;
+      border-radius: 5px;
+      padding: 6px 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .card-num-btn.picked {
+      background: #10b981;
+      color: #042812;
+      border-color: #6ee7b7;
+      cursor: default;
+    }
+    .card-num-btn.full-cap:not(.picked) {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* 1-75 Called Board */
+    .board-75 {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 3px;
+      background: #07391b;
+      padding: 6px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .b75-cell {
+      background: #0b4f26;
+      border-radius: 3px;
+      padding: 4px 0;
+      text-align: center;
+      font-size: 10px;
+      font-weight: bold;
+      color: #a7f3d0;
+    }
+    .b75-cell.called {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    /* Call Ball Row */
+    .call-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .recent-balls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-ball {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #34d399, #065f46);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: bold;
+      line-height: 1.05;
+      border: 1px solid #6ee7b7;
+    }
+    .main-ball {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4ade80, #065f46 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      border: 2px solid #86efac;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      user-select: none;
+    }
+    .main-ball small { font-size: 10px; font-weight: bold; }
+
+    /* Auto Win Switch */
+    .autowin-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0 10px;
+    }
+    .autowin-pill {
+      background: #10b981;
+      color: #052e16;
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .autowin-tag {
+      background: #052e16;
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .autowin-pill.off {
+      background: #07391b;
+      color: #a7f3d0;
+      border: 1px solid #17783d;
+    }
+    .autowin-pill.off .autowin-tag {
+      background: #14532d;
+      color: #fca5a5;
+    }
+
+    /* Bingo Cards Display: Always 2-column narrow slot even when 1 card is held */
+    .cards-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .single-card-panel {
+      background: #07391b;
+      border: 1px solid #17783d;
+      border-radius: 10px;
+      padding: 5px;
+    }
+    .bingo-head-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      margin-bottom: 3px;
+    }
+    .b-letter {
+      width: 17px;
+      height: 17px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 900;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bingo-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 1.5px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: bold;
+    }
+    .bingo-table td {
+      background: #0b4f26;
+      border-radius: 3px;
+      padding: 3px 1px;
+      color: #ecfdf5;
+    }
+    .bingo-table td.marked {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .card-caption {
+      text-align: center;
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #4ade80;
+    }
+
+    /* Pre-Game Bottom */
+    .pre-bottom {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .preview-slot {
+      background: #07391b;
+      border: 1px dashed #259150;
+      border-radius: 12px;
+      padding: 8px;
+      min-height: 165px;
+    }
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pick-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-teal {
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-teal:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-start {
+      background: #063d1c;
+      color: #ffffff;
+      border: 1px solid #19783e;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-start.ready {
+      background: #10b981;
+      color: #052e16;
+    }
+
+    /* Highlighted Bottom Panel in Live Game */
+    .live-bottom-panel {
+      background: #07391b;
+      border: 1px solid #17783d;
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .live-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-check-all {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-bingo-gold {
+      background: #f59e0b;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Winner Modal (Green) */
+    .win-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .win-modal.show { display: flex; }
+    .win-card-box {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(160deg, #16a34a, #065f46);
+      border: 2px solid #4ade80;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .win-card-box h2 { font-size: 20px; margin: 6px 0 4px; color: #ffffff; }
+    .win-card-box .amt { font-size: 24px; font-weight: 900; margin-bottom: 4px; color: #bbf7d0; }
+    .win-card-box small { display: block; color: #dcfce7; opacity: 0.95; margin-bottom: 12px; }
+    .win-inner-card {
+      background: rgba(4, 40, 18, 0.55);
+      border: 1px solid #34d399;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    .win-inner-card td {
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #ecfdf5 !important;
+    }
+    .win-inner-card td.win-hit {
+      background: #22c55e !important;
+      color: #052e16 !important;
+      border: 1px solid #bbf7d0;
+    }
+    .play-again-btn {
+      width: 100%;
+      background: #10b981;
+      color: #052e16;
+      border: 1px solid #6ee7b7;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: GAMES LOBBY -->
+  <div id="screen-lobby" class="screen active">
+    <div class="lobby-dark">
+      <div class="topbar">
+        <div class="brand">HABESHA GAMES</div>
+        <div class="wallet-box">
+          <div class="pill" id="lobby-bal">0 ETB</div>
+          <button class="icon-btn" onclick="goDeposit()">+</button>
+          <button class="icon-btn" onclick="location.reload()">↻</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="game-card" onclick="sendOrInfo('game_ludo')">
+          <div class="thumb ludo"><div class="emoji">🎲</div>LUDO</div>
+          <div class="meta"><span>👤 10</span><span>Ludo</span></div>
+        </div>
+        <div class="game-card" onclick="sendOrInfo('game_penalty')">
+          <div class="thumb penalty"><div class="emoji">⚽</div>PENALTY</div>
+          <div class="meta"><span>👤 2.6k</span><span>Penalty</span></div>
+        </div>
+        <div class="game-card" onclick="sendOrInfo('game_carrom')">
+          <div class="thumb carrom"><div class="emoji">🎱</div>CARROM</div>
+          <div class="meta"><span>👤 25.9k</span><span>Carrom</span></div>
+        </div>
+        <div class="game-card" onclick="sendOrInfo('game_poker')">
+          <div class="thumb poker"><div class="emoji">🃏</div>POKER</div>
+          <div class="meta"><span>👤 4</span><span>Poker</span></div>
+        </div>
+        <div class="game-card" onclick="openBingoStakes()">
+          <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
+          <div class="meta"><span>👤 24</span><span>Bingo</span></div>
+        </div>
+        <div class="game-card" onclick="sendOrInfo('game_conquer')">
+          <div class="thumb conquer"><div class="emoji">♟️</div>CONQUER</div>
+          <div class="meta"><span>👤 30</span><span>Conquer</span></div>
+        </div>
+        <div class="game-card" onclick="sendOrInfo('game_crazy8')">
+          <div class="thumb crazy8"><div class="emoji">🃏</div>CRAZY 8</div>
+          <div class="meta"><span>👤 3</span><span>Crazy 8</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: BINGO STAKE SELECTOR -->
+  <div id="screen-stakes" class="screen">
+    <div class="bingo-green">
+      <div class="stake-top">
+        <button class="icon-btn" onclick="showScreen('screen-lobby')">← Lobby</button>
+        <div class="bal-card">
+          <small>BALANCE</small>
+          <strong id="stake-bal">0 ETB</strong>
+        </div>
+      </div>
+      <div class="stake-list" id="stake-list-box"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: CARD PICKER & LIVE BINGO -->
+  <div id="screen-bingo" class="screen">
+    <div class="bingo-green">
+      <div class="top-icon-bar">
+        <div class="top-cell" onclick="openBingoStakes()">
+          <span class="ico">←</span><span class="val">Back</span>
+        </div>
+        <div class="top-cell">
+          <span class="ico">💳</span><span class="val" id="top-bal">0</span>
+        </div>
+        <div class="top-cell">
+          <span class="ico">🪙</span><span class="val" id="top-stake">10</span>
+        </div>
+        <div class="top-cell">
+          <span class="ico">🏆</span><span class="val" id="top-win">18 ETB</span>
+        </div>
+        <div class="top-cell">
+          <span class="ico">✓</span><span class="val" id="top-count">0/75</span>
+        </div>
+        <div class="top-cell" onclick="toggleSound()">
+          <span class="ico" id="sound-ico">🔊</span><span class="val" id="sound-txt">On</span>
+        </div>
+        <div class="top-cell" onclick="resetRound()">
+          <span class="ico">↻</span><span class="val">Refresh</span>
+        </div>
+      </div>
+
+      <!-- PRE-GAME VIEW -->
+      <div id="pre-game-view">
+        <div class="missed-note" id="missed-round-banner">
+          ⚠️ በ45 ሰከንድ ውስጥ ካርድ ስላልያዙ ይህ ዙር አምልጦታል። ለሚቀጥለው ዙር ካርድ ይምረጡና START ይበሉ።
+        </div>
+
+        <div class="banner-strip">
+          <span id="picked-summary">ካርዶች (0/3): የለም</span>
+          <span class="badge-dark" id="seats-24-badge">Seats: 0/24</span>
+          <span class="badge-timer idle" id="pre-timer-badge">0:45</span>
+          <span class="badge-dark" id="pre-status">Waiting for card...</span>
+        </div>
+
+        <div class="seats-24-grid" id="seats-24-grid"></div>
+
+        <div class="cards-150" id="cards-150-grid"></div>
+
+        <div class="pre-bottom">
+          <div class="preview-slot" id="pre-preview-box">
+            <div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">
+              Pick 1 to 3 cards and press START!
+            </div>
+          </div>
+
+          <div class="right-stack">
+            <div>
+              <div style="font-size:11px; text-align:center; margin-bottom:6px; color:#bbf7d0;">
+                🔀 RANDOM PICK (MAX 3)
+              </div>
+              <div class="pick-2">
+                <button class="btn-teal" id="rand-x1-btn" onclick="pickRandomCards(1)">x1</button>
+                <button class="btn-teal" id="rand-x2-btn" onclick="pickRandomCards(2)">x2</button>
+              </div>
+            </div>
+            <button class="btn-start" id="start-game-btn" onclick="triggerStartCountdown()">▶ START!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE GAME VIEW -->
+      <div id="live-game-view" style="display:none;">
+        <div class="board-75" id="board-75-grid"></div>
+
+        <div class="call-stage">
+          <div class="recent-balls" id="recent-balls"></div>
+          <div class="main-ball" id="current-ball-box">
+            <small id="current-ball-col">-</small>
+            <span id="current-ball-num">--</span>
+          </div>
+        </div>
+
+        <div class="autowin-wrap">
+          <div class="autowin-pill" id="autowin-toggle" onclick="toggleAutoWin()">
+            <span>Auto Win</span>
+            <span class="autowin-tag" id="autowin-state">ON</span>
+          </div>
+        </div>
+
+        <div class="cards-showcase" id="live-cards-showcase"></div>
+
+        <div class="live-bottom-panel">
+          <div class="live-action-row">
+            <button class="btn-check-all" id="check-all-btn" onclick="checkAllCardsAction()">Check All (1/5)</button>
+            <button class="btn-bingo-gold" onclick="claimBingoAction()">BINGO!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WINNER MODAL -->
+  <div class="win-modal" id="win-modal">
+    <div class="win-card-box">
+      <div style="font-size:28px;">🏆</div>
+      <h2 id="win-player-label">@Player</h2>
+      <div class="amt" id="win-amount-label">18 ETB paid</div>
+      <small id="win-detail-label">1 winning card · Call 12</small>
+      <div class="win-inner-card" id="win-card-render"></div>
+      <button class="play-again-btn" onclick="closeWinModal()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_CARDS = 3;
+    const TOTAL_SEATS = 24;
+    const PICK_COUNTDOWN_SEC = 45;
+    const AUTO_DRAW_INTERVAL_MS = 2200;
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialBal = parseFloat(params.get("bal") || "0");
+    let currentBal = isNaN(initialBal) ? 0 : initialBal;
+    let currentStake = 10;
+
+    const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
+    const occupiedSeatsByStake = {
+      10: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats10") ||
