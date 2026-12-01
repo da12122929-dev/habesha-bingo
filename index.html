@@ -531,8 +531,8 @@
         <div class="brand">HABESHA GAMES</div>
         <div class="wallet-box">
           <div class="pill" id="lobby-bal">0 ETB</div>
-          <button class="icon-btn" onclick="goDeposit()">+</button>
-          <button class="icon-btn" onclick="location.reload()">↻</button>
+          <button class="icon-btn" type="button" onclick="goDeposit()">+</button>
+          <button class="icon-btn" type="button" onclick="location.reload()">↻</button>
         </div>
       </div>
 
@@ -573,7 +573,7 @@
   <div id="screen-stakes" class="screen">
     <div class="bingo-green">
       <div class="stake-top">
-        <button class="icon-btn" onclick="showScreen('screen-lobby')">← Lobby</button>
+        <button class="icon-btn" type="button" onclick="showScreen('screen-lobby')">← Lobby</button>
         <div class="bal-card">
           <small>BALANCE</small>
           <strong id="stake-bal">0 ETB</strong>
@@ -637,11 +637,11 @@
                 🔀 RANDOM PICK (MAX 3)
               </div>
               <div class="pick-2">
-                <button class="btn-teal" id="rand-x1-btn" onclick="pickRandomCards(1)">x1</button>
-                <button class="btn-teal" id="rand-x2-btn" onclick="pickRandomCards(2)">x2</button>
+                <button class="btn-teal" id="rand-x1-btn" type="button" onclick="pickRandomCards(1)">x1</button>
+                <button class="btn-teal" id="rand-x2-btn" type="button" onclick="pickRandomCards(2)">x2</button>
               </div>
             </div>
-            <button class="btn-start" id="start-game-btn" onclick="triggerStartCountdown()">▶ START!</button>
+            <button class="btn-start" id="start-game-btn" type="button" onclick="triggerStartCountdown()">▶ START!</button>
           </div>
         </div>
       </div>
@@ -669,8 +669,8 @@
 
         <div class="live-bottom-panel">
           <div class="live-action-row">
-            <button class="btn-check-all" id="check-all-btn" onclick="checkAllCardsAction()">Check All (1/5)</button>
-            <button class="btn-bingo-gold" onclick="claimBingoAction()">BINGO!</button>
+            <button class="btn-check-all" id="check-all-btn" type="button" onclick="checkAllCardsAction()">Check All (1/5)</button>
+            <button class="btn-bingo-gold" type="button" onclick="claimBingoAction()">BINGO!</button>
           </div>
         </div>
       </div>
@@ -685,7 +685,7 @@
       <div class="amt" id="win-amount-label">18 ETB paid</div>
       <small id="win-detail-label">1 winning card · Call 12</small>
       <div class="win-inner-card" id="win-card-render"></div>
-      <button class="play-again-btn" onclick="closeWinModal()">Play Again</button>
+      <button class="play-again-btn" type="button" onclick="closeWinModal()">Play Again</button>
     </div>
   </div>
 
@@ -696,13 +696,15 @@
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
-      tg.ready();
-      tg.expand();
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (e) {}
     }
 
     const params = new URLSearchParams(window.location.search);
-    const initialBal = parseFloat(params.get("bal") || "0");
-    let currentBal = isNaN(initialBal) ? 0 : initialBal;
+    const initialBal = parseFloat(params.get("bal") || "100");
+    let currentBal = isNaN(initialBal) ? 100 : initialBal;
     let currentStake = 10;
 
     const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
@@ -1213,18 +1215,4 @@
 
       document.getElementById("win-player-label").textContent = uname;
       document.getElementById("win-amount-label").textContent = `${payout} ETB paid`;
-      document.getElementById("win-detail-label").textContent = `Card #${cardNum} · Call ${calledNumbers.length}`;
-      document.getElementById("win-card-render").innerHTML = createBingoTableHTML(cardNum, winCells);
-      document.getElementById("win-modal").classList.add("show");
-    }
-
-    function closeWinModal() {
-      document.getElementById("win-modal").classList.remove("show");
-      enterIdleCardPicker(false);
-    }
-
-    function stopAllTimers() {
-      isLive = false;
-      countdownActive = false;
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById
