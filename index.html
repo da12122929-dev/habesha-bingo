@@ -15,7 +15,7 @@
     .screen { display: none; min-height: 100vh; }
     .screen.active { display: block; }
 
-    /* --- SCREEN 1: GAMES LOBBY --- */
+    /* --- SCREEN 1: GAMES LOBBY (4 GAMES ONLY) --- */
     .lobby-dark { background: #0b0d12; min-height: 100vh; }
     .topbar {
       display: flex;
@@ -47,46 +47,41 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .grid-3 {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      padding: 14px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
     }
     .game-card { cursor: pointer; }
     .thumb {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
+      font-weight: 900;
+      font-size: 15px;
       text-align: center;
-      padding: 6px;
+      padding: 10px;
       border: 2px solid rgba(255,255,255,0.08);
     }
-    .ludo { background: linear-gradient(135deg, #f59e0b, #b45309); }
-    .penalty { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
-    .carrom { background: linear-gradient(135deg, #92400e, #451a03); }
-    .poker { background: linear-gradient(135deg, #047857, #064e3b); }
     .bingo { background: linear-gradient(135deg, #ec4899, #7c3aed); }
-    .conquer { background: linear-gradient(135deg, #15803d, #14532d); }
-    .crazy8 { background: linear-gradient(135deg, #dc2626, #166534); }
     .chicken { background: linear-gradient(135deg, #eab308, #c2410c); }
     .keno { background: linear-gradient(135deg, #06b6d4, #1d4ed8); }
-    .mines { background: linear-gradient(135deg, #8b5cf6, #4c1d95); }
     .aviator { background: linear-gradient(135deg, #f43f5e, #881337); }
-    .dice { background: linear-gradient(135deg, #10b981, #065f46); }
-    .emoji { font-size: 26px; margin-bottom: 4px; }
+    .emoji { font-size: 36px; margin-bottom: 8px; }
     .meta {
-      margin-top: 5px;
+      margin-top: 6px;
       font-size: 12px;
       color: #b8c0d4;
       display: flex;
       justify-content: space-between;
+      padding: 0 2px;
     }
 
     /* --- SCREEN 2: BINGO STAKE SELECTOR --- */
@@ -473,7 +468,7 @@
       cursor: pointer;
     }
 
-    /* --- SCREEN 4: MINI GAMES (CHICKEN ROAD, FAST KENO & MORE) --- */
+    /* --- SCREEN 4: CHICKEN ROAD, FAST KENO & AVIATOR --- */
     .mini-dark {
       background: #0b0d12;
       min-height: 100vh;
@@ -553,6 +548,20 @@
       background: #10b981;
       border-color: #6ee7b7;
       color: #052e16;
+    }
+    .aviator-board {
+      background: #171c2b;
+      border: 1px solid #2b3552;
+      border-radius: 12px;
+      padding: 20px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .aviator-mult {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fb7185;
+      margin-top: 6px;
     }
     .action-row-2 {
       display: grid;
@@ -636,7 +645,7 @@
 </head>
 <body>
 
-  <!-- SCREEN 1: GAMES LOBBY -->
+  <!-- SCREEN 1: GAMES LOBBY (4 GAMES ONLY) -->
   <div id="screen-lobby" class="screen active">
     <div class="lobby-dark">
       <div class="topbar">
@@ -648,7 +657,7 @@
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-2">
         <div class="game-card" onclick="openBingoStakes()">
           <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
           <div class="meta"><span>👤 24</span><span>Bingo</span></div>
@@ -661,41 +670,9 @@
           <div class="thumb keno"><div class="emoji">🔢</div>FAST KENO</div>
           <div class="meta"><span>👤 890</span><span>Fast Keno</span></div>
         </div>
-        <div class="game-card" onclick="openMiniGame('ludo')">
-          <div class="thumb ludo"><div class="emoji">🎲</div>LUDO</div>
-          <div class="meta"><span>👤 10</span><span>Ludo</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('penalty')">
-          <div class="thumb penalty"><div class="emoji">⚽</div>PENALTY</div>
-          <div class="meta"><span>👤 2.6k</span><span>Penalty</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('carrom')">
-          <div class="thumb carrom"><div class="emoji">🎱</div>CARROM</div>
-          <div class="meta"><span>👤 25.9k</span><span>Carrom</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('poker')">
-          <div class="thumb poker"><div class="emoji">🃏</div>POKER</div>
-          <div class="meta"><span>👤 4</span><span>Poker</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('conquer')">
-          <div class="thumb conquer"><div class="emoji">♟️</div>CONQUER</div>
-          <div class="meta"><span>👤 30</span><span>Conquer</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('crazy8')">
-          <div class="thumb crazy8"><div class="emoji">🃏</div>CRAZY 8</div>
-          <div class="meta"><span>👤 3</span><span>Crazy 8</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('mines')">
-          <div class="thumb mines"><div class="emoji">💣</div>MINES</div>
-          <div class="meta"><span>👤 520</span><span>Mines</span></div>
-        </div>
         <div class="game-card" onclick="openMiniGame('aviator')">
           <div class="thumb aviator"><div class="emoji">✈️</div>AVIATOR</div>
           <div class="meta"><span>👤 740</span><span>Aviator</span></div>
-        </div>
-        <div class="game-card" onclick="openMiniGame('dice')">
-          <div class="thumb dice"><div class="emoji">🎯</div>DICE</div>
-          <div class="meta"><span>👤 310</span><span>Dice</span></div>
         </div>
       </div>
     </div>
@@ -809,11 +786,11 @@
     </div>
   </div>
 
-  <!-- SCREEN 4: MINI GAMES SCREEN -->
+  <!-- SCREEN 4: MINI GAMES SCREEN (CHICKEN ROAD, FAST KENO, AVIATOR) -->
   <div id="screen-minigame" class="screen">
     <div class="mini-dark">
       <div class="mini-top">
-        <button class="icon-btn" type="button" onclick="showScreen('screen-lobby')">← Lobby</button>
+        <button class="icon-btn" type="button" onclick="leaveMiniGame()">← Lobby</button>
         <div class="pill" id="mini-bal">0 ETB</div>
       </div>
 
@@ -839,13 +816,17 @@
         </div>
       </div>
 
-      <!-- OTHER GAMES PANEL -->
-      <div class="mini-box" id="panel-other" style="display:none;">
-        <div class="mini-title" id="other-game-title">🎲 Game</div>
-        <div class="mini-sub" id="other-game-desc">ጨዋታውን ለመጀመር "Play Round" ይጫኑ።</div>
+      <!-- AVIATOR PANEL -->
+      <div class="mini-box" id="panel-aviator" style="display:none;">
+        <div class="mini-title">✈️ Aviator</div>
+        <div class="mini-sub" id="aviator-status">አውሮፕላኑ ከመብረሩ በፊት "Cash Out" ይበሉ (Stake: 10 ETB)።</div>
+        <div class="aviator-board">
+          <div style="font-size:28px;">✈️</div>
+          <div class="aviator-mult" id="aviator-mult">1.00x</div>
+        </div>
         <div class="action-row-2">
-          <button class="btn-action-main" type="button" onclick="playOtherGame()">Play Round</button>
-          <button class="btn-action-alt" type="button" onclick="resetOtherGame()">Reset</button>
+          <button class="btn-action-main" type="button" onclick="startAviatorFlight()">Fly (10 ETB)</button>
+          <button class="btn-action-alt" type="button" onclick="cashOutAviator()">Cash Out</button>
         </div>
       </div>
     </div>
@@ -898,14 +879,21 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    /* Mini-game states */
-    let activeOtherGame = { name: "Ludo", emoji: "🎲", label: "ዳይስ ተንከባልሏል — ቁጥር: " };
+    /* Chicken Road state */
     let chickenStep = 0;
     let chickenMult = 1.0;
     let chickenBust = false;
     const chickenMults = [1.3, 1.7, 2.2, 3.0, 4.5];
+
+    /* Fast Keno state */
     let kenoPicked = new Set();
     let kenoDrawn = new Set();
+
+    /* Aviator state */
+    let aviatorTimer = null;
+    let aviatorMult = 1.0;
+    let aviatorFlying = false;
+    let aviatorCrashAt = 1.0;
 
     function computeWinForStake(stake) {
       return baseWinByStake[stake] || Math.round(stake * 1.8);
@@ -1044,6 +1032,11 @@
       enterIdleCardPicker(false);
     }
 
+    function leaveMiniGame() {
+      stopAllTimers();
+      showScreen("screen-lobby");
+    }
+
     /* --- CHICKEN ROAD LOGIC --- */
     function renderChickenSteps() {
       const box = document.getElementById("chicken-steps");
@@ -1177,44 +1170,75 @@
       renderKenoGrid();
     }
 
-    /* --- OTHER GAMES --- */
-    const otherGameMeta = {
-      ludo: { name: "🎲 Ludo", label: "ዳይስ ተንከባልሏል — ቁጥር: " },
-      penalty: { name: "⚽ Penalty", label: "ፔናልቲ ተመቷል — ውጤት: " },
-      carrom: { name: "🎱 Carrom", label: "ካሮም ተጫውቷል — ነጥብ: " },
-      poker: { name: "🃏 Poker", label: "ፖከር እጅ ተከፍቷል — ካርድ: " },
-      conquer: { name: "♟️ Conquer", label: "እንቅስቃሴ ተደርጓል — ደረጃ: " },
-      crazy8: { name: "🃏 Crazy 8", label: "Crazy 8 ካርድ ወጥቷል — ውጤት: " },
-      mines: { name: "💣 Mines", label: "ሳጥን ተከፍቷል — Multiplier: " },
-      aviator: { name: "✈️ Aviator", label: "በረራ ተጠናቋል — Multiplier: " },
-      dice: { name: "🎯 Dice", label: "ዳይስ ተጣለ — ውጤት: " }
-    };
+    /* --- AVIATOR LOGIC --- */
+    function resetAviator() {
+      if (aviatorTimer) {
+        clearInterval(aviatorTimer);
+        aviatorTimer = null;
+      }
+      aviatorFlying = false;
+      aviatorMult = 1.0;
+      document.getElementById("aviator-mult").textContent = "1.00x";
+      document.getElementById("aviator-status").textContent = "አውሮፕላኑ ከመብረሩ በፊት 'Cash Out' ይበሉ (Stake: 10 ETB)።";
+    }
+
+    function startAviatorFlight() {
+      if (aviatorFlying) return;
+      if (currentBal < 10) {
+        document.getElementById("aviator-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
+        return;
+      }
+      currentBal -= 10;
+      refreshTopHud();
+
+      aviatorFlying = true;
+      aviatorMult = 1.0;
+      aviatorCrashAt = Number((1.25 + Math.random() * 2.4).toFixed(2));
+      document.getElementById("aviator-mult").textContent = "1.00x";
+      document.getElementById("aviator-status").textContent = "✈️ በረራ ተጀምሯል — 'Cash Out' ይጫኑ!";
+
+      aviatorTimer = setInterval(() => {
+        aviatorMult = Number((aviatorMult + 0.12).toFixed(2));
+        document.getElementById("aviator-mult").textContent = aviatorMult.toFixed(2) + "x";
+        if (aviatorMult >= aviatorCrashAt) {
+          clearInterval(aviatorTimer);
+          aviatorTimer = null;
+          aviatorFlying = false;
+          document.getElementById("aviator-status").textContent = `💥 በ ${aviatorCrashAt.toFixed(2)}x ተቋርጧል። እንደገና ለመብረር 'Fly' ይጫኑ።`;
+        }
+      }, 220);
+    }
+
+    function cashOutAviator() {
+      if (!aviatorFlying) {
+        document.getElementById("aviator-status").textContent = "መጀመሪያ 'Fly (10 ETB)' ይጫኑ።";
+        return;
+      }
+      if (aviatorTimer) {
+        clearInterval(aviatorTimer);
+        aviatorTimer = null;
+      }
+      aviatorFlying = false;
+      const payout = Math.round(10 * aviatorMult);
+      currentBal += payout;
+      refreshTopHud();
+      document.getElementById("aviator-status").textContent = `🎉 Cash Out በ ${aviatorMult.toFixed(2)}x! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
+    }
 
     function openMiniGame(gameKey) {
       stopAllTimers();
       showScreen("screen-minigame");
       document.getElementById("panel-chicken").style.display = gameKey === "chicken" ? "block" : "none";
       document.getElementById("panel-keno").style.display = gameKey === "keno" ? "block" : "none";
-      document.getElementById("panel-other").style.display = (gameKey !== "chicken" && gameKey !== "keno") ? "block" : "none";
+      document.getElementById("panel-aviator").style.display = gameKey === "aviator" ? "block" : "none";
 
       if (gameKey === "chicken") {
         resetChickenGame();
       } else if (gameKey === "keno") {
         resetKeno();
-      } else {
-        activeOtherGame = otherGameMeta[gameKey] || { name: "🎲 Game", label: "ውጤት: " };
-        document.getElementById("other-game-title").textContent = activeOtherGame.name;
-        document.getElementById("other-game-desc").textContent = "ጨዋታውን ለመጀመር 'Play Round' ይጫኑ።";
+      } else if (gameKey === "aviator") {
+        resetAviator();
       }
-    }
-
-    function playOtherGame() {
-      const val = (Math.random() * 2.5 + 1.1).toFixed(2);
-      document.getElementById("other-game-desc").textContent = activeOtherGame.label + val + "x";
-    }
-
-    function resetOtherGame() {
-      document.getElementById("other-game-desc").textContent = "ጨዋታውን ለመጀመር 'Play Round' ይጫኑ።";
     }
 
     /* --- BINGO LOGIC --- */
@@ -1586,6 +1610,7 @@
     function stopAllTimers() {
       isLive = false;
       countdownActive = false;
+      aviatorFlying = false;
       if ("speechSynthesis" in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
@@ -1596,6 +1621,10 @@
       if (drawTimer) {
         clearInterval(drawTimer);
         drawTimer = null;
+      }
+      if (aviatorTimer) {
+        clearInterval(aviatorTimer);
+        aviatorTimer = null;
       }
     }
 
