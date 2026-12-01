@@ -186,39 +186,12 @@
     }
     .missed-note.show { display: block; }
 
-    /* 24 Seats Strip */
-    .seats-24-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 3px;
-      background: #07391b;
-      border: 1px solid #17783d;
-      border-radius: 10px;
-      padding: 6px;
-      margin-bottom: 8px;
-    }
-    .seat-slot {
-      background: #0b4f26;
-      border: 1px solid #19783e;
-      border-radius: 4px;
-      padding: 4px 0;
-      text-align: center;
-      font-size: 10px;
-      font-weight: bold;
-      color: #a7f3d0;
-    }
-    .seat-slot.taken {
-      background: #10b981;
-      color: #052e16;
-      border-color: #6ee7b7;
-    }
-
     /* 1-150 Card Selector Grid */
     .cards-150 {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
       gap: 4px;
-      max-height: 240px;
+      max-height: 250px;
       overflow-y: auto;
       background: #07391b;
       padding: 6px;
@@ -582,7 +555,7 @@
         </div>
         <div class="game-card" onclick="openBingoStakes()">
           <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
-          <div class="meta"><span>👤 24</span><span>Bingo</span></div>
+          <div class="meta"><span>👤 4</span><span>Bingo</span></div>
         </div>
         <div class="game-card" onclick="sendOrInfo('game_conquer')">
           <div class="thumb conquer"><div class="emoji">♟️</div>CONQUER</div>
@@ -645,12 +618,9 @@
 
         <div class="banner-strip">
           <span id="picked-summary">ካርዶች (0/3): የለም</span>
-          <span class="badge-dark" id="seats-24-badge">Seats: 0/24</span>
           <span class="badge-timer idle" id="pre-timer-badge">0:45</span>
           <span class="badge-dark" id="pre-status">Waiting for card...</span>
         </div>
-
-        <div class="seats-24-grid" id="seats-24-grid"></div>
 
         <div class="cards-150" id="cards-150-grid"></div>
 
@@ -721,7 +691,6 @@
 
   <script>
     const MAX_CARDS = 3;
-    const TOTAL_SEATS = 24;
     const PICK_COUNTDOWN_SEC = 45;
     const AUTO_DRAW_INTERVAL_MS = 2200;
 
@@ -736,12 +705,13 @@
     let currentBal = isNaN(initialBal) ? 0 : initialBal;
     let currentStake = 10;
 
+    // Base win (18, 36, 90, 180) + full stake amount added per extra player/card in that stake
     const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
-    const occupiedSeatsByStake = {
-      10: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats10") || "0", 10) || 0)),
-      20: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats20") || "0", 10) || 0)),
-      50: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats50") || "0", 10) || 0)),
-      100: Math.min(TOTAL_SEATS, Math.max(0, parseInt(params.get("seats100") || "0", 10) || 0))
+    const extraPlayersByStake = {
+      10: Math.max(0, parseInt(params.get("add10") || "0", 10) || 0),
+      20: Math.max(0, parseInt(params.get("add20") || "0", 10) || 0),
+      50: Math.max(0, parseInt(params.get("add50") || "0", 10) || 0),
+      100: Math.max(0, parseInt(params.get("add100") || "0", 10) || 0)
     };
 
     let selectedCards = [];
@@ -759,27 +729,10 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    function getUsedSeats(stake, extraCards = 0) {
-      return Math.min(TOTAL_SEATS, (occupiedSeatsByStake[stake] || 0) + extraCards);
-    }
-
     function computeWinForStake(stake, extraCards = 0) {
       const base = baseWinByStake[stake] || Math.round(stake * 1.8);
-      const addedSeats = getUsedSeats(stake, extraCards);
-      return Math.round(base + addedSeats * stake);
-    }
-
-    function render24SeatsGrid() {
-      const grid = document.getElementById("seats-24-grid");
-      const badge = document.getElementById("seats-24-badge");
-      const used = getUsedSeats(currentStake, selectedCards.length);
-      badge.textContent = `Seats: ${used}/${TOTAL_SEATS}`;
-      let html = "";
-      for (let s = 1; s <= TOTAL_SEATS; s++) {
-        const isTaken = s <= used;
-        html += `<div class="seat-slot${isTaken ? " taken" : ""}">${s}</div>`;
-      }
-      grid.innerHTML = html;
+      const added = ((extraPlayersByStake[stake] || 0) + extraCards) * stake;
+      return Math.round(base + added);
     }
 
     function renderStakeButtons() {
@@ -787,10 +740,9 @@
       const stakes = [10, 20, 50, 100];
       box.innerHTML = stakes.map(st => {
         const winAmt = computeWinForStake(st, 0);
-        const used = getUsedSeats(st, 0);
         return `
           <div class="stake-btn" onclick="selectStake(${st})">
-            <div><h3>Bingo ${st}</h3><p>Win: ${winAmt} ETB · ${used}/${TOTAL_SEATS} Seats</p></div>
+            <div><h3>Bingo ${st}</h3><p>Win: ${winAmt} ETB</p></div>
             <span>&gt;</span>
           </div>
         `;
@@ -889,7 +841,6 @@
       document.getElementById("top-win").textContent = `${winAmt} ETB`;
       document.getElementById("top-count").textContent = `${calledNumbers.length}/75`;
       renderStakeButtons();
-      render24SeatsGrid();
     }
 
     function showScreen(id) {
@@ -959,9 +910,6 @@
     function addSingleCardIfAllowed(num) {
       if (selectedCards.includes(num)) return true;
       if (selectedCards.length >= MAX_CARDS) return false;
-      if (getUsedSeats(currentStake, selectedCards.length + 1) > TOTAL_SEATS && (occupiedSeatsByStake[currentStake] || 0) >= TOTAL_SEATS) {
-        return false;
-      }
       selectedCards.push(num);
       cardMatrices[num] = buildMatrix(num);
       markedByCard[num] = new Set(["FREE"]);
@@ -1037,7 +985,6 @@
 
     function updatePreGameUI() {
       render150Grid();
-      render24SeatsGrid();
       updatePickerTimerBadge();
       const summary = document.getElementById("picked-summary");
       const startBtn = document.getElementById("start-game-btn");
