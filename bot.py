@@ -20,8 +20,8 @@ from telegram.ext import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
+WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261201")
 
-TOTAL_SEATS = 24
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
 
@@ -30,7 +30,6 @@ CBE_ACCOUNT = "1000716855458"
 RECEIVER_NAME = "Daniel Gebreslase"
 MIN_DEPOSIT = 20
 
-occupied_seats = {10: 0, 20: 0, 50: 0, 100: 0}
 user_balances = {}
 
 
@@ -40,22 +39,15 @@ def get_balance(user_id: int) -> int:
     return user_balances[user_id]
 
 
-def calc_win(stake: int, seats_used: int) -> int:
-    base = BASE_WIN.get(stake, int(stake * 1.8))
-    return base + (seats_used * stake)
+def calc_win(stake: int) -> int:
+    return BASE_WIN.get(stake, int(stake * 1.8))
 
 
 def build_webapp_url(user_id: int) -> str:
     bal = get_balance(user_id)
     base_url = WEBAPP_BASE_URL.rstrip("/") + "/"
     sep = "&" if "?" in base_url else "?"
-    return (
-        f"{base_url}{sep}bal={bal}"
-        f"&seats10={occupied_seats[10]}"
-        f"&seats20={occupied_seats[20]}"
-        f"&seats50={occupied_seats[50]}"
-        f"&seats100={occupied_seats[100]}"
-    )
+    return f"{base_url}{sep}bal={bal}&v={WEBAPP_VERSION}"
 
 
 def main_reply_menu(user_id: int) -> ReplyKeyboardMarkup:
@@ -63,9 +55,8 @@ def main_reply_menu(user_id: int) -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         [
             [KeyboardButton("🎮 Open Habesha Games", web_app=WebAppInfo(url=url))],
-            [KeyboardButton("🪑 24 Seats & Win"), KeyboardButton("💰 Balance")],
+            [KeyboardButton("🏆 Bingo Stakes & Win"), KeyboardButton("💰 Balance")],
             [KeyboardButton("💳 Deposit (20+ ETB)"), KeyboardButton("💸 Withdraw")],
-            [KeyboardButton("➕ Join Seat (+1)"), KeyboardButton("🔄 Reset Seats")],
         ],
         resize_keyboard=True,
     )
@@ -82,20 +73,15 @@ def payment_options_text(bal: int) -> str:
     )
 
 
-def seats_inline_keyboard() -> InlineKeyboardMarkup:
+def stakes_inline_keyboard() -> InlineKeyboardMarkup:
     rows = []
     for st in STAKES:
-        used = occupied_seats[st]
-        win_amt = calc_win(st, used)
+        win_amt = calc_win(st)
         rows.append(
             [
                 InlineKeyboardButton(
-                    text=f"Bingo {st} · {used}/{TOTAL_SEATS} Seats · Win {win_amt} ETB",
+                    text=f"Bingo {st} · Win {win_amt} ETB",
                     callback_data=f"info_{st}",
-                ),
-                InlineKeyboardButton(
-                    text=f"+1 Seat ({st})",
-                    callback_data=f"join_{st}",
                 ),
             ]
         )
@@ -108,8 +94,7 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     text = (
         f"ሰላም {user.first_name}! ወደ **Habesha Games** እንኳን ደህና መጡ።\n\n"
         f"💳 ባላንስ: **{bal} ETB**\n"
-        f"🎲 ጨዋታዎች: **BINGO & LUDO**\n"
-        f"🪑 አጠቃላይ መቀመጫ: **{TOTAL_SEATS} Seats** በእያንዳንዱ Bingo Stake"
+        f"🎲 ጨዋታዎች: **BINGO & GAMES**"
     )
     await update.message.reply_text(
         text,
@@ -143,18 +128,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             parse_mode="Markdown",
             reply_markup=main_reply_menu(user.id),
         )
-    elif msg in ("🪑 24 Seats & Win", "➕ Join Seat (+1)"):
+    elif "Stake" in msg or "Bingo" in msg or "Win" in msg:
         await update.message.reply_text(
-            "🪑 **የ24 መቀመጫዎች እና የ Win ሁኔታ:**\nለመቀመጥ `+1 Seat` ይጫኑ፦",
+            "🏆 **የ Bingo Stakes እና የ Win ሁኔታ:**",
             parse_mode="Markdown",
-            reply_markup=seats_inline_keyboard(),
-        )
-    elif msg == "🔄 Reset Seats":
-        for st in STAKES:
-            occupied_seats[st] = 0
-        await update.message.reply_text(
-            "🔄 ሁሉም የ24 መቀመጫዎች (0/24) ተመልሰዋል።",
-            reply_markup=main_reply_menu(user.id),
+            reply_markup=stakes_inline_keyboard(),
         )
     else:
         await update.message.reply_text(
@@ -166,46 +144,13 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
-    user = query.from_user
     data = query.data or ""
 
-    if data.startswith("join_"):
+    if data.startswith("info_"):
         stake = int(data.split("_")[1])
-        used = occupied_seats[stake]
-        if used >= TOTAL_SEATS:
-            await query.answer(f"Bingo {stake} 24/24 መቀመጫዎች ሞልተዋል!", show_alert=True)
-            return
-
-        bal = get_balance(user.id)
-        if bal < stake:
-            await query.answer(f"በቂ ባላንስ የለዎትም ({stake} ETB ያስፈልጋል)።", show_alert=True)
-            return
-
-        user_balances[user.id] = bal - stake
-        occupied_seats[stake] = used + 1
-        new_used = occupied_seats[stake]
-        new_win = calc_win(stake, new_used)
-
-        await query.answer(f"ተቀምጠዋል! Seats: {new_used}/{TOTAL_SEATS}, Win: {new_win} ETB", show_alert=False)
-        await query.edit_message_text(
-            f"🪑 **የ24 መቀመጫዎች እና የ Win ሁኔታ:**\n"
-            f"✅ በ **Bingo {stake}** 1 መቀመጫ ተያዘ ({new_used}/{TOTAL_SEATS}) -> **Win: {new_win} ETB**\n"
-            f"💳 ቀሪ ባላንስ: **{user_balances[user.id]} ETB**",
-            parse_mode="Markdown",
-            reply_markup=seats_inline_keyboard(),
-        )
-        await context.bot.send_message(
-            chat_id=user.id,
-            text="🎮 የዘመነውን Seat እና Win ለማየት Mini App ይክፈቱ፦",
-            reply_markup=main_reply_menu(user.id),
-        )
-
-    elif data.startswith("info_"):
-        stake = int(data.split("_")[1])
-        used = occupied_seats[stake]
-        win_amt = calc_win(stake, used)
+        win_amt = calc_win(stake)
         await query.answer(
-            f"Bingo {stake}: {used}/{TOTAL_SEATS} Seats | Win: {win_amt} ETB",
+            f"Bingo {stake} · Win: {win_amt} ETB",
             show_alert=True,
         )
 
