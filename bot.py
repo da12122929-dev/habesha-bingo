@@ -243,7 +243,7 @@ async def send_deposit_account_box(
         f"ብሩን ከላኩ በኋላ የደረሰዎትን **SMS ሙሉ ጽሑፍ**፣ **Transaction ID** ወይም **Receipt Link** እዚህ ላይ (paste) በማድረግ ይላኩ።"
     )
     kb = InlineKeyboardMarkup(
-        [[InlineKeyboardButton(f"📋 Copy Account {acc} for {RECEIVER_NAME}", callback_data=f"copy:{acc}")]]
+        [[InlineKeyboardButton(f"📋 Copy Account {acc} ({RECEIVER_NAME})", callback_data=f"copy:{acc}")]]
     )
     await message_obj.reply_text(text, parse_mode="Markdown", reply_markup=kb)
 
@@ -544,7 +544,10 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         )
     elif data.startswith("copy:"):
         acc = data.split(":", 1)[1]
-        await query.answer(f"Account: {acc} (Copy ለማድረግ ቁጥሩን ተጭነው ይያዙ)", show_alert=True)
+        await query.answer(
+            f"✅ Account: {acc}\nቁጥሩን አንድ ጊዜ ተጭነው Copy ያድርጉ ወይም Message ቦታ ላይ Paste ይበሉ።",
+            show_alert=True,
+        )
     elif data.startswith("dep_m:"):
         method = data.split(":", 1)[1]
         context.user_data["flow"] = {"type": "deposit", "step": "choose_amount", "method": method}
