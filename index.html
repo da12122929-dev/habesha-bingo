@@ -491,7 +491,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD INSPIRED STREET & CONSOLE --- */
+    /* --- CHICKEN ROAD STREET & TRAFFIC --- */
     .cr-shell {
       background: #161920;
       border: 1px solid #2a303d;
@@ -588,17 +588,16 @@
       display: inline-block;
     }
 
-    /* Street Stage with Sidewalk, Lamp Post, Bushes & Dashed Road */
     .cr-street-stage {
       display: flex;
-      min-height: 230px;
+      min-height: 236px;
       background: #6b6f76;
       position: relative;
       overflow-x: auto;
     }
     .cr-sidewalk {
-      width: 96px;
-      min-width: 96px;
+      width: 92px;
+      min-width: 92px;
       background: linear-gradient(180deg, #74c452 0%, #63b342 36%, #b8bcc2 36%, #9fa4ab 100%);
       border-right: 3px solid #4b4f56;
       position: relative;
@@ -642,7 +641,6 @@
       z-index: 4;
       position: relative;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));
-      transition: transform 0.15s ease;
     }
     .cr-road-track {
       display: flex;
@@ -652,15 +650,14 @@
       position: relative;
     }
     .cr-road-col {
-      width: 92px;
-      min-width: 92px;
+      width: 94px;
+      min-width: 94px;
       border-right: 2px dashed rgba(248, 250, 252, 0.55);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px 6px;
+      justify-content: space-between;
+      padding: 10px 6px;
       position: relative;
     }
     .cr-road-col.next-col {
@@ -670,11 +667,30 @@
       background: rgba(34, 197, 94, 0.12);
     }
     .cr-road-col.boom-col {
-      background: rgba(239, 68, 68, 0.22);
+      background: rgba(239, 68, 68, 0.25);
+    }
+    .cr-traffic-slot {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cr-car-icon {
+      font-size: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55));
+      transition: transform 0.2s ease;
+    }
+    .cr-car-icon.moving-car {
+      animation: carDriveBounce 0.7s infinite alternate ease-in-out;
+    }
+    @keyframes carDriveBounce {
+      0% { transform: translateY(-4px) scale(1); }
+      100% { transform: translateY(5px) scale(1.06); }
     }
     .cr-manhole-disc {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: radial-gradient(circle at 50% 35%, #6d727a, #42464d 78%);
       border: 3px solid #2f3339;
@@ -704,7 +720,7 @@
       filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
     }
 
-    /* Lower Control Deck (MIN / MAX / Bet Chips / Difficulty / Play) */
+    /* Lower Control Deck */
     .cr-deck {
       background: #1b1e26;
       padding: 12px;
@@ -720,10 +736,11 @@
       background: #252934;
       border: 1px solid #353b4b;
       border-radius: 10px;
-      padding: 6px;
+      padding: 6px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 8px;
     }
     .cr-minmax-btn {
@@ -736,10 +753,32 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .cr-bet-amount-box {
+    .cr-custom-bet-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .cr-bet-input {
+      width: 96px;
+      background: #181b23;
+      color: #ffffff;
+      border: 1px solid #4b5563;
+      border-radius: 7px;
+      padding: 6px 8px;
+      text-align: center;
       font-size: 15px;
       font-weight: 900;
-      color: #ffffff;
+      outline: none;
+    }
+    .cr-bet-input:focus {
+      border-color: #22c55e;
+    }
+    .cr-bet-unit {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
     }
     .cr-preset-grid {
       display: grid;
@@ -819,7 +858,7 @@
       box-shadow: 0 4px 0 #b45309;
     }
 
-    /* Dropdown / Drawer Menu like Image 1 */
+    /* Dropdown / Drawer Menu */
     .cr-drawer {
       display: none;
       position: absolute;
@@ -1176,7 +1215,7 @@
         </div>
       </div>
 
-      <!-- CHICKEN ROAD PANEL (INSPIRED BY PROVIDED SCREENSHOTS) -->
+      <!-- CHICKEN ROAD PANEL -->
       <div class="mini-box" id="panel-chicken" style="display:none;">
         <div class="cr-shell">
           <div class="cr-top-hud">
@@ -1216,7 +1255,7 @@
             <div class="cr-powered">Habesha Arcade · Chicken Road</div>
           </div>
 
-          <!-- HIGHWAY STREET STAGE -->
+          <!-- HIGHWAY STREET STAGE WITH TRAFFIC CARS -->
           <div class="cr-street-stage" id="cr-street-scroll">
             <div class="cr-sidewalk">
               <div class="cr-lamp"></div>
@@ -1228,11 +1267,23 @@
 
           <!-- LOWER CONTROL DECK -->
           <div class="cr-deck">
-            <div class="cr-status-line" id="chicken-status">Bet እና Difficulty መርጠው "Play" ይጫኑ — እሳት ሳይነካዎት Cash Out ያድርጉ!</div>
+            <div class="cr-status-line" id="chicken-status">ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ ወይም ይምረጡ — መኪና ሲገጭ ብቻ ዙር ይቆማል!</div>
 
             <div class="cr-bet-bar">
               <button type="button" class="cr-minmax-btn" onclick="setChickenMin()">MIN</button>
-              <div class="cr-bet-amount-box" id="cr-bet-display">10 ETB</div>
+              <div class="cr-custom-bet-wrap">
+                <input
+                  type="number"
+                  id="cr-bet-input"
+                  class="cr-bet-input"
+                  min="10"
+                  max="10000"
+                  step="1"
+                  value="10"
+                  oninput="onChickenBetInput(this.value)"
+                />
+                <span class="cr-bet-unit">ETB</span>
+              </div>
               <button type="button" class="cr-minmax-btn" onclick="setChickenMax()">MAX</button>
             </div>
 
@@ -1338,29 +1389,30 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    /* Chicken Road state */
+    /* Chicken Road state — ዙር የሚቆመው በመኪና ሲገጭ ብቻ ነው (እሳት ዙር አያቋርጥም) */
     const chickenConfigs = {
       easy: {
         label: "Easy",
-        risk: 0.14,
+        carCrashRisk: 0.16,
         mults: [1.03, 1.09, 1.16, 1.24, 1.34, 1.46, 1.62, 1.84, 2.15, 2.60]
       },
       medium: {
         label: "Medium",
-        risk: 0.24,
+        carCrashRisk: 0.25,
         mults: [1.08, 1.20, 1.36, 1.58, 1.88, 2.30, 2.90, 3.80, 5.20, 7.50]
       },
       hard: {
         label: "Hard",
-        risk: 0.36,
+        carCrashRisk: 0.36,
         mults: [1.22, 1.54, 2.02, 2.75, 3.85, 5.60, 8.40, 13.0, 21.0, 35.0]
       }
     };
+    const roadVehicles = ["🚐", "🚌", "🚚", "🚕", "🚐", "🚌", "🚚", "🚕", "🚐", "🚌"];
     let crBet = 10;
     let crDiff = "easy";
     let crActive = false;
     let crStep = 0;
-    let crBurnedAt = 0;
+    let crCrashedStep = 0;
     let crSoundOn = true;
     let crMusicOn = true;
     let crHistory = [];
@@ -1578,7 +1630,7 @@
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC --- */
+    /* --- CHICKEN ROAD LOGIC (መኪና ሲገጭ ብቻ ዙር ይቆማል) --- */
     function toggleCrDrawer() {
       const drawer = document.getElementById("cr-drawer");
       drawer.classList.toggle("open");
@@ -1599,32 +1651,49 @@
       const note = document.getElementById("cr-drawer-note");
       const texts = {
         fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard ደረጃ ይጨምራል።",
-        rules: "📄 Game Rules: ዶሮው በእያንዳንዱ የመንገድ መስመር ሲያልፍ Multiplier ይጨምራል። እሳት (🔥) ከመውጣቱ በፊት Cash Out ያድርጉ።",
+        rules: "📄 Game Rules: ዶሮው በመንገዱ ላይ ሲራመድ መኪና (`🚐` `🚌` `🚚` `🚕`) ካጋጠመው (`💥`) ዙሩ ይቆማል። ከመኪና ግጭት በፊት Cash Out ያድርጉ።",
         history: crHistory.length
           ? "🕒 My Bet History:\n" + crHistory.slice(-5).reverse().join("\n")
           : "🕒 My Bet History: ገና ምንም ዙር አልተጫወቱም።",
-        howto: "ⓘ How to Play: 1) የብር መጠን ይምረጡ 2) Easy/Medium/Hard ይምረጡ 3) Play ይጫኑ 4) Go Next ወይም Cash Out ይጫኑ።"
+        howto: "ⓘ How to Play: 1) ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ 2) Easy/Medium/Hard ይምረጡ 3) Play ይጫኑ 4) Go Next ወይም Cash Out ይጫኑ።"
       };
       note.textContent = texts[tab] || "";
       note.classList.add("show");
     }
 
+    function onChickenBetInput(rawVal) {
+      if (crActive) return;
+      const parsed = parseFloat(rawVal);
+      if (!isNaN(parsed) && parsed >= 10) {
+        crBet = Math.round(parsed);
+      } else {
+        crBet = 10;
+      }
+      document.querySelectorAll("#cr-bet-chips .cr-preset-btn").forEach(btn => {
+        const num = parseInt(btn.textContent, 10);
+        btn.classList.toggle("active", num === crBet);
+      });
+    }
+
     function setChickenBet(val) {
       if (crActive) return;
-      crBet = Math.max(10, Math.min(1000, val));
+      crBet = Math.max(10, Math.round(val));
+      document.getElementById("cr-bet-input").value = crBet;
       renderChickenUI();
     }
 
     function setChickenMin() {
       if (crActive) return;
       crBet = 10;
+      document.getElementById("cr-bet-input").value = crBet;
       renderChickenUI();
     }
 
     function setChickenMax() {
       if (crActive) return;
-      const maxAllowed = Math.max(10, Math.min(500, Math.floor(currentBal)));
+      const maxAllowed = Math.max(10, Math.floor(currentBal));
       crBet = maxAllowed;
+      document.getElementById("cr-bet-input").value = crBet;
       renderChickenUI();
     }
 
@@ -1640,18 +1709,23 @@
       const cfg = chickenConfigs[crDiff] || chickenConfigs.easy;
       const mults = cfg.mults;
       const nextMult = mults[Math.min(crStep, mults.length - 1)];
-      const activeMult = crStep > 0 && crBurnedAt === 0 ? mults[crStep - 1] : nextMult;
+      const activeMult = crStep > 0 && crCrashedStep === 0 ? mults[crStep - 1] : nextMult;
 
       const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username
         ? `@${tg.initDataUnsafe.user.username}`
         : "Player";
       document.getElementById("cr-player-name").textContent = uname;
       document.getElementById("cr-hud-bal").textContent = `${Math.round(currentBal)} ETB`;
-      document.getElementById("cr-bet-display").textContent = `${crBet} ETB`;
       document.getElementById("cr-diff-select").value = crDiff;
       document.getElementById("cr-mult-badge").textContent = `${activeMult.toFixed(2)}x`;
 
-      document.querySelectorAll("#cr-preset-grid .cr-preset-btn, #cr-bet-chips .cr-preset-btn").forEach(btn => {
+      const betInput = document.getElementById("cr-bet-input");
+      if (betInput && document.activeElement !== betInput) {
+        betInput.value = crBet;
+      }
+      if (betInput) betInput.disabled = crActive;
+
+      document.querySelectorAll("#cr-bet-chips .cr-preset-btn").forEach(btn => {
         const num = parseInt(btn.textContent, 10);
         btn.classList.toggle("active", num === crBet);
         btn.disabled = crActive;
@@ -1678,30 +1752,34 @@
 
       const sidewalkChicken = document.getElementById("cr-sidewalk-chicken");
       if (sidewalkChicken) {
-        sidewalkChicken.style.opacity = (crStep === 0 && crBurnedAt === 0) ? "1" : "0.25";
+        sidewalkChicken.style.opacity = (crStep === 0 && crCrashedStep === 0) ? "1" : "0.25";
       }
 
       const lanesEl = document.getElementById("chicken-lanes");
       let html = "";
       mults.forEach((m, i) => {
         const stepIdx = i + 1;
-        const isCleared = stepIdx <= crStep && crBurnedAt !== stepIdx;
-        const isBurned = crBurnedAt === stepIdx;
-        const isCurrent = crStep === stepIdx && crBurnedAt === 0;
+        const isCleared = stepIdx <= crStep && crCrashedStep !== stepIdx;
+        const isCrashed = crCrashedStep === stepIdx;
+        const isCurrent = crStep === stepIdx && crCrashedStep === 0;
         const isNext = crActive && stepIdx === crStep + 1;
 
         let colCls = "cr-road-col";
         if (isCleared) colCls += " passed-col";
-        if (isBurned) colCls += " boom-col";
+        if (isCrashed) colCls += " boom-col";
         if (isNext) colCls += " next-col";
+
+        const vehicleEmoji = roadVehicles[i % roadVehicles.length];
+        const carCls = crActive && !isCleared ? "cr-car-icon moving-car" : "cr-car-icon";
 
         const topIcon = isCurrent
           ? `<div class="cr-col-chicken">🐔</div>`
-          : (isBurned ? `<div class="cr-col-chicken">🔥</div>` : `<div style="height:34px;"></div>`);
+          : (isCrashed ? `<div class="cr-col-chicken">${vehicleEmoji}💥</div>` : `<div style="height:34px;"></div>`);
 
-        const discLabel = isBurned ? "🔥" : `${m.toFixed(2)}x`;
+        const discLabel = isCrashed ? "💥" : `${m.toFixed(2)}x`;
         html += `
           <div class="${colCls}">
+            <div class="cr-traffic-slot"><span class="${carCls}">${vehicleEmoji}</span></div>
             ${topIcon}
             <div class="cr-manhole-disc">${discLabel}</div>
           </div>
@@ -1711,12 +1789,20 @@
 
       const scroller = document.getElementById("cr-street-scroll");
       if (scroller) {
-        scroller.scrollLeft = Math.max(0, (crStep - 1) * 92);
+        scroller.scrollLeft = Math.max(0, (crStep - 1) * 94);
       }
     }
 
     function startChickenRun() {
       if (crActive) return;
+      const inputEl = document.getElementById("cr-bet-input");
+      const entered = inputEl ? parseFloat(inputEl.value) : crBet;
+      if (isNaN(entered) || entered < 10) {
+        document.getElementById("chicken-status").textContent = "⚠️ ዝቅተኛው መወራረጃ 10 ETB ነው — ከ10 ብር ጀምሮ ያስገቡ።";
+        return;
+      }
+      crBet = Math.round(entered);
+
       if (currentBal < crBet) {
         document.getElementById("chicken-status").textContent = `⚠️ በቂ ባላንስ የለዎትም (${crBet} ETB ያስፈልጋል)።`;
         return;
@@ -1724,8 +1810,8 @@
       currentBal -= crBet;
       crActive = true;
       crStep = 0;
-      crBurnedAt = 0;
-      document.getElementById("chicken-status").textContent = `🐔 መንገዱ ተጀምሯል — "Go Next" ይጫኑ ወይም Cash Out ያድርጉ!`;
+      crCrashedStep = 0;
+      document.getElementById("chicken-status").textContent = `🐔 መንገዱ ተጀምሯል (${crBet} ETB) — መኪና ሲገጭ ብቻ ዙር ይቆማል!`;
       refreshTopHud();
       renderChickenUI();
     }
@@ -1737,13 +1823,15 @@
       }
       const cfg = chickenConfigs[crDiff] || chickenConfigs.easy;
       const nextStep = crStep + 1;
+      const vehicleEmoji = roadVehicles[(nextStep - 1) % roadVehicles.length];
 
-      if (Math.random() < cfg.risk) {
+      /* ዙር የሚቆመው በመኪና ግጭት (carCrashRisk) ብቻ ነው */
+      if (Math.random() < cfg.carCrashRisk) {
         crStep = nextStep;
-        crBurnedAt = nextStep;
+        crCrashedStep = nextStep;
         crActive = false;
-        crHistory.push(`-${crBet} ETB (${cfg.label}, Step ${nextStep} 🔥)`);
-        document.getElementById("chicken-status").textContent = `🔥 በ Step ${nextStep} እሳት ወጣ! እንደገና ለመጫወት "Play" ይጫኑ።`;
+        crHistory.push(`-${crBet} ETB (${cfg.label}, Step ${nextStep} ${vehicleEmoji}💥)`);
+        document.getElementById("chicken-status").textContent = `${vehicleEmoji}💥 በ Step ${nextStep} መኪና ገጭቶታል — ዙሩ ቆሟል! እንደገና ለመጫወት "Play" ይጫኑ።`;
         refreshTopHud();
         renderChickenUI();
         return;
