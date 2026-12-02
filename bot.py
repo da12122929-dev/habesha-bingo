@@ -4,8 +4,9 @@ import os
 import re
 import sqlite3
 from urllib.parse import quote
-import requests
 
+import requests
+import urllib3
 from telegram import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -23,7 +24,9 @@ from telegram.ext import (
     filters,
 )
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9014056583:AAGlLv_PoFCJnW9UosyBio3Mo9y8YUU1a18")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
@@ -240,12 +243,13 @@ def _verify_link_sync(proof_text: str, expected_amount: float) -> tuple[bool, st
         return False, INVALID_RECEIPT_MSG
 
     try:
-        resp = requests.get(
-            url,
-            timeout=12,
-            verify=False,
-            headers={"User-Agent": "Mozilla/5.0"},
-        )
+        with requests.Session() as sess:
+            resp = sess.get(
+                url,
+                timeout=15,
+                verify=False,
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
         if resp.status_code != 200 or not resp.text:
             return False, INVALID_RECEIPT_MSG
 
