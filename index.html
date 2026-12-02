@@ -1175,26 +1175,29 @@
       cursor: pointer;
     }
 
-    /* --- DEPOSIT & WITHDRAW MODAL + TELEBIRR/CBE PIN PROMPT --- */
+    /* --- MANUAL P2P DEPOSIT & WITHDRAW MODAL --- */
     .wallet-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       align-items: center;
       justify-content: center;
       padding: 14px;
       z-index: 60;
+      overflow-y: auto;
     }
     .wallet-modal.show { display: flex; }
     .wallet-sheet {
       width: 100%;
-      max-width: 375px;
+      max-width: 390px;
       background: #141824;
       border: 1px solid #2c354d;
       border-radius: 18px;
       padding: 16px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .wallet-sheet-head {
       display: flex;
@@ -1258,18 +1261,24 @@
       margin-bottom: 5px;
       font-weight: bold;
     }
-    .wallet-input {
+    .wallet-input, .wallet-textarea {
       width: 100%;
       background: #0e1119;
       color: #ffffff;
       border: 1px solid #333d58;
       border-radius: 9px;
       padding: 10px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       outline: none;
     }
-    .wallet-input:focus {
+    .wallet-textarea {
+      min-height: 68px;
+      resize: vertical;
+      font-weight: normal;
+      line-height: 1.4;
+    }
+    .wallet-input:focus, .wallet-textarea:focus {
       border-color: #38bdf8;
     }
     .provider-grid {
@@ -1317,12 +1326,48 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .p2p-account-card {
+      background: #0d1b2a;
+      border: 1px solid #2563eb;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .p2p-account-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .p2p-account-num {
+      font-size: 15px;
+      font-weight: 900;
+      color: #93c5fd;
+      letter-spacing: 0.4px;
+    }
+    .copy-acc-btn {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .p2p-account-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
     .wallet-submit-btn {
       width: 100%;
       border: none;
       border-radius: 10px;
       padding: 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
       margin-top: 4px;
@@ -1336,34 +1381,34 @@
       color: #1c1917;
     }
 
-    .pin-prompt-box {
+    .wd-confirm-box {
       display: none;
       margin-top: 12px;
-      background: #0d1b2a;
-      border: 2px solid #22c55e;
+      background: #1a1508;
+      border: 2px solid #f59e0b;
       border-radius: 12px;
       padding: 12px;
     }
-    .pin-prompt-box.show { display: block; }
-    .pin-prompt-title {
+    .wd-confirm-box.show { display: block; }
+    .wd-confirm-title {
       font-size: 13px;
       font-weight: 900;
-      color: #86efac;
+      color: #fcd34d;
       margin-bottom: 6px;
     }
-    .pin-prompt-desc {
+    .wd-confirm-desc {
       font-size: 12px;
-      color: #e2e8f0;
-      line-height: 1.45;
+      color: #fef3c7;
+      line-height: 1.5;
       margin-bottom: 10px;
+      white-space: pre-line;
     }
-    .pin-btn-row {
+    .wd-confirm-row {
       display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 8px;
     }
-    .pin-confirm-btn {
+    .wd-yes-btn {
       background: #22c55e;
       color: #052e16;
       border: none;
@@ -1373,13 +1418,13 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .pin-cancel-btn {
+    .wd-no-btn {
       background: #262c3d;
       color: #cbd5e1;
       border: 1px solid #3c455e;
       border-radius: 9px;
       padding: 10px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1771,7 +1816,7 @@
     </div>
   </div>
 
-  <!-- DEPOSIT & WITHDRAW MODAL (20 ETB MIN · USES SAVED TELEBIRR/CBE ACCOUNT + PIN PROMPT) -->
+  <!-- MANUAL P2P DEPOSIT & WITHDRAW MODAL -->
   <div class="wallet-modal" id="wallet-modal">
     <div class="wallet-sheet">
       <div class="wallet-sheet-head">
@@ -1789,22 +1834,9 @@
         <button type="button" class="wallet-tab-btn wd" id="tab-withdraw" onclick="switchWalletTab('withdraw')">⬆ Withdraw</button>
       </div>
 
-      <!-- STEP 1: AMOUNT -->
+      <!-- PROVIDER CHOICE -->
       <div class="wallet-field">
-        <label id="wallet-amount-label" for="wallet-amount">የሚፈልጉትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)</label>
-        <input type="number" id="wallet-amount" class="wallet-input" min="20" step="1" value="20" />
-      </div>
-
-      <div class="wallet-quick-row">
-        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(20)">20</button>
-        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(50)">50</button>
-        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(100)">100</button>
-        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(500)">500</button>
-      </div>
-
-      <!-- STEP 2: TELEBIRR OR CBE CHOICE -->
-      <div class="wallet-field">
-        <label>የመክፈያ አማራጭ ይምረጡ (Telebirr / CBE)</label>
+        <label>የመክፈያ መንገድ ይምረጡ (Telebirr / CBE)</label>
         <div class="provider-grid">
           <button type="button" class="provider-choice-btn tb selected" id="prov-telebirr" onclick="selectWalletProvider('Telebirr')">
             📱 Telebirr
@@ -1815,31 +1847,62 @@
         </div>
       </div>
 
-      <!-- PRE-REGISTERED PHONE / ACCOUNT FIELD -->
-      <div class="wallet-field" id="wallet-account-wrap">
-        <label id="wallet-account-label" for="wallet-account">የተመዘገበ የቴሌብር ስልክ ቁጥር</label>
-        <input type="text" id="wallet-account" class="wallet-input" placeholder="09xxxxxxxx" />
+      <!-- AMOUNT -->
+      <div class="wallet-field">
+        <label id="wallet-amount-label" for="wallet-amount">የሚያስገቡትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)</label>
+        <input type="number" id="wallet-amount" class="wallet-input" min="20" step="1" value="20" oninput="onWalletAmountInput()" />
       </div>
 
-      <button type="button" class="wallet-submit-btn dep" id="wallet-submit-btn" onclick="initiateWalletAction()">
-        ቀጥል · ወደ Telebirr ክፍያ ላክ
-      </button>
+      <div class="wallet-quick-row" id="wallet-quick-row">
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(20)">20</button>
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(50)">50</button>
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(100)">100</button>
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(500)">500</button>
+      </div>
 
-      <!-- STEP 3: DIRECT TELEBIRR / CBE PASSWORD (PIN) PROMPT -->
-      <div class="pin-prompt-box" id="pin-prompt-box">
-        <div class="pin-prompt-title" id="pin-prompt-title">📲 የ Telebirr ክፍያ ጥያቄ ደርሶዎታል</div>
-        <div class="pin-prompt-desc" id="pin-prompt-desc">
-          ከ Telebirr ሂሳብዎ 20 ETB ለመክፈል Password (PIN) ያስገቡ። Password ካስገቡ በኋላ 20 ETB ከ Telebirr ተቀንሶ ወደ Habesha Games Deposit ይደረጋል።
+      <!-- DEPOSIT SECTION: ADMIN TELEBIRR / CBE ACCOUNT + COPY + SMS/TXN PROOF -->
+      <div id="deposit-p2p-section">
+        <div class="p2p-account-card">
+          <div class="p2p-account-top">
+            <div>
+              <div style="font-size:11px; color:#93c5fd;" id="p2p-target-title">📱 Telebirr · Daniel Gebreslase</div>
+              <div class="p2p-account-num" id="p2p-target-account">0935003385</div>
+            </div>
+            <button type="button" class="copy-acc-btn" id="p2p-copy-btn" onclick="copyReceiverAccount()">📋 Copy</button>
+          </div>
+          <div class="p2p-account-sub" id="p2p-target-hint">
+            መጀመሪያ 20 ETB ወደ 0935003385 ይላኩ፤ ከዚያ የደረሰዎትን SMS ሙሉ ጽሑፍ ወይም Transaction ID ከታች Paste አድርገው ይላኩ።
+          </div>
         </div>
-        <div class="wallet-field" style="margin-bottom:6px;">
-          <label for="wallet-pin-input">Enter Password / PIN</label>
-          <input type="password" id="wallet-pin-input" class="wallet-input" maxlength="8" placeholder="••••" />
+
+        <div class="wallet-field">
+          <label for="wallet-proof-input">የክፍያ ማረጋገጫ (SMS ሙሉ ጽሑፍ / Transaction ID / Receipt Link)</label>
+          <textarea id="wallet-proof-input" class="wallet-textarea" placeholder="የ Telebirr ወይም CBE SMS ጽሑፍ / Transaction ID እዚህ Paste ያድርጉ..."></textarea>
         </div>
-        <div class="pin-btn-row">
-          <button type="button" class="pin-confirm-btn" id="pin-confirm-btn" onclick="confirmPinAndComplete()">
-            Password አስገባና አጽድቅ
-          </button>
-          <button type="button" class="pin-cancel-btn" onclick="cancelPinPrompt()">ሰርዝ</button>
+
+        <button type="button" class="wallet-submit-btn dep" id="deposit-submit-btn" onclick="submitManualDeposit()">
+          ✅ የክፍያ ማስረጃ ላክ (Deposit)
+        </button>
+      </div>
+
+      <!-- WITHDRAW SECTION: USER ACCOUNT + CONFIRMATION -->
+      <div id="withdraw-p2p-section" style="display:none;">
+        <div class="wallet-field">
+          <label id="wallet-account-label" for="wallet-account">የእርስዎ Telebirr ስልክ ቁጥር</label>
+          <input type="text" id="wallet-account" class="wallet-input" placeholder="09xxxxxxxx" />
+        </div>
+
+        <button type="button" class="wallet-submit-btn wd" id="withdraw-submit-btn" onclick="prepareWithdrawConfirm()">
+          💸 ቀጥል (Withdraw)
+        </button>
+
+        <div class="wd-confirm-box" id="wd-confirm-box">
+          <div class="wd-confirm-title">💸 የመውጣት ማረጋገጫ (Confirm Withdrawal?)</div>
+          <div class="wd-confirm-desc" id="wd-confirm-desc"></div>
+          <div class="wd-confirm-row">
+            <button type="button" class="wd-yes-btn" id="wd-yes-btn" onclick="confirmAndSubmitWithdraw()">✅ Yes</button>
+            <button type="button" class="wd-no-btn" onclick="cancelWithdrawConfirm()">❌ No</button>
+          </div>
         </div>
       </div>
 
@@ -1863,8 +1926,15 @@
     const MAX_CARDS = 3;
     const PICK_COUNTDOWN_SEC = 45;
     const AUTO_DRAW_INTERVAL_MS = 2200;
-    const MIN_WALLET_ETB = 20;
+    const MIN_DEPOSIT_ETB = 20;
+    const MIN_WITHDRAW_ETB = 50;
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
+
+    const RECEIVER_INFO = {
+      name: "Daniel Gebreslase",
+      Telebirr: "0935003385",
+      CBE: "1000716855458"
+    };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -1875,6 +1945,20 @@
     }
 
     const params = new URLSearchParams(window.location.search);
+    // የ payment_server.py URL (በ ?api=... ወይም እዚህ ቀጥታ አስገባ)
+    const PAYMENT_SERVER_URL = (params.get("api") || "").replace(/\/+$/, "");
+
+    function getTelegramUserId() {
+      try {
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+          return Number(tg.initDataUnsafe.user.id);
+        }
+      } catch (e) {}
+      const qUid = parseInt(params.get("uid") || params.get("user_id") || "0", 10);
+      return qUid > 0 ? qUid : 0;
+    }
+
+    const tgUserId = getTelegramUserId();
     const initialBal = parseFloat(params.get("bal") || "100");
     let currentBal = isNaN(initialBal) ? 100 : initialBal;
     let currentStake = 10;
@@ -1885,7 +1969,7 @@
 
     let walletMode = "deposit";
     let walletProvider = "Telebirr";
-    let pendingTx = null;
+    let pendingWithdraw = null;
 
     const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
 
@@ -1955,6 +2039,35 @@
     let aviatorMult = 1.0;
     let aviatorFlying = false;
     let aviatorCrashAt = 1.0;
+
+    /* --- BACKEND SYNC HELPERS --- */
+    async function syncBalanceFromServer() {
+      if (!PAYMENT_SERVER_URL || !tgUserId) return;
+      try {
+        const res = await fetch(`${PAYMENT_SERVER_URL}/api/balance/${tgUserId}`);
+        const data = await res.json();
+        if (data && data.ok && typeof data.balance === "number") {
+          currentBal = data.balance;
+          refreshTopHud();
+        }
+      } catch (e) {}
+    }
+
+    async function syncGameBalanceDelta(delta) {
+      if (!PAYMENT_SERVER_URL || !tgUserId || !delta) return;
+      try {
+        const res = await fetch(`${PAYMENT_SERVER_URL}/api/game/adjust-balance`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: tgUserId, delta: delta })
+        });
+        const data = await res.json();
+        if (data && data.ok && typeof data.balance === "number") {
+          currentBal = data.balance;
+          refreshTopHud();
+        }
+      } catch (e) {}
+    }
 
     /* --- REGISTRATION (TELEBIRR / CBE / BOTH BEFORE PLAYING) --- */
     function loadRegisteredAccounts() {
@@ -2034,20 +2147,10 @@
         walletProvider = "CBE";
       }
 
-      if (tg && typeof tg.sendData === "function") {
-        try {
-          tg.sendData(JSON.stringify({
-            action: "register_payment_accounts",
-            telebirr: registeredAccounts.telebirr,
-            cbe: registeredAccounts.cbe
-          }));
-        } catch (e) {}
-      }
-
       showScreen("screen-lobby");
     }
 
-    /* --- DEPOSIT & WITHDRAW LOGIC (20 ETB MIN + PRE-REGISTERED ACCOUNT + PIN) --- */
+    /* --- MANUAL P2P DEPOSIT & WITHDRAW LOGIC --- */
     function getSavedAccountForProvider(provider) {
       if (!registeredAccounts) return "";
       return provider === "CBE" ? (registeredAccounts.cbe || "") : (registeredAccounts.telebirr || "");
@@ -2058,9 +2161,8 @@
         openRegistrationEditor();
         return;
       }
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
-      document.getElementById("wallet-pin-input").value = "";
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
       document.getElementById("wallet-msg").classList.remove("show");
       document.getElementById("wallet-msg").textContent = "";
 
@@ -2074,80 +2176,121 @@
       selectWalletProvider(walletProvider);
       document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
       document.getElementById("wallet-modal").classList.add("show");
+      syncBalanceFromServer();
     }
 
     function closeWalletModal() {
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
       document.getElementById("wallet-modal").classList.remove("show");
     }
 
     function switchWalletTab(mode) {
       walletMode = mode === "withdraw" ? "withdraw" : "deposit";
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
+      document.getElementById("wallet-msg").classList.remove("show");
 
       const depTab = document.getElementById("tab-deposit");
       const wdTab = document.getElementById("tab-withdraw");
-      const subBtn = document.getElementById("wallet-submit-btn");
+      const depSec = document.getElementById("deposit-p2p-section");
+      const wdSec = document.getElementById("withdraw-p2p-section");
+      const amtInput = document.getElementById("wallet-amount");
       const amtLabel = document.getElementById("wallet-amount-label");
+      const quickRow = document.getElementById("wallet-quick-row");
 
       if (walletMode === "deposit") {
         depTab.className = "wallet-tab-btn dep active";
         wdTab.className = "wallet-tab-btn wd";
-        subBtn.className = "wallet-submit-btn dep";
-        amtLabel.textContent = "የሚፈልጉትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)";
+        depSec.style.display = "block";
+        wdSec.style.display = "none";
+        amtInput.min = String(MIN_DEPOSIT_ETB);
+        if (parseFloat(amtInput.value || "0") < MIN_DEPOSIT_ETB) amtInput.value = String(MIN_DEPOSIT_ETB);
+        amtLabel.textContent = `የሚያስገቡትን መጠን ያስገቡ (ዝቅተኛ ${MIN_DEPOSIT_ETB} ETB)`;
+        quickRow.innerHTML = `
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(20)">20</button>
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(50)">50</button>
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(100)">100</button>
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(500)">500</button>
+        `;
       } else {
         depTab.className = "wallet-tab-btn dep";
         wdTab.className = "wallet-tab-btn wd active";
-        subBtn.className = "wallet-submit-btn wd";
-        amtLabel.textContent = "የሚያወጡትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)";
+        depSec.style.display = "none";
+        wdSec.style.display = "block";
+        amtInput.min = String(MIN_WITHDRAW_ETB);
+        if (parseFloat(amtInput.value || "0") < MIN_WITHDRAW_ETB) amtInput.value = String(MIN_WITHDRAW_ETB);
+        amtLabel.textContent = `የሚያወጡትን መጠን ያስገቡ (ዝቅተኛ ${MIN_WITHDRAW_ETB} ETB)`;
+        quickRow.innerHTML = `
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(50)">50</button>
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(100)">100</button>
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(200)">200</button>
+          <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(500)">500</button>
+        `;
       }
-      syncProviderLabels();
+      syncProviderUI();
     }
 
     function selectWalletProvider(provider) {
       walletProvider = provider === "CBE" ? "CBE" : "Telebirr";
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
 
       const tbBtn = document.getElementById("prov-telebirr");
       const cbeBtn = document.getElementById("prov-cbe");
       tbBtn.className = "provider-choice-btn tb" + (walletProvider === "Telebirr" ? " selected" : "");
       cbeBtn.className = "provider-choice-btn cbe" + (walletProvider === "CBE" ? " selected" : "");
-      syncProviderLabels();
+      syncProviderUI();
     }
 
-    function syncProviderLabels() {
+    function onWalletAmountInput() {
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
+      syncProviderUI();
+    }
+
+    function syncProviderUI() {
+      const amt = Math.max(MIN_DEPOSIT_ETB, Math.round(parseFloat(document.getElementById("wallet-amount").value || "20") || 20));
+      const targetAcc = RECEIVER_INFO[walletProvider];
+      const ico = walletProvider === "Telebirr" ? "📱" : "🏦";
+
+      document.getElementById("p2p-target-title").textContent = `${ico} ${walletProvider} · ${RECEIVER_INFO.name}`;
+      document.getElementById("p2p-target-account").textContent = targetAcc;
+      document.getElementById("p2p-copy-btn").textContent = `📋 Copy ${targetAcc}`;
+      document.getElementById("p2p-target-hint").textContent =
+        `መጀመሪያ ${amt} ETB ወደ ${targetAcc} (${RECEIVER_INFO.name}) ይላኩ፤ ከዚያ የደረሰዎትን SMS ሙሉ ጽሑፍ ወይም Transaction ID ከታች Paste አድርገው ይላኩ።`;
+
       const accLabel = document.getElementById("wallet-account-label");
       const accInput = document.getElementById("wallet-account");
-      const subBtn = document.getElementById("wallet-submit-btn");
       const savedAcc = getSavedAccountForProvider(walletProvider);
 
-      if (walletMode === "deposit") {
-        subBtn.textContent = `ቀጥል · ወደ ${walletProvider} ክፍያ ላክ`;
-      } else {
-        subBtn.textContent = `ቀጥል · ${walletProvider} Withdraw`;
-      }
-
       if (walletProvider === "Telebirr") {
-        accLabel.textContent = savedAcc
-          ? "የተመዘገበ የቴሌብር ስልክ ቁጥር"
-          : "የቴሌብር ስልክ ቁጥር (09...)";
+        accLabel.textContent = savedAcc ? "የተመዘገበ የቴሌብር ስልክ ቁጥር" : "የእርስዎ Telebirr ስልክ ቁጥር (09...)";
         accInput.placeholder = "09xxxxxxxx";
       } else {
-        accLabel.textContent = savedAcc
-          ? "የተመዘገበ የ CBE Account ቁጥር"
-          : "የ CBE Account ቁጥር";
+        accLabel.textContent = savedAcc ? "የተመዘገበ የ CBE Account ቁጥር" : "የእርስዎ CBE Account ቁጥር";
         accInput.placeholder = "1000xxxxxxxxx";
       }
       accInput.value = savedAcc;
     }
 
+    function copyReceiverAccount() {
+      const targetAcc = RECEIVER_INFO[walletProvider];
+      const copyBtn = document.getElementById("p2p-copy-btn");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetAcc).catch(() => {});
+      }
+      copyBtn.textContent = `✓ Copied ${targetAcc}`;
+      setTimeout(() => {
+        copyBtn.textContent = `📋 Copy ${targetAcc}`;
+      }, 2000);
+    }
+
     function setWalletQuickAmt(amt) {
       document.getElementById("wallet-amount").value = amt;
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
+      syncProviderUI();
     }
 
     function showWalletFeedback(text, isError = false) {
@@ -2159,100 +2302,155 @@
       box.classList.add("show");
     }
 
-    function initiateWalletAction() {
+    async function submitManualDeposit() {
+      document.getElementById("wallet-msg").classList.remove("show");
+      const amount = Math.round(parseFloat(document.getElementById("wallet-amount").value || "0"));
+      const proofText = (document.getElementById("wallet-proof-input").value || "").trim();
+
+      if (isNaN(amount) || amount < MIN_DEPOSIT_ETB) {
+        showWalletFeedback(`⚠️ ዝቅተኛው Deposit ${MIN_DEPOSIT_ETB} ETB ነው።`, true);
+        return;
+      }
+      if (!proofText) {
+        showWalletFeedback("⚠️ እባክዎ የደረሰዎትን SMS ሙሉ ጽሑፍ ወይም Transaction ID ያስገቡ።", true);
+        return;
+      }
+
+      const btn = document.getElementById("deposit-submit-btn");
+      btn.disabled = true;
+
+      if (PAYMENT_SERVER_URL && tgUserId) {
+        try {
+          const res = await fetch(`${PAYMENT_SERVER_URL}/api/deposit/manual`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: tgUserId,
+              method: walletProvider,
+              amount: amount,
+              proof_text: proofText
+            })
+          });
+          const data = await res.json();
+          btn.disabled = false;
+          if (!res.ok || !data.ok) {
+            showWalletFeedback(`⚠️ ${data.error || "ማስረጃውን መላክ አልተቻለም።"}`, true);
+            return;
+          }
+          document.getElementById("wallet-proof-input").value = "";
+          showWalletFeedback(
+            `✅ የክፍያ ማስረጃዎ (#${data.deposit_id}) ወደ Admin ተልኳል!\n` +
+            `ሲረጋገጥ ${amount} ETB ወደ ባላንስዎ ይገባል።`
+          );
+          return;
+        } catch (e) {
+          btn.disabled = false;
+          showWalletFeedback("⚠️ ከ Server ጋር መገናኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ ወይም በ Telegram Bot ውስጥ Deposit ይጠቀሙ።", true);
+          return;
+        }
+      }
+
+      btn.disabled = false;
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(JSON.stringify({
+            action: "deposit_request",
+            method: walletProvider,
+            amount: amount,
+            proof_text: proofText
+          }));
+          document.getElementById("wallet-proof-input").value = "";
+          showWalletFeedback("✅ ጥያቄው ወደ Telegram Bot ተልኳል። እባክዎ በ Bot ውስጥ ያረጋግጡ።");
+          return;
+        } catch (e) {}
+      }
+
+      showWalletFeedback("⚠️ የ Server URL (?api=...) ስላልተዋቀረ እባክዎ በ Telegram Bot ውስጥ 💳 Deposit የሚለውን ይጠቀሙ።", true);
+    }
+
+    function prepareWithdrawConfirm() {
       document.getElementById("wallet-msg").classList.remove("show");
       const amount = Math.round(parseFloat(document.getElementById("wallet-amount").value || "0"));
       const account = (document.getElementById("wallet-account").value || "").trim();
 
-      if (isNaN(amount) || amount < MIN_WALLET_ETB) {
-        showWalletFeedback(`⚠️ አነስተኛው መጠን ${MIN_WALLET_ETB} ETB ነው። ${MIN_WALLET_ETB} ወይም ከዚያ በላይ ያስገቡ።`, true);
+      if (isNaN(amount) || amount < MIN_WITHDRAW_ETB) {
+        showWalletFeedback(`⚠️ ዝቅተኛው የማውጣት መጠን ${MIN_WITHDRAW_ETB} ETB ነው።`, true);
+        return;
+      }
+      if (amount > currentBal) {
+        showWalletFeedback(`❌ Insufficient balance. Required: ${amount} ETB (ባላንስዎ: ${Math.round(currentBal)} ETB)`, true);
+        return;
+      }
+      if (account.length < 5) {
+        showWalletFeedback(`⚠️ እባክዎ ትክክለኛ የ ${walletProvider} አካውንት/ስልክ ቁጥር ያስገቡ።`, true);
         return;
       }
 
-      if (!account) {
-        showWalletFeedback(`⚠️ እባክዎ የ ${walletProvider} ቁጥር ያስገቡ ወይም በምዝገባ ገጽ ያስቀምጡ።`, true);
-        return;
-      }
-
-      if (walletMode === "withdraw" && amount > currentBal) {
-        showWalletFeedback(`⚠️ በቂ ባላንስ የለዎትም! አሁን ያለዎት ${Math.round(currentBal)} ETB ነው።`, true);
-        return;
-      }
-
-      pendingTx = {
-        mode: walletMode,
-        amount: amount,
-        provider: walletProvider,
-        account: account
+      pendingWithdraw = {
+        method: walletProvider,
+        account: account,
+        amount: amount
       };
 
-      const pinTitle = document.getElementById("pin-prompt-title");
-      const pinDesc = document.getElementById("pin-prompt-desc");
-
-      if (walletMode === "deposit") {
-        pinTitle.textContent = `📲 የ ${walletProvider} ክፍያ ጥያቄ ወደ ${account} ተልኳል`;
-        pinDesc.textContent = `ከ ${walletProvider} ሂሳብዎ (${account}) ${amount} ETB ለመክፈል Password (PIN) ያስገቡ። Password ካስገቡ በኋላ ${amount} ETB ከ ${walletProvider} ተቀንሶ ወደ Habesha Games Deposit ይደረጋል።`;
-      } else {
-        pinTitle.textContent = `🔐 የ ${walletProvider} Withdraw ማረጋገጫ`;
-        pinDesc.textContent = `${amount} ETB ወደ ${walletProvider} (${account}) ለማውጣት Password (PIN) ያስገቡ።`;
-      }
-
-      document.getElementById("wallet-pin-input").value = "";
-      document.getElementById("pin-prompt-box").classList.add("show");
-      document.getElementById("wallet-pin-input").focus();
+      document.getElementById("wd-confirm-desc").textContent =
+        `💳 Payment Method: ${walletProvider}\n` +
+        `📱 Account Number: ${account}\n` +
+        `💰 Amount: ${amount} ETB`;
+      document.getElementById("wd-confirm-box").classList.add("show");
     }
 
-    function cancelPinPrompt() {
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
-      document.getElementById("wallet-pin-input").value = "";
+    function cancelWithdrawConfirm() {
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
     }
 
-    function confirmPinAndComplete() {
-      if (!pendingTx) return;
-      const pin = (document.getElementById("wallet-pin-input").value || "").trim();
-      if (pin.length < 4) {
-        showWalletFeedback("⚠️ እባክዎ የክፍያ Password (PIN) ቢያንስ 4 አሃዝ ያስገቡ።", true);
+    async function confirmAndSubmitWithdraw() {
+      if (!pendingWithdraw) return;
+      const { method, account, amount } = pendingWithdraw;
+      pendingWithdraw = null;
+      document.getElementById("wd-confirm-box").classList.remove("show");
+
+      if (amount > currentBal) {
+        showWalletFeedback(`❌ Insufficient balance. Required: ${amount} ETB`, true);
         return;
       }
 
-      const { mode, amount, provider, account } = pendingTx;
-      pendingTx = null;
-      document.getElementById("pin-prompt-box").classList.remove("show");
-      document.getElementById("wallet-pin-input").value = "";
-
-      if (mode === "deposit") {
-        currentBal += amount;
-        refreshTopHud();
-        document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
-        showWalletFeedback(
-          `✅ Password ተረጋግጧል! ከ ${provider} (${account}) ${amount} ETB ተቆርጦ ወደ Habesha Games Deposit ተደርጓል።\n💳 አዲስ ባላንስ: ${Math.round(currentBal)} ETB`
-        );
-      } else {
-        if (currentBal < amount) {
-          showWalletFeedback("⚠️ በቂ ባላንስ የለዎትም።", true);
+      if (PAYMENT_SERVER_URL && tgUserId) {
+        try {
+          const res = await fetch(`${PAYMENT_SERVER_URL}/api/withdraw/request`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: tgUserId,
+              method: method,
+              account: account,
+              amount: amount
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showWalletFeedback(`⚠️ ${data.error || "የማውጣት ጥያቄው አልተሳካም።"}`, true);
+            return;
+          }
+          if (typeof data.balance === "number") {
+            currentBal = data.balance;
+          } else {
+            currentBal -= amount;
+          }
+          refreshTopHud();
+          document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
+          showWalletFeedback(
+            `⏳ የማውጣት ጥያቄዎ (#${data.withdrawal_id}) በ ${amount} ETB ወደ Admin ተልኳል።\n` +
+            `ሲጸድቅ ወደ ${method} (${account}) ይላክልዎታል።`
+          );
+          return;
+        } catch (e) {
+          showWalletFeedback("⚠️ ከ Server ጋር መገናኘት አልተቻለም። እባክዎ በ Telegram Bot ውስጥ 💸 Withdraw ይጠቀሙ።", true);
           return;
         }
-        currentBal -= amount;
-        refreshTopHud();
-        document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
-        showWalletFeedback(
-          `✅ Password ተረጋግጧል! ${amount} ETB ወደ ${provider} (${account}) ተልኳል።\n💳 ቀሪ ባላንስ: ${Math.round(currentBal)} ETB`
-        );
       }
 
-      if (tg && typeof tg.sendData === "function") {
-        try {
-          tg.sendData(JSON.stringify({
-            action: mode,
-            amount: amount,
-            method: provider,
-            account: account,
-            pin_verified: true,
-            balance: Math.round(currentBal)
-          }));
-        } catch (e) {}
-      }
+      showWalletFeedback("⚠️ የ Server URL (?api=...) ስላልተዋቀረ እባክዎ በ Telegram Bot ውስጥ 💸 Withdraw የሚለውን ይጠቀሙ።", true);
     }
 
     function isCardSelectionLocked() {
@@ -2391,6 +2589,7 @@
     }
 
     function refreshCurrentScreen() {
+      syncBalanceFromServer();
       refreshTopHud();
       syncSoundUI();
       const activeScreen = document.querySelector(".screen.active");
@@ -2651,6 +2850,7 @@
         return;
       }
       currentBal -= crBet;
+      syncGameBalanceDelta(-crBet);
       crActive = true;
       crStep = 0;
       crCrashedStep = 0;
@@ -2697,6 +2897,7 @@
       const mult = crStep > 0 ? cfg.mults[crStep - 1] : 1.0;
       const payout = Math.round(crBet * mult);
       currentBal += payout;
+      syncGameBalanceDelta(payout);
       crActive = false;
       crHistory.push(`+${payout} ETB (${cfg.label}, ${mult.toFixed(2)}x)`);
       document.getElementById("cr-live-win-txt").textContent = `u***5 +ETB${payout}.00`;
@@ -2765,6 +2966,7 @@
       const prizeMap = { 0: 0, 1: 8, 2: 20, 3: 45, 4: 90, 5: 180 };
       const won = prizeMap[hits] || 0;
       currentBal += won;
+      syncGameBalanceDelta(won - 10);
       document.getElementById("keno-status").textContent = `🎯 ${hits}/${kenoPicked.size} ተመሳሰለ! ${won > 0 ? "+" + won + " ETB አሸንፈዋል።" : "ሽልማት አልወጣም።"}`;
       refreshTopHud();
       renderKenoGrid();
@@ -2789,6 +2991,7 @@
         return;
       }
       currentBal -= 10;
+      syncGameBalanceDelta(-10);
       refreshTopHud();
 
       aviatorFlying = true;
@@ -2821,6 +3024,7 @@
       aviatorFlying = false;
       const payout = Math.round(10 * aviatorMult);
       currentBal += payout;
+      syncGameBalanceDelta(payout);
       refreshTopHud();
       document.getElementById("aviator-status").textContent = `🎉 Cash Out በ ${aviatorMult.toFixed(2)}x! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
     }
@@ -3214,6 +3418,7 @@
       isLive = false;
       const payout = computeWinForStake(currentStake);
       currentBal += payout;
+      syncGameBalanceDelta(payout);
       refreshTopHud();
 
       const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username
@@ -3251,6 +3456,7 @@
     refreshTopHud();
     updatePreGameUI();
     renderChickenUI();
+    syncBalanceFromServer();
 
     if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
       showScreen("screen-lobby");
