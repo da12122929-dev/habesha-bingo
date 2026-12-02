@@ -26,7 +26,7 @@ from telegram.ext import (
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "9014056583:AAGlLv_PoFCJnW9UosyBio3Mo9y8YUU1a18")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9014056583:AAGogzO47k8QbqSHP0EqKZ9TRs9JSSSVYH8").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
@@ -850,7 +850,7 @@ async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 
 def main() -> None:
-    if not BOT_TOKEN or BOT_TOKEN == "YOUR_BOT_TOKEN_HERE":
+    if not BOT_TOKEN:
         print("❌ እባክህ በ Environment Variables ወይም በ bot.py ውስጥ BOT_TOKEN አስገባ!")
         return
 
