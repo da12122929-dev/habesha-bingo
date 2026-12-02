@@ -153,20 +153,35 @@ def extract_sms_amount(text: str) -> float | None:
     return None
 
 
+def extract_receipt_code(text: str) -> str | None:
+    cleaned = (text or "").strip()
+    url_code = re.search(r"/receipt/([A-Za-z0-9_-]{6,25})", cleaned, re.IGNORECASE)
+    if url_code:
+        return url_code.group(1).upper()
+    txn_code = re.search(r"\b(DL[A-Z0-9]{6,15}|FT[A-Z0-9]{6,15}|[A-Z]{2,4}[0-9]{6,14})\b", cleaned)
+    if txn_code:
+        return txn_code.group(1).upper()
+    return None
+
+
 def is_duplicate_proof(proof_text: str) -> bool:
-    cleaned = proof_text.strip()
+    cleaned = (proof_text or "").strip()
     if not cleaned or cleaned.startswith("[PHOTO]"):
         return False
-    txn_match = re.search(r"\b([A-Z0-9]{7,18})\b", cleaned)
-    token = txn_match.group(1) if txn_match else cleaned
+
+    code = extract_receipt_code(cleaned)
     with get_db() as conn:
         rows = conn.execute(
             "SELECT proof_text FROM deposits WHERE status IN ('pending', 'approved')"
         ).fetchall()
         for r in rows:
             existing = (r["proof_text"] or "").strip()
-            if existing == cleaned or (len(token) >= 7 and token in existing):
+            if existing == cleaned:
                 return True
+            if code:
+                existing_code = extract_receipt_code(existing)
+                if existing_code and existing_code == code:
+                    return True
     return False
 
 
@@ -180,13 +195,13 @@ def verify_receipt_details(proof_text: str, expected_amount: float) -> tuple[boo
         return False, INVALID_RECEIPT_MSG
 
     has_link = bool(re.search(r"https?://\S+", cleaned, re.IGNORECASE))
-    has_txn = bool(re.search(r"\b[A-Z0-9]{7,18}\b", cleaned))
-    if not has_link and not has_txn:
+    has_code = bool(extract_receipt_code(cleaned)) or bool(re.search(r"[A-Za-z0-9]{6,22}", cleaned))
+    if not has_link and not has_code:
         return False, INVALID_RECEIPT_MSG
 
     lower_msg = cleaned.lower()
     mentions_receiver_hint = any(
-        k in lower_msg for k in ("to ", "ለ ", "receiver", "account", "ቴሌብር", "cbe")
+        k in lower_msg for k in ("ወደ ", "to ", "ለ ", "receiver", "account", "ቴሌብር", "cbe")
     )
     if mentions_receiver_hint and not any(tok in lower_msg for tok in VALID_RECEIVER_TOKENS):
         return False, INVALID_RECEIPT_MSG
