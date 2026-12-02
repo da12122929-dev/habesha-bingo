@@ -1,8 +1,10 @@
+import asyncio
 import json
 import os
 import re
 import sqlite3
 from urllib.parse import quote
+import requests
 
 from telegram import (
     InlineKeyboardButton,
@@ -23,7 +25,6 @@ from telegram.ext import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
-VERIFY_CHAT_ID = int(os.getenv("VERIFY_CHAT_ID", "6117418062"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
@@ -38,6 +39,19 @@ CBE_ACCOUNT = "1000716855458"
 RECEIVER_NAME = "Daniel Gebreslase"
 MIN_DEPOSIT = 20
 MIN_WITHDRAW = 50
+
+INVALID_RECEIPT_MSG = (
+    "በዚህ የዲፖዚት ደረሰኝ ምንም ልናገኝ አልቻልንም ድጋሚ ይሞክሩ ወይም ትክክለኛውን የደረሰኝ ቁጥር ያግቡ!"
+)
+
+VALID_RECEIVER_TOKENS = {
+    RECEIVER_NAME.lower(),
+    "daniel gebreslassie",
+    TELEBIRR_NUMBER.lower(),
+    "251935003385",
+    "2519****3385",
+    CBE_ACCOUNT.lower(),
+}
 
 
 def get_db() -> sqlite3.Connection:
@@ -131,6 +145,128 @@ def fmt_amt(val: float) -> str:
 
 def calc_win(stake: int) -> int:
     return BASE_WIN.get(stake, int(stake * 1.8))
+
+
+def extract_url(text: str) -> str | None:
+    m = re.search(r"(https?://\S+)", text or "", re.IGNORECASE)
+    if not m:
+        return None
+    return m.group(1).rstrip(".,);]}>\"'")
+
+
+def extract_receipt_code(text: str) -> str | None:
+    cleaned = (text or "").strip()
+    url_code = re.search(r"/receipt/([A-Za-z0-9_-]{6,25})", cleaned, re.IGNORECASE)
+    if url_code:
+        return url_code.group(1).upper()
+    txn_code = re.search(r"\b(DL[A-Z0-9]{6,15}|FT[A-Z0-9]{6,15}|[A-Z]{2,4}[0-9]{6,14})\b", cleaned)
+    if txn_code:
+        return txn_code.group(1).upper()
+    return None
+
+
+def extract_amounts(text: str) -> list[float]:
+    amounts: list[float] = []
+    for m in re.finditer(
+        r"(?:ETB|Birr|ብር)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:ETB|Birr|ብር)?",
+        text or "",
+        re.IGNORECASE,
+    ):
+        raw_num = m.group(1).replace(",", "")
+        try:
+            val = float(raw_num)
+            if val > 0:
+                amounts.append(val)
+        except Exception:
+            continue
+    return amounts
+
+
+def is_duplicate_proof(proof_text: str) -> bool:
+    cleaned = (proof_text or "").strip()
+    if not cleaned or cleaned.startswith("[PHOTO]"):
+        return False
+
+    code = extract_receipt_code(cleaned)
+    url = extract_url(cleaned)
+
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT proof_text FROM deposits WHERE status IN ('pending', 'approved')"
+        ).fetchall()
+        for r in rows:
+            existing = (r["proof_text"] or "").strip()
+            if existing == cleaned:
+                return True
+            if code:
+                existing_code = extract_receipt_code(existing)
+                if existing_code and existing_code == code:
+                    return True
+            if url and url in existing:
+                return True
+    return False
+
+
+def _is_receiver_matched_in_page(page_text: str) -> bool:
+    cleaned = re.sub(r"<[^>]+>", " ", page_text or "")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().lower()
+    if not cleaned:
+        return False
+
+    m_party = re.search(r"credited party name\s*[:\-]?\s*([a-z0-9\s\*\._-]+)", cleaned)
+    m_acc = re.search(r"credited party account no\s*[:\-]?\s*([a-z0-9\s\*\._-]+)", cleaned)
+    if m_party or m_acc:
+        party_str = m_party.group(1) if m_party else ""
+        acc_str = m_acc.group(1) if m_acc else ""
+        combined = f"{party_str} {acc_str}"
+        return any(tok in combined for tok in VALID_RECEIVER_TOKENS)
+
+    return any(tok in cleaned for tok in VALID_RECEIVER_TOKENS)
+
+
+def _verify_link_sync(proof_text: str, expected_amount: float) -> tuple[bool, str]:
+    cleaned = (proof_text or "").strip()
+    if not cleaned:
+        return False, INVALID_RECEIPT_MSG
+
+    if is_duplicate_proof(cleaned):
+        return (
+            False,
+            "ይህ የዲፖዚት ደረሰኝ ቀድሞ ጥቅም ላይ ውሏል! እባክዎ አዲስ ትክክለኛ ደረሰኝ ያስገቡ።",
+        )
+
+    url = extract_url(cleaned)
+    if not url:
+        return False, INVALID_RECEIPT_MSG
+
+    try:
+        resp = requests.get(
+            url,
+            timeout=12,
+            verify=False,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+        if resp.status_code != 200 or not resp.text:
+            return False, INVALID_RECEIPT_MSG
+
+        page_clean = re.sub(r"<[^>]+>", " ", resp.text)
+        page_clean = re.sub(r"\s+", " ", page_clean).strip()
+
+        if not _is_receiver_matched_in_page(resp.text):
+            return False, INVALID_RECEIPT_MSG
+
+        page_amounts = extract_amounts(page_clean)
+        if not any(abs(a - expected_amount) <= 0.01 for a in page_amounts):
+            return False, INVALID_RECEIPT_MSG
+
+        return True, ""
+    except Exception:
+        return False, INVALID_RECEIPT_MSG
+
+
+async def verify_receipt_link_auto(proof_text: str, expected_amount: float) -> tuple[bool, str]:
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(None, _verify_link_sync, proof_text, expected_amount)
 
 
 def build_webapp_url(user_id: int) -> str:
@@ -370,42 +506,42 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if ftype == "deposit" and step == "waiting_proof":
             method = flow.get("method", "Telebirr")
             amt = float(flow.get("amount", MIN_DEPOSIT))
+            is_valid, err_msg = await verify_receipt_link_auto(msg, amt)
+
+            if not is_valid:
+                await update.message.reply_text(err_msg)
+                return
+
             context.user_data.pop("flow", None)
+            new_bal = change_balance(user.id, amt)
 
             with get_db() as conn:
                 cur = conn.execute(
-                    "INSERT INTO deposits (user_id, method, amount, proof_text, status) VALUES (?, ?, ?, ?, 'pending')",
+                    "INSERT INTO deposits (user_id, method, amount, proof_text, status) VALUES (?, ?, ?, ?, 'approved')",
                     (user.id, method, amt, msg),
                 )
                 dep_id = cur.lastrowid
                 conn.commit()
 
             await update.message.reply_text(
-                f"✅ የክፍያ ማስረጃዎ (**#{dep_id}**) ደርሶናል።\n"
-                f"ሲረጋገጥ **{fmt_amt(amt)} ብር** ወደ ባላንስዎ ይገባል።",
+                f"✅ ዲፖዚትዎ (**#{dep_id}**) በሊንኩ ተረጋግጦ በራስ-ሰር ጸድቋል!\n"
+                f"💰 የተጨመረ ብር: **{fmt_amt(amt)} ብር**\n"
+                f"💳 አዲስ ባላንስ: **{fmt_amt(new_bal)} ETB**",
                 parse_mode="Markdown",
                 reply_markup=main_reply_menu(user.id),
             )
 
-            admin_kb = InlineKeyboardMarkup(
-                [
-                    [
-                        InlineKeyboardButton("✅ Approve (+Balance)", callback_data=f"adm_d:ok:{dep_id}"),
-                        InlineKeyboardButton("❌ Reject", callback_data=f"adm_d:no:{dep_id}"),
-                    ]
-                ]
-            )
             uname = f"@{user.username}" if user.username else "N/A"
             await context.bot.send_message(
-                chat_id=VERIFY_CHAT_ID,
+                chat_id=ADMIN_ID,
                 text=(
-                    f"💰 አዲስ Deposit ማስረጃ #{dep_id}\n\n"
+                    f"✅ Auto-Approved Deposit #{dep_id}\n\n"
                     f"• User: {uname} ({user.id})\n"
                     f"• Method: {method}\n"
-                    f"• Claimed Amount: {fmt_amt(amt)} ብር\n\n"
-                    f"SMS / Txn ID / Link:\n{msg}"
+                    f"• Amount: {fmt_amt(amt)} ብር\n"
+                    f"• New Balance: {fmt_amt(new_bal)} ETB\n\n"
+                    f"Proof:\n{msg}"
                 ),
-                reply_markup=admin_kb,
             )
             return
 
@@ -476,47 +612,8 @@ async def handle_photo_proof(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if not flow or flow.get("type") != "deposit" or flow.get("step") != "waiting_proof":
         return
 
-    method = flow.get("method", "Telebirr")
-    amt = float(flow.get("amount", MIN_DEPOSIT))
-    context.user_data.pop("flow", None)
-    caption = (update.message.caption or "").strip() or "Screenshot attached"
-    photo_id = update.message.photo[-1].file_id
-
-    with get_db() as conn:
-        cur = conn.execute(
-            "INSERT INTO deposits (user_id, method, amount, proof_text, status) VALUES (?, ?, ?, ?, 'pending')",
-            (user.id, method, amt, f"[PHOTO] {caption}"),
-        )
-        dep_id = cur.lastrowid
-        conn.commit()
-
     await update.message.reply_text(
-        f"✅ የ Screenshot ማስረጃዎ (**#{dep_id}**) ደርሶናል።\n"
-        f"ሲረጋገጥ **{fmt_amt(amt)} ብር** ወደ ባላንስዎ ይገባል።",
-        parse_mode="Markdown",
-        reply_markup=main_reply_menu(user.id),
-    )
-
-    admin_kb = InlineKeyboardMarkup(
-        [
-            [
-                InlineKeyboardButton("✅ Approve (+Balance)", callback_data=f"adm_d:ok:{dep_id}"),
-                InlineKeyboardButton("❌ Reject", callback_data=f"adm_d:no:{dep_id}"),
-            ]
-        ]
-    )
-    uname = f"@{user.username}" if user.username else "N/A"
-    await context.bot.send_photo(
-        chat_id=VERIFY_CHAT_ID,
-        photo=photo_id,
-        caption=(
-            f"💰 አዲስ Deposit Screenshot #{dep_id}\n"
-            f"• User: {uname} ({user.id})\n"
-            f"• Method: {method}\n"
-            f"• Claimed Amount: {fmt_amt(amt)} ብር\n"
-            f"• Note: {caption}"
-        ),
-        reply_markup=admin_kb,
+        f"{INVALID_RECEIPT_MSG}\nእባክዎ የደረሰኝ Link ይላኩ።"
     )
 
 
@@ -524,7 +621,6 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     query = update.callback_query
     data = query.data or ""
     user = query.from_user
-    authorized_admins = {ADMIN_ID, VERIFY_CHAT_ID}
 
     if data.startswith("info_"):
         stake = int(data.split("_")[1])
@@ -655,7 +751,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         )
         uname = f"@{user.username}" if user.username else "N/A"
         await context.bot.send_message(
-            chat_id=VERIFY_CHAT_ID,
+            chat_id=ADMIN_ID,
             text=(
                 f"💸 አዲስ Withdrawal ጥያቄ #{wd_id}\n\n"
                 f"• User: {uname} ({user.id})\n"
@@ -665,50 +761,8 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             ),
             reply_markup=admin_kb,
         )
-    elif data.startswith("adm_d:"):
-        if user.id not in authorized_admins:
-            await query.answer("Admin ብቻ ነው የሚችለው።", show_alert=True)
-            return
-        _, action, dep_id_str = data.split(":", 2)
-        dep_id = int(dep_id_str)
-        with get_db() as conn:
-            row = conn.execute("SELECT * FROM deposits WHERE id = ?", (dep_id,)).fetchone()
-            if not row or row["status"] != "pending":
-                await query.answer("ይህ ጥያቄ ቀድሞ ተስተናግዷል።", show_alert=True)
-                return
-            target_uid = int(row["user_id"])
-            amt = float(row["amount"])
-            if action == "ok":
-                conn.execute("UPDATE deposits SET status = 'approved' WHERE id = ?", (dep_id,))
-                conn.commit()
-                new_bal = change_balance(target_uid, amt)
-                await query.answer("Approved! Balance added.")
-                await context.bot.send_message(
-                    chat_id=target_uid,
-                    text=(
-                        f"✅ የ **{fmt_amt(amt)} ብር** Deposit (#{dep_id}) ጸድቋል!\n"
-                        f"💳 አዲስ ባላንስ: **{fmt_amt(new_bal)} ETB**"
-                    ),
-                    parse_mode="Markdown",
-                    reply_markup=main_reply_menu(target_uid),
-                )
-                status_note = "\n\n✅ APPROVED"
-            else:
-                conn.execute("UPDATE deposits SET status = 'rejected' WHERE id = ?", (dep_id,))
-                conn.commit()
-                await query.answer("Rejected.")
-                await context.bot.send_message(
-                    chat_id=target_uid,
-                    text=f"❌ የ **{fmt_amt(amt)} ብር** Deposit (#{dep_id}) ተቀባይነት አላገኘም።",
-                    parse_mode="Markdown",
-                )
-                status_note = "\n\n❌ REJECTED"
-        if query.message.text:
-            await query.edit_message_text(query.message.text + status_note)
-        elif query.message.caption:
-            await query.edit_message_caption(query.message.caption + status_note)
     elif data.startswith("adm_w:"):
-        if user.id not in authorized_admins:
+        if user.id != ADMIN_ID:
             await query.answer("Admin ብቻ ነው የሚችለው።", show_alert=True)
             return
         _, action, wd_id_str = data.split(":", 2)
