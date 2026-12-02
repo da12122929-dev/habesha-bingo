@@ -27,6 +27,7 @@ DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
 WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261201")
+PAYMENT_SERVER_URL = os.getenv("PAYMENT_SERVER_URL", "").strip().rstrip("/")
 
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
@@ -135,7 +136,8 @@ def build_webapp_url(user_id: int) -> str:
     bal = get_balance(user_id)
     base_url = WEBAPP_BASE_URL.rstrip("/") + "/"
     sep = "&" if "?" in base_url else "?"
-    return f"{base_url}{sep}bal={fmt_amt(bal)}&v={WEBAPP_VERSION}"
+    api_part = f"&api={quote(PAYMENT_SERVER_URL, safe='')}" if PAYMENT_SERVER_URL else ""
+    return f"{base_url}{sep}bal={fmt_amt(bal)}&uid={user_id}{api_part}&v={WEBAPP_VERSION}"
 
 
 def main_reply_menu(user_id: int) -> ReplyKeyboardMarkup:
