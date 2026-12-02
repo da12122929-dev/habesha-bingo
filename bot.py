@@ -42,6 +42,13 @@ INVALID_RECEIPT_MSG = (
     "በዚህ የዲፖዚት ደረሰኝ ምንም ልናገኝ አልቻልንም ድጋሚ ይሞክሩ ወይም ትክክለኛውን የደረሰኝ ቁጥር ያግቡ!"
 )
 
+RECEIVER_NAME_LOWER = RECEIVER_NAME.lower()
+VALID_RECEIVER_TOKENS = {
+    TELEBIRR_NUMBER.lower(),
+    CBE_ACCOUNT.lower(),
+    RECEIVER_NAME_LOWER,
+}
+
 
 def get_db() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
@@ -146,24 +153,11 @@ def extract_sms_amount(text: str) -> float | None:
     return None
 
 
-def has_valid_receipt_reference(text: str) -> bool:
-    cleaned = text.strip()
-    if len(cleaned) < 6:
-        return False
-    if re.search(r"https?://\S+", cleaned, re.IGNORECASE):
-        return True
-    if re.search(r"\b[A-Z0-9]{7,18}\b", cleaned):
-        return True
-    if ("ብር" in cleaned or "ETB" in cleaned.upper()) and len(cleaned) >= 25:
-        return True
-    return False
-
-
 def is_duplicate_proof(proof_text: str) -> bool:
     cleaned = proof_text.strip()
     if not cleaned or cleaned.startswith("[PHOTO]"):
         return False
-    txn_match = re.search(r"\b([A-Z0-9]{8,15})\b", cleaned)
+    txn_match = re.search(r"\b([A-Z0-9]{7,18})\b", cleaned)
     token = txn_match.group(1) if txn_match else cleaned
     with get_db() as conn:
         rows = conn.execute(
@@ -171,9 +165,39 @@ def is_duplicate_proof(proof_text: str) -> bool:
         ).fetchall()
         for r in rows:
             existing = (r["proof_text"] or "").strip()
-            if existing == cleaned or (len(token) >= 8 and token in existing):
+            if existing == cleaned or (len(token) >= 7 and token in existing):
                 return True
     return False
+
+
+def verify_receipt_details(proof_text: str, expected_amount: float) -> tuple[bool, str]:
+    cleaned = (proof_text or "").strip()
+    if not cleaned:
+        return False, INVALID_RECEIPT_MSG
+
+    sms_amt = extract_sms_amount(cleaned)
+    if sms_amt is not None and abs(sms_amt - expected_amount) > 0.01:
+        return False, INVALID_RECEIPT_MSG
+
+    has_link = bool(re.search(r"https?://\S+", cleaned, re.IGNORECASE))
+    has_txn = bool(re.search(r"\b[A-Z0-9]{7,18}\b", cleaned))
+    if not has_link and not has_txn:
+        return False, INVALID_RECEIPT_MSG
+
+    lower_msg = cleaned.lower()
+    mentions_receiver_hint = any(
+        k in lower_msg for k in ("to ", "ለ ", "receiver", "account", "ቴሌብር", "cbe")
+    )
+    if mentions_receiver_hint and not any(tok in lower_msg for tok in VALID_RECEIVER_TOKENS):
+        return False, INVALID_RECEIPT_MSG
+
+    if is_duplicate_proof(cleaned):
+        return (
+            False,
+            "ይህ የዲፖዚት ደረሰኝ ቀድሞ ጥቅም ላይ ውሏል! እባክዎ አዲስ ትክክለኛ ደረሰኝ ያስገቡ።",
+        )
+
+    return True, ""
 
 
 def build_webapp_url(user_id: int) -> str:
@@ -413,15 +437,12 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if ftype == "deposit" and step == "waiting_proof":
             method = flow.get("method", "Telebirr")
             amt = float(flow.get("amount", MIN_DEPOSIT))
-            sms_amt = extract_sms_amount(msg)
+            is_valid, err_msg = verify_receipt_details(msg, amt)
 
-            if not has_valid_receipt_reference(msg) or (
-                sms_amt is not None and abs(sms_amt - amt) > 0.01
-            ):
-                await update.message.reply_text(INVALID_RECEIPT_MSG)
+            if not is_valid:
+                await update.message.reply_text(err_msg)
                 return
 
-            duplicate = is_duplicate_proof(msg)
             context.user_data.pop("flow", None)
 
             with get_db() as conn:
@@ -448,16 +469,13 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                 ]
             )
             uname = f"@{user.username}" if user.username else "N/A"
-            warn_block = "\n⚠️ ይህ Txn ID / ማስረጃ ቀድሞ ገብቷል (Duplicate)!\n" if duplicate else "\n"
-
             await context.bot.send_message(
                 chat_id=ADMIN_ID,
                 text=(
                     f"💰 አዲስ Deposit ማስረጃ #{dep_id}\n\n"
                     f"• User: {uname} ({user.id})\n"
                     f"• Method: {method}\n"
-                    f"• Claimed Amount: {fmt_amt(amt)} ብር\n"
-                    f"{warn_block}\n"
+                    f"• Claimed Amount: {fmt_amt(amt)} ብር\n\n"
                     f"SMS / Txn ID / Link:\n{msg}"
                 ),
                 reply_markup=admin_kb,
