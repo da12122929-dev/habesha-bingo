@@ -239,13 +239,10 @@ async def send_deposit_account_box(
         f"⚠️ የላኩት የብር መጠን (**{fmt_amt(amount)} ብር**) ከመረጡት መጠን ጋር ተመሳሳይ መሆኑን ያረጋግጡ።\n\n"
         f"📌 ወደዚህ **{method}** አካውንት ይላኩ፦\n"
         f"• **ስም:** {RECEIVER_NAME}\n"
-        f"• {acc_label} `{acc}`\n\n"
+        f"• {acc_label} `{acc}` *(Copy ለማድረግ ቁጥሩን አንድ ጊዜ ይንኩ)*\n\n"
         f"ብሩን ከላኩ በኋላ የደረሰዎትን **SMS ሙሉ ጽሑፍ**፣ **Transaction ID** ወይም **Receipt Link** እዚህ ላይ (paste) በማድረግ ይላኩ።"
     )
-    kb = InlineKeyboardMarkup(
-        [[InlineKeyboardButton(f"📋 Copy Account {acc} ({RECEIVER_NAME})", callback_data=f"copy:{acc}")]]
-    )
-    await message_obj.reply_text(text, parse_mode="Markdown", reply_markup=kb)
+    await message_obj.reply_text(text, parse_mode="Markdown")
 
 
 async def send_withdraw_confirm_box(
@@ -540,12 +537,6 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         win_amt = calc_win(stake)
         await query.answer(
             f"Bingo {stake} · Win: {win_amt} ETB",
-            show_alert=True,
-        )
-    elif data.startswith("copy:"):
-        acc = data.split(":", 1)[1]
-        await query.answer(
-            f"✅ Account: {acc}\nቁጥሩን አንድ ጊዜ ተጭነው Copy ያድርጉ ወይም Message ቦታ ላይ Paste ይበሉ።",
             show_alert=True,
         )
     elif data.startswith("dep_m:"):
