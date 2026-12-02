@@ -26,7 +26,7 @@ from telegram.ext import (
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "9014056583:AAGogzO47k8QbqSHP0EqKZ9TRs9JSSSVYH8").strip()
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
