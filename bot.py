@@ -38,6 +38,10 @@ RECEIVER_NAME = "Daniel Gebreslase"
 MIN_DEPOSIT = 20
 MIN_WITHDRAW = 50
 
+INVALID_RECEIPT_MSG = (
+    "በዚህ የዲፖዚት ደረሰኝ ምንም ልናገኝ አልቻልንም ድጋሚ ይሞክሩ ወይም ትክክለኛውን የደረሰኝ ቁጥር ያግቡ!"
+)
+
 
 def get_db() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
@@ -132,6 +136,46 @@ def calc_win(stake: int) -> int:
     return BASE_WIN.get(stake, int(stake * 1.8))
 
 
+def extract_sms_amount(text: str) -> float | None:
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:ብር|ETB|Birr)", text, re.IGNORECASE)
+    if m:
+        try:
+            return float(m.group(1))
+        except Exception:
+            return None
+    return None
+
+
+def has_valid_receipt_reference(text: str) -> bool:
+    cleaned = text.strip()
+    if len(cleaned) < 6:
+        return False
+    if re.search(r"https?://\S+", cleaned, re.IGNORECASE):
+        return True
+    if re.search(r"\b[A-Z0-9]{7,18}\b", cleaned):
+        return True
+    if ("ብር" in cleaned or "ETB" in cleaned.upper()) and len(cleaned) >= 25:
+        return True
+    return False
+
+
+def is_duplicate_proof(proof_text: str) -> bool:
+    cleaned = proof_text.strip()
+    if not cleaned or cleaned.startswith("[PHOTO]"):
+        return False
+    txn_match = re.search(r"\b([A-Z0-9]{8,15})\b", cleaned)
+    token = txn_match.group(1) if txn_match else cleaned
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT proof_text FROM deposits WHERE status IN ('pending', 'approved')"
+        ).fetchall()
+        for r in rows:
+            existing = (r["proof_text"] or "").strip()
+            if existing == cleaned or (len(token) >= 8 and token in existing):
+                return True
+    return False
+
+
 def build_webapp_url(user_id: int) -> str:
     bal = get_balance(user_id)
     base_url = WEBAPP_BASE_URL.rstrip("/") + "/"
@@ -188,17 +232,6 @@ def withdraw_method_keyboard() -> InlineKeyboardMarkup:
     )
 
 
-def payment_options_text(bal: float) -> str:
-    return (
-        f"💳 **የክፍያ አማራጮች (ዝቅተኛ {MIN_DEPOSIT} ETB)**\n"
-        f"💰 የአሁኑ ባላንስ: **{fmt_amt(bal)} ETB**\n\n"
-        f"📱 **Telebirr:** `{TELEBIRR_NUMBER}`\n"
-        f"🏦 **CBE:** `{CBE_ACCOUNT}`\n"
-        f"👤 **ስም:** {RECEIVER_NAME}\n\n"
-        f"ገንዘብ ከላኩ በኋላ (ቢያንስ {MIN_DEPOSIT} ETB) የደረሰዎትን **SMS ሙሉ ጽሑፍ**፣ **Transaction ID** ወይም **Receipt Link** እዚህ ላይ (paste) በማድረግ ይላኩ።"
-    )
-
-
 def stakes_inline_keyboard() -> InlineKeyboardMarkup:
     rows = []
     for st in STAKES:
@@ -229,20 +262,25 @@ async def send_deposit_account_box(
     }
     if method == "Telebirr":
         acc = TELEBIRR_NUMBER
-        acc_label = "📱 **Telebirr:**"
+        channel_line = "⚠️ Warning: ለጊዜው ብር ማስገባት የሚችሉት ከቴሌብር ወደ ቴሌብር ብቻ ነው።"
+        acc_line = f"ከስር ባለው የቴሌብር አካውንት **{fmt_amt(amount)} ብር** ያስገቡ፦\n\n`{acc}`\n\n**{RECEIVER_NAME}**"
     else:
         acc = CBE_ACCOUNT
-        acc_label = "🏦 **CBE:**"
+        channel_line = "⚠️ Warning: ለጊዜው ብር ማስገባት የሚችሉት ከ CBE ወደ CBE ብቻ ነው።"
+        acc_line = f"ከስር ባለው የ CBE አካውንት **{fmt_amt(amount)} ብር** ያስገቡ፦\n\n`{acc}`\n\n**{RECEIVER_NAME}**"
 
     text = (
-        f"💰 **ዲፖዚት ተጀምሯል**\n"
-        f"⚠️ የላኩት የብር መጠን (**{fmt_amt(amount)} ብር**) ከመረጡት መጠን ጋር ተመሳሳይ መሆኑን ያረጋግጡ።\n\n"
-        f"📌 ወደዚህ **{method}** አካውንት ይላኩ፦\n"
-        f"• **ስም:** {RECEIVER_NAME}\n"
-        f"• {acc_label} `{acc}` *(Copy ለማድረግ ቁጥሩን አንድ ጊዜ ይንኩ)*\n\n"
-        f"ብሩን ከላኩ በኋላ የደረሰዎትን **SMS ሙሉ ጽሑፍ**፣ **Transaction ID** ወይም **Receipt Link** እዚህ ላይ (paste) በማድረግ ይላኩ።"
+        f"💰 **ዲፖዚት ተጀምሯል** 💰\n"
+        f"{channel_line}\n"
+        f"⚠️ Warning: የምትልኩት የገንዘብ መጠን እና እዚህ ላይ እንደሚሞላው የምታስገቡት የብር መጠን ተመሳሳይ መሆኑን እርግጠኛ ይሁኑ።\n\n"
+        f"{acc_line}\n\n"
+        f"ብሩን ስትልኩ የከፈላችሁበትን መረጃ የያዘ አጭር የጽሁፍ መልዕክት(sms) ከቴሌብር ይደርሳችኋል።\n\n"
+        f"የደረሳችሁን አጭር የጽሁፍ መልዕክት(sms) ሙሉውን ወይም የደረሰኝ ቁጥር (Transaction Id) ወይም Link በማድረግ ከታች ባለው የቴሌግራም የጽሁፍ ማስገቢያው ላይ (paste) በማድረግ ይላኩት።"
     )
-    await message_obj.reply_text(text, parse_mode="Markdown")
+    kb = InlineKeyboardMarkup(
+        [[InlineKeyboardButton(f"📋 Copy Account {acc} for {RECEIVER_NAME}", callback_data=f"copy:{acc}")]]
+    )
+    await message_obj.reply_text(text, parse_mode="Markdown", reply_markup=kb)
 
 
 async def send_withdraw_confirm_box(
@@ -375,6 +413,15 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if ftype == "deposit" and step == "waiting_proof":
             method = flow.get("method", "Telebirr")
             amt = float(flow.get("amount", MIN_DEPOSIT))
+            sms_amt = extract_sms_amount(msg)
+
+            if not has_valid_receipt_reference(msg) or (
+                sms_amt is not None and abs(sms_amt - amt) > 0.01
+            ):
+                await update.message.reply_text(INVALID_RECEIPT_MSG)
+                return
+
+            duplicate = is_duplicate_proof(msg)
             context.user_data.pop("flow", None)
 
             with get_db() as conn:
@@ -401,16 +448,18 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                 ]
             )
             uname = f"@{user.username}" if user.username else "N/A"
+            warn_block = "\n⚠️ ይህ Txn ID / ማስረጃ ቀድሞ ገብቷል (Duplicate)!\n" if duplicate else "\n"
+
             await context.bot.send_message(
                 chat_id=ADMIN_ID,
                 text=(
-                    f"💰 **አዲስ Deposit ማስረጃ #{dep_id}**\n\n"
-                    f"• User: {uname} (`{user.id}`)\n"
-                    f"• Method: **{method}**\n"
-                    f"• Amount: **{fmt_amt(amt)} ብር**\n\n"
-                    f"**SMS / Txn ID / Link:**\n`{msg}`"
+                    f"💰 አዲስ Deposit ማስረጃ #{dep_id}\n\n"
+                    f"• User: {uname} ({user.id})\n"
+                    f"• Method: {method}\n"
+                    f"• Claimed Amount: {fmt_amt(amt)} ብር\n"
+                    f"{warn_block}\n"
+                    f"SMS / Txn ID / Link:\n{msg}"
                 ),
-                parse_mode="Markdown",
                 reply_markup=admin_kb,
             )
             return
@@ -516,13 +565,12 @@ async def handle_photo_proof(update: Update, context: ContextTypes.DEFAULT_TYPE)
         chat_id=ADMIN_ID,
         photo=photo_id,
         caption=(
-            f"💰 **አዲስ Deposit Screenshot #{dep_id}**\n"
-            f"• User: {uname} (`{user.id}`)\n"
-            f"• Method: **{method}**\n"
-            f"• Amount: **{fmt_amt(amt)} ብር**\n"
-            f"• Note: `{caption}`"
+            f"💰 አዲስ Deposit Screenshot #{dep_id}\n"
+            f"• User: {uname} ({user.id})\n"
+            f"• Method: {method}\n"
+            f"• Claimed Amount: {fmt_amt(amt)} ብር\n"
+            f"• Note: {caption}"
         ),
-        parse_mode="Markdown",
         reply_markup=admin_kb,
     )
 
@@ -537,6 +585,12 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         win_amt = calc_win(stake)
         await query.answer(
             f"Bingo {stake} · Win: {win_amt} ETB",
+            show_alert=True,
+        )
+    elif data.startswith("copy:"):
+        acc = data.split(":", 1)[1]
+        await query.answer(
+            f"Account: {acc}\nቁጥሩን አንድ ጊዜ ተጭነው Copy ያድርጉ።",
             show_alert=True,
         )
     elif data.startswith("dep_m:"):
@@ -657,13 +711,12 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await context.bot.send_message(
             chat_id=ADMIN_ID,
             text=(
-                f"💸 **አዲስ Withdrawal ጥያቄ #{wd_id}**\n\n"
-                f"• User: {uname} (`{user.id}`)\n"
-                f"• Method: **{method}**\n"
-                f"• Account: `{account}`\n"
-                f"• Amount: **{fmt_amt(amt)} ብር**"
+                f"💸 አዲስ Withdrawal ጥያቄ #{wd_id}\n\n"
+                f"• User: {uname} ({user.id})\n"
+                f"• Method: {method}\n"
+                f"• Account: {account}\n"
+                f"• Amount: {fmt_amt(amt)} ብር"
             ),
-            parse_mode="Markdown",
             reply_markup=admin_kb,
         )
     elif data.startswith("adm_d:"):
@@ -693,7 +746,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     parse_mode="Markdown",
                     reply_markup=main_reply_menu(target_uid),
                 )
-                status_note = "\n\n✅ **APPROVED**"
+                status_note = "\n\n✅ APPROVED"
             else:
                 conn.execute("UPDATE deposits SET status = 'rejected' WHERE id = ?", (dep_id,))
                 conn.commit()
@@ -703,11 +756,11 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     text=f"❌ የ **{fmt_amt(amt)} ብር** Deposit (#{dep_id}) ተቀባይነት አላገኘም።",
                     parse_mode="Markdown",
                 )
-                status_note = "\n\n❌ **REJECTED**"
+                status_note = "\n\n❌ REJECTED"
         if query.message.text:
-            await query.edit_message_text(query.message.text + status_note, parse_mode="Markdown")
+            await query.edit_message_text(query.message.text + status_note)
         elif query.message.caption:
-            await query.edit_message_caption(query.message.caption + status_note, parse_mode="Markdown")
+            await query.edit_message_caption(query.message.caption + status_note)
     elif data.startswith("adm_w:"):
         if user.id != ADMIN_ID:
             await query.answer("Admin ብቻ ነው የሚችለው።", show_alert=True)
@@ -730,7 +783,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     text=f"✅ የ **{fmt_amt(amt)} ብር** Withdrawal (#{wd_id}) ተልኳል/ጸድቋል።",
                     parse_mode="Markdown",
                 )
-                status_note = "\n\n✅ **PAID & APPROVED**"
+                status_note = "\n\n✅ PAID & APPROVED"
             else:
                 conn.execute("UPDATE withdrawals SET status = 'rejected' WHERE id = ?", (wd_id,))
                 conn.commit()
@@ -744,9 +797,9 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     ),
                     parse_mode="Markdown",
                 )
-                status_note = "\n\n❌ **REJECTED & REFUNDED**"
+                status_note = "\n\n❌ REJECTED & REFUNDED"
         if query.message.text:
-            await query.edit_message_text(query.message.text + status_note, parse_mode="Markdown")
+            await query.edit_message_text(query.message.text + status_note)
 
 
 async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
