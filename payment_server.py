@@ -1,5 +1,7 @@
 import os
+import re
 import sqlite3
+from urllib.parse import quote
 import requests
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -20,6 +22,10 @@ RECEIVER_NAME = os.environ.get("RECEIVER_NAME", "Daniel Gebreslase")
 
 MIN_DEPOSIT_ETB = 20.0
 MIN_WITHDRAW_ETB = 50.0
+
+INVALID_RECEIPT_MSG = (
+    "በዚህ የዲፖዚት ደረሰኝ ምንም ልናገኝ አልቻልንም ድጋሚ ይሞክሩ ወይም ትክክለኛውን የደረሰኝ ቁጥር ያግቡ!"
+)
 
 
 # ==========================================
@@ -107,7 +113,6 @@ def send_telegram_message(chat_id: int, text: str, reply_markup: dict | None = N
     payload = {
         "chat_id": chat_id,
         "text": text,
-        "parse_mode": "Markdown",
     }
     if reply_markup:
         payload["reply_markup"] = reply_markup
@@ -119,6 +124,112 @@ def send_telegram_message(chat_id: int, text: str, reply_markup: dict | None = N
         )
     except Exception:
         pass
+
+
+# ==========================================
+# RECEIPT & ACCOUNT INCOMING VERIFICATION
+# ==========================================
+def extract_url(text: str) -> str | None:
+    m = re.search(r"(https?://\S+)", text or "", re.IGNORECASE)
+    if not m:
+        return None
+    return m.group(1).rstrip(".,);]}>\"'")
+
+
+def extract_amounts_from_text(text: str) -> list[float]:
+    found: list[float] = []
+    for m in re.finditer(
+        r"(?:ETB|Birr|ብር)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:ETB|Birr|ብር)?",
+        text or "",
+        re.IGNORECASE,
+    ):
+        raw_num = m.group(1).replace(",", "")
+        try:
+            val = float(raw_num)
+            if val > 0:
+                found.append(val)
+        except Exception:
+            continue
+    return found
+
+
+def is_duplicate_proof(proof_text: str) -> bool:
+    cleaned = (proof_text or "").strip()
+    if not cleaned:
+        return False
+    url = extract_url(cleaned)
+    txn_match = re.search(r"\b([A-Z0-9]{7,18})\b", cleaned)
+    token = url or (txn_match.group(1) if txn_match else cleaned)
+
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT proof_text FROM deposits WHERE status IN ('pending', 'approved')"
+        ).fetchall()
+        for r in rows:
+            existing = (r["proof_text"] or "").strip()
+            if existing == cleaned or (token and token in existing):
+                return True
+    return False
+
+
+def verify_incoming_deposit(proof_text: str, expected_amount: float) -> tuple[bool, str, dict]:
+    """
+    ደረሰኙ ውስጥ ያለውን ሊንክ/መረጃ በመፈተሽ ብሩ ወደ ተቀባዩ አካውንት መግባቱን ያረጋግጣል።
+    """
+    cleaned = (proof_text or "").strip()
+    if not cleaned:
+        return False, INVALID_RECEIPT_MSG, {}
+
+    if is_duplicate_proof(cleaned):
+        return False, "ይህ የዲፖዚት ደረሰኝ ቀድሞ ጥቅም ላይ ውሏል! እባክዎ አዲስ ትክክለኛ ደረሰኝ ያስገቡ።", {}
+
+    url = extract_url(cleaned)
+    receiver_tokens = [
+        RECEIVER_NAME.lower(),
+        TELEBIRR_NUMBER.lower(),
+        CBE_ACCOUNT.lower(),
+    ]
+
+    # የደረሰኝ ሊንክ ካለ በቀጥታ ከገጹ አምጥቶ መቀበሉን እና መጠኑን ማረጋገጥ
+    if url:
+        try:
+            resp = requests.get(
+                url,
+                timeout=12,
+                verify=False,
+                headers={"User-Agent": "Mozilla/5.0"},
+            )
+            if resp.status_code != 200 or not resp.text:
+                return False, INVALID_RECEIPT_MSG, {}
+
+            page_clean = re.sub(r"<[^>]+>", " ", resp.text)
+            page_clean = re.sub(r"\s+", " ", page_clean).strip()
+            page_lower = page_clean.lower()
+
+            receiver_matched = any(tok in page_lower for tok in receiver_tokens if tok)
+            if not receiver_matched:
+                return False, INVALID_RECEIPT_MSG, {}
+
+            page_amounts = extract_amounts_from_text(page_clean)
+            amount_matched = any(abs(a - expected_amount) <= 0.01 for a in page_amounts)
+            if not amount_matched:
+                return False, INVALID_RECEIPT_MSG, {}
+
+            return True, "", {"verified_via": "receipt_url", "url": url}
+        except Exception:
+            return False, INVALID_RECEIPT_MSG, {}
+
+    # ሊንክ ከሌለ በጽሑፉ ውስጥ የተቀባይ መረጃ (ስም ወይም አካውንት) እና ትክክለኛ የብር መጠን መኖሩን መፈተሽ
+    lower_msg = cleaned.lower()
+    receiver_matched = any(tok in lower_msg for tok in receiver_tokens if tok)
+    if not receiver_matched:
+        return False, INVALID_RECEIPT_MSG, {}
+
+    amounts = extract_amounts_from_text(cleaned)
+    if amounts and not any(abs(a - expected_amount) <= 0.01 for a in amounts):
+        return False, INVALID_RECEIPT_MSG, {}
+
+    return True, "", {"verified_via": "text_check"}
 
 
 # ==========================================
@@ -175,6 +286,21 @@ def get_balance_by_query():
     return jsonify({"ok": True, "user_id": user_id, "balance": bal})
 
 
+@app.post("/api/verify-receipt")
+def api_verify_receipt():
+    data = request.get_json(silent=True) or {}
+    proof_text = str(data.get("proof_text") or "").strip()
+    try:
+        amount = float(data.get("amount", 0))
+    except Exception:
+        amount = 0.0
+
+    ok, err_msg, meta = verify_incoming_deposit(proof_text, amount)
+    if not ok:
+        return jsonify({"ok": False, "error": err_msg}), 400
+    return jsonify({"ok": True, "verified": True, "meta": meta})
+
+
 @app.post("/api/deposit/manual")
 def submit_manual_deposit():
     data = request.get_json(silent=True) or {}
@@ -184,10 +310,7 @@ def submit_manual_deposit():
         user_id = 0
 
     method = str(data.get("method") or data.get("provider") or "Telebirr").strip()
-    if method.lower() == "cbe":
-        method = "CBE"
-    else:
-        method = "Telebirr"
+    method = "CBE" if method.lower() == "cbe" else "Telebirr"
 
     proof_text = str(
         data.get("proof_text")
@@ -206,7 +329,11 @@ def submit_manual_deposit():
     if amount < MIN_DEPOSIT_ETB:
         return jsonify({"ok": False, "error": f"ዝቅተኛው Deposit {fmt_amt(MIN_DEPOSIT_ETB)} ETB ነው።"}), 400
     if not proof_text:
-        return jsonify({"ok": False, "error": "SMS ወይም Transaction ID ያስገቡ።"}), 400
+        return jsonify({"ok": False, "error": INVALID_RECEIPT_MSG}), 400
+
+    ok, err_msg, meta = verify_incoming_deposit(proof_text, amount)
+    if not ok:
+        return jsonify({"ok": False, "error": err_msg}), 400
 
     get_or_create_user(user_id)
 
@@ -229,11 +356,12 @@ def submit_manual_deposit():
     send_telegram_message(
         ADMIN_ID,
         (
-            f"💰 **አዲስ Deposit ማስረጃ #{dep_id} (Web App)**\n\n"
-            f"• User ID: `{user_id}`\n"
-            f"• Method: **{method}**\n"
-            f"• Amount: **{fmt_amt(amount)} ብር**\n\n"
-            f"**SMS / Txn ID / Link:**\n`{proof_text}`"
+            f"💰 አዲስ Deposit ማስረጃ #{dep_id} (Web App)\n\n"
+            f"• User ID: {user_id}\n"
+            f"• Method: {method}\n"
+            f"• Amount: {fmt_amt(amount)} ብር\n"
+            f"• Check: {meta.get('verified_via', 'checked')}\n\n"
+            f"SMS / Txn ID / Link:\n{proof_text}"
         ),
         reply_markup=admin_kb,
     )
@@ -308,11 +436,11 @@ def request_withdrawal():
     send_telegram_message(
         ADMIN_ID,
         (
-            f"💸 **አዲስ Withdrawal ጥያቄ #{wd_id} (Web App)**\n\n"
-            f"• User ID: `{user_id}`\n"
-            f"• Method: **{method}**\n"
-            f"• Account: `{account}`\n"
-            f"• Amount: **{fmt_amt(amount)} ብር**"
+            f"💸 አዲስ Withdrawal ጥያቄ #{wd_id} (Web App)\n\n"
+            f"• User ID: {user_id}\n"
+            f"• Method: {method}\n"
+            f"• Account: {account}\n"
+            f"• Amount: {fmt_amt(amount)} ብር"
         ),
         reply_markup=admin_kb,
     )
