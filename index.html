@@ -15,6 +15,118 @@
     .screen { display: none; min-height: 100vh; }
     .screen.active { display: block; }
 
+    /* --- REGISTRATION SCREEN (FIRST TIME BEFORE PLAYING) --- */
+    .reg-screen {
+      background: radial-gradient(circle at top, #122038 0%, #0b0d12 72%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .reg-card {
+      width: 100%;
+      max-width: 400px;
+      background: #131722;
+      border: 1px solid #263047;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.6);
+    }
+    .reg-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .reg-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .reg-sub {
+      font-size: 12px;
+      color: #b8c0d4;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .reg-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .reg-mode-btn {
+      background: #1a2030;
+      color: #cbd5e1;
+      border: 2px solid #2a334a;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .reg-mode-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+    .reg-field {
+      margin-bottom: 12px;
+    }
+    .reg-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+    }
+    .reg-input {
+      width: 100%;
+      background: #0c0f16;
+      color: #ffffff;
+      border: 1px solid #303a54;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: bold;
+      outline: none;
+    }
+    .reg-input:focus {
+      border-color: #10b981;
+    }
+    .reg-save-btn {
+      width: 100%;
+      background: #10b981;
+      color: #052e16;
+      border: none;
+      border-radius: 11px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .reg-error {
+      display: none;
+      margin-top: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .reg-error.show { display: block; }
+
     /* --- SCREEN 1: GAMES LOBBY (4 GAMES ONLY) --- */
     .lobby-dark { background: #0b0d12; min-height: 100vh; }
     .topbar {
@@ -186,7 +298,6 @@
     }
     .missed-note.show { display: block; }
 
-    /* 1-150 Card Selector Grid */
     .cards-150 {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
@@ -220,7 +331,6 @@
       cursor: not-allowed;
     }
 
-    /* 1-75 Called Board */
     .board-75 {
       display: grid;
       grid-template-columns: repeat(15, 1fr);
@@ -244,7 +354,6 @@
       color: #052e16;
     }
 
-    /* Call Ball Row */
     .call-stage {
       display: flex;
       align-items: center;
@@ -289,7 +398,6 @@
     }
     .main-ball small { font-size: 10px; font-weight: bold; }
 
-    /* Auto Win Switch */
     .autowin-wrap {
       display: flex;
       justify-content: center;
@@ -324,7 +432,6 @@
       color: #fca5a5;
     }
 
-    /* Bingo Cards Display */
     .cards-showcase {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -382,7 +489,6 @@
       color: #4ade80;
     }
 
-    /* Pre-Game Bottom */
     .pre-bottom {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -436,7 +542,6 @@
       color: #052e16;
     }
 
-    /* Highlighted Bottom Panel in Live Game */
     .live-bottom-panel {
       background: #07391b;
       border: 1px solid #17783d;
@@ -491,7 +596,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD (VIDEO STYLE: MOVING HIGHWAY TRAFFIC + 4 DIFFICULTIES) --- */
+    /* --- CHICKEN ROAD --- */
     .cr-shell {
       background: #1a1d24;
       border: 1px solid #2c313d;
@@ -592,7 +697,6 @@
       display: inline-block;
     }
 
-    /* Highway Stage */
     .cr-street-stage {
       display: flex;
       height: 270px;
@@ -679,7 +783,6 @@
       background: rgba(239, 68, 68, 0.28);
     }
 
-    /* Moving Traffic Vehicles Driving Top-to-Bottom */
     .cr-traffic-car {
       position: absolute;
       top: -64px;
@@ -738,7 +841,6 @@
       100% { transform: translate(-50%, 355px); }
     }
 
-    /* Manhole Cover Multiplier Disc */
     .cr-manhole-disc {
       width: 64px;
       height: 64px;
@@ -778,7 +880,6 @@
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55));
     }
 
-    /* Lower Control Deck (Zoran Bet / InOut Style) */
     .cr-deck {
       background: #23262e;
       padding: 12px;
@@ -916,7 +1017,6 @@
       box-shadow: 0 4px 0 #b45309;
     }
 
-    /* Dropdown / Drawer Menu */
     .cr-drawer {
       display: none;
       position: absolute;
@@ -1075,6 +1175,229 @@
       cursor: pointer;
     }
 
+    /* --- DEPOSIT & WITHDRAW MODAL + TELEBIRR/CBE PIN PROMPT --- */
+    .wallet-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .wallet-modal.show { display: flex; }
+    .wallet-sheet {
+      width: 100%;
+      max-width: 375px;
+      background: #141824;
+      border: 1px solid #2c354d;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    }
+    .wallet-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .wallet-sheet-head h3 {
+      font-size: 17px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .wallet-bal-banner {
+      background: #1c2233;
+      border: 1px solid #2e3852;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .wallet-bal-banner strong {
+      font-size: 16px;
+      color: #4ade80;
+    }
+    .wallet-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .wallet-tab-btn {
+      background: #1c2233;
+      color: #cbd5e1;
+      border: 1px solid #2e3852;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .wallet-tab-btn.active.dep {
+      background: #10b981;
+      color: #052e16;
+      border-color: #6ee7b7;
+    }
+    .wallet-tab-btn.active.wd {
+      background: #f59e0b;
+      color: #1c1917;
+      border-color: #fcd34d;
+    }
+    .wallet-field {
+      margin-bottom: 10px;
+    }
+    .wallet-field label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .wallet-input {
+      width: 100%;
+      background: #0e1119;
+      color: #ffffff;
+      border: 1px solid #333d58;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      outline: none;
+    }
+    .wallet-input:focus {
+      border-color: #38bdf8;
+    }
+    .provider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .provider-choice-btn {
+      background: #1c2233;
+      color: #e2e8f0;
+      border: 2px solid #2e3852;
+      border-radius: 10px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .provider-choice-btn.selected.tb {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    .provider-choice-btn.selected.cbe {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #c084fc;
+      color: #e9d5ff;
+    }
+    .wallet-quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .wallet-q-btn {
+      background: #1e2436;
+      color: #e2e8f0;
+      border: 1px solid #323b54;
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wallet-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .wallet-submit-btn.dep {
+      background: #10b981;
+      color: #052e16;
+    }
+    .wallet-submit-btn.wd {
+      background: #f59e0b;
+      color: #1c1917;
+    }
+
+    .pin-prompt-box {
+      display: none;
+      margin-top: 12px;
+      background: #0d1b2a;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .pin-prompt-box.show { display: block; }
+    .pin-prompt-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #86efac;
+      margin-bottom: 6px;
+    }
+    .pin-prompt-desc {
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .pin-btn-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pin-confirm-btn {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .pin-cancel-btn {
+      background: #262c3d;
+      color: #cbd5e1;
+      border: 1px solid #3c455e;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wallet-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #bbf7d0;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: none;
+      white-space: pre-line;
+    }
+    .wallet-msg.show { display: block; }
+
     /* Winner Modal (Green) */
     .win-modal {
       display: none;
@@ -1131,14 +1454,50 @@
 </head>
 <body>
 
+  <!-- SCREEN 0: INITIAL REGISTRATION GATE (TELEBIRR / CBE / BOTH BEFORE PLAYING) -->
+  <div id="screen-register" class="screen active">
+    <div class="reg-screen">
+      <div class="reg-card">
+        <div class="reg-badge">HABESHA GAMES · ምዝገባ</div>
+        <div class="reg-title">መጀመሪያ የክፍያ ቁጥር ይመዝግቡ</div>
+        <div class="reg-sub">
+          ለመጫወት መጀመሪያ የሚጠቀሙበትን የ <strong>Telebirr ስልክ</strong>፣ የ <strong>CBE Account</strong> ወይም <strong>ሁለቱንም</strong> ያስገቡ። ሲያስቀምጡ በቀጥታ ወደ ጨዋታ ይገባሉ።
+        </div>
+
+        <div class="reg-mode-grid">
+          <button type="button" class="reg-mode-btn active" id="rmode-telebirr" onclick="setRegMode('telebirr')">📱 Telebirr ብቻ</button>
+          <button type="button" class="reg-mode-btn" id="rmode-cbe" onclick="setRegMode('cbe')">🏦 CBE ብቻ</button>
+          <button type="button" class="reg-mode-btn" id="rmode-both" onclick="setRegMode('both')">📱+🏦 ሁለቱም</button>
+        </div>
+
+        <div class="reg-field" id="reg-tb-wrap">
+          <label for="reg-telebirr-input">የ Telebirr ስልክ ቁጥር (09... / 07...)</label>
+          <input type="tel" id="reg-telebirr-input" class="reg-input" placeholder="09xxxxxxxx" />
+        </div>
+
+        <div class="reg-field" id="reg-cbe-wrap" style="display:none;">
+          <label for="reg-cbe-input">የ CBE Account ቁጥር</label>
+          <input type="text" id="reg-cbe-input" class="reg-input" placeholder="1000xxxxxxxxx" />
+        </div>
+
+        <button type="button" class="reg-save-btn" onclick="saveRegistrationAndEnter()">
+          ✓ አስቀምጥና ወደ ጨዋታ ግባ
+        </button>
+
+        <div class="reg-error" id="reg-error"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- SCREEN 1: GAMES LOBBY (4 GAMES ONLY) -->
-  <div id="screen-lobby" class="screen active">
+  <div id="screen-lobby" class="screen">
     <div class="lobby-dark">
       <div class="topbar">
         <div class="brand">HABESHA GAMES</div>
         <div class="wallet-box">
           <div class="pill" id="lobby-bal">0 ETB</div>
-          <button class="icon-btn" type="button" onclick="goDeposit()">+</button>
+          <button class="icon-btn" type="button" title="Deposit & Withdraw" onclick="openWalletModal('deposit')">+</button>
+          <button class="icon-btn" type="button" title="Registered Payment Accounts" onclick="openRegistrationEditor()">👤</button>
           <button class="icon-btn" type="button" onclick="refreshCurrentScreen()">↻</button>
         </div>
       </div>
@@ -1169,9 +1528,12 @@
     <div class="bingo-green">
       <div class="stake-top">
         <button class="icon-btn" type="button" onclick="showScreen('screen-lobby')">← Lobby</button>
-        <div class="bal-card">
-          <small>BALANCE</small>
-          <strong id="stake-bal">0 ETB</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="icon-btn" type="button" onclick="openWalletModal('deposit')">💳 Wallet</button>
+          <div class="bal-card">
+            <small>BALANCE</small>
+            <strong id="stake-bal">0 ETB</strong>
+          </div>
         </div>
       </div>
       <div class="stake-list" id="stake-list-box"></div>
@@ -1185,7 +1547,7 @@
         <div class="top-cell" onclick="leaveBingoToStakes()">
           <span class="ico">←</span><span class="val">Back</span>
         </div>
-        <div class="top-cell">
+        <div class="top-cell" onclick="openWalletModal('deposit')">
           <span class="ico">💳</span><span class="val" id="top-bal">0</span>
         </div>
         <div class="top-cell">
@@ -1279,6 +1641,7 @@
         <button class="icon-btn" type="button" onclick="leaveMiniGame()">← Lobby</button>
         <div class="wallet-box">
           <div class="pill" id="mini-bal">0 ETB</div>
+          <button class="icon-btn" type="button" onclick="openWalletModal('deposit')">+</button>
           <button class="icon-btn" type="button" onclick="refreshCurrentScreen()">↻</button>
         </div>
       </div>
@@ -1301,7 +1664,6 @@
             </div>
           </div>
 
-          <!-- RIGHT DRAWER MENU (EXACTLY LIKE VIDEO) -->
           <div class="cr-drawer" id="cr-drawer">
             <div class="cr-drawer-head">
               <div class="cr-player-info"><span id="cr-avatar-icon">🐔</span><span id="cr-player-name">Player</span></div>
@@ -1324,7 +1686,6 @@
             <div class="cr-powered">Powered by INOUT</div>
           </div>
 
-          <!-- HIGHWAY STREET STAGE WITH TOP-TO-BOTTOM TRAFFIC -->
           <div class="cr-street-stage" id="cr-street-scroll">
             <div class="cr-sidewalk">
               <div class="cr-lamp"></div>
@@ -1334,7 +1695,6 @@
             <div class="cr-road-track" id="chicken-lanes"></div>
           </div>
 
-          <!-- LOWER CONTROL DECK -->
           <div class="cr-deck">
             <div class="cr-status-line" id="chicken-status">ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ — በመኪና ከተገጨ ብቻ ዙር ይቆማል!</div>
 
@@ -1411,6 +1771,82 @@
     </div>
   </div>
 
+  <!-- DEPOSIT & WITHDRAW MODAL (20 ETB MIN · USES SAVED TELEBIRR/CBE ACCOUNT + PIN PROMPT) -->
+  <div class="wallet-modal" id="wallet-modal">
+    <div class="wallet-sheet">
+      <div class="wallet-sheet-head">
+        <h3>💳 Habesha Games Wallet</h3>
+        <button class="icon-btn" type="button" onclick="closeWalletModal()">✕</button>
+      </div>
+
+      <div class="wallet-bal-banner">
+        <span>Habesha Games Balance:</span>
+        <strong id="wallet-modal-bal">0 ETB</strong>
+      </div>
+
+      <div class="wallet-tabs">
+        <button type="button" class="wallet-tab-btn dep active" id="tab-deposit" onclick="switchWalletTab('deposit')">⬇ Deposit</button>
+        <button type="button" class="wallet-tab-btn wd" id="tab-withdraw" onclick="switchWalletTab('withdraw')">⬆ Withdraw</button>
+      </div>
+
+      <!-- STEP 1: AMOUNT -->
+      <div class="wallet-field">
+        <label id="wallet-amount-label" for="wallet-amount">የሚፈልጉትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)</label>
+        <input type="number" id="wallet-amount" class="wallet-input" min="20" step="1" value="20" />
+      </div>
+
+      <div class="wallet-quick-row">
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(20)">20</button>
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(50)">50</button>
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(100)">100</button>
+        <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(500)">500</button>
+      </div>
+
+      <!-- STEP 2: TELEBIRR OR CBE CHOICE -->
+      <div class="wallet-field">
+        <label>የመክፈያ አማራጭ ይምረጡ (Telebirr / CBE)</label>
+        <div class="provider-grid">
+          <button type="button" class="provider-choice-btn tb selected" id="prov-telebirr" onclick="selectWalletProvider('Telebirr')">
+            📱 Telebirr
+          </button>
+          <button type="button" class="provider-choice-btn cbe" id="prov-cbe" onclick="selectWalletProvider('CBE')">
+            🏦 CBE
+          </button>
+        </div>
+      </div>
+
+      <!-- PRE-REGISTERED PHONE / ACCOUNT FIELD -->
+      <div class="wallet-field" id="wallet-account-wrap">
+        <label id="wallet-account-label" for="wallet-account">የተመዘገበ የቴሌብር ስልክ ቁጥር</label>
+        <input type="text" id="wallet-account" class="wallet-input" placeholder="09xxxxxxxx" />
+      </div>
+
+      <button type="button" class="wallet-submit-btn dep" id="wallet-submit-btn" onclick="initiateWalletAction()">
+        ቀጥል · ወደ Telebirr ክፍያ ላክ
+      </button>
+
+      <!-- STEP 3: DIRECT TELEBIRR / CBE PASSWORD (PIN) PROMPT -->
+      <div class="pin-prompt-box" id="pin-prompt-box">
+        <div class="pin-prompt-title" id="pin-prompt-title">📲 የ Telebirr ክፍያ ጥያቄ ደርሶዎታል</div>
+        <div class="pin-prompt-desc" id="pin-prompt-desc">
+          ከ Telebirr ሂሳብዎ 20 ETB ለመክፈል Password (PIN) ያስገቡ። Password ካስገቡ በኋላ 20 ETB ከ Telebirr ተቀንሶ ወደ Habesha Games Deposit ይደረጋል።
+        </div>
+        <div class="wallet-field" style="margin-bottom:6px;">
+          <label for="wallet-pin-input">Enter Password / PIN</label>
+          <input type="password" id="wallet-pin-input" class="wallet-input" maxlength="8" placeholder="••••" />
+        </div>
+        <div class="pin-btn-row">
+          <button type="button" class="pin-confirm-btn" id="pin-confirm-btn" onclick="confirmPinAndComplete()">
+            Password አስገባና አጽድቅ
+          </button>
+          <button type="button" class="pin-cancel-btn" onclick="cancelPinPrompt()">ሰርዝ</button>
+        </div>
+      </div>
+
+      <div class="wallet-msg" id="wallet-msg"></div>
+    </div>
+  </div>
+
   <!-- WINNER MODAL -->
   <div class="win-modal" id="win-modal">
     <div class="win-card-box">
@@ -1427,6 +1863,8 @@
     const MAX_CARDS = 3;
     const PICK_COUNTDOWN_SEC = 45;
     const AUTO_DRAW_INTERVAL_MS = 2200;
+    const MIN_WALLET_ETB = 20;
+    const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -1441,6 +1879,13 @@
     let currentBal = isNaN(initialBal) ? 100 : initialBal;
     let currentStake = 10;
     let currentMiniGame = null;
+
+    let regMode = "telebirr";
+    let registeredAccounts = loadRegisteredAccounts();
+
+    let walletMode = "deposit";
+    let walletProvider = "Telebirr";
+    let pendingTx = null;
 
     const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
 
@@ -1459,7 +1904,7 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    /* Chicken Road state — 4 Difficulties (Easy, Medium, Hard, Hardcore) matching video */
+    /* Chicken Road state */
     const chickenConfigs = {
       easy: {
         label: "Easy",
@@ -1510,6 +1955,305 @@
     let aviatorMult = 1.0;
     let aviatorFlying = false;
     let aviatorCrashAt = 1.0;
+
+    /* --- REGISTRATION (TELEBIRR / CBE / BOTH BEFORE PLAYING) --- */
+    function loadRegisteredAccounts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_USER_ACCOUNTS);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.telebirr || parsed.cbe)) {
+          return {
+            telebirr: (parsed.telebirr || "").trim(),
+            cbe: (parsed.cbe || "").trim()
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function saveRegisteredAccountsToStorage(acc) {
+      try {
+        localStorage.setItem(STORAGE_KEY_USER_ACCOUNTS, JSON.stringify(acc));
+      } catch (e) {}
+    }
+
+    function setRegMode(mode) {
+      regMode = mode;
+      document.getElementById("rmode-telebirr").classList.toggle("active", mode === "telebirr");
+      document.getElementById("rmode-cbe").classList.toggle("active", mode === "cbe");
+      document.getElementById("rmode-both").classList.toggle("active", mode === "both");
+
+      const showTb = mode === "telebirr" || mode === "both";
+      const showCbe = mode === "cbe" || mode === "both";
+      document.getElementById("reg-tb-wrap").style.display = showTb ? "block" : "none";
+      document.getElementById("reg-cbe-wrap").style.display = showCbe ? "block" : "none";
+      document.getElementById("reg-error").classList.remove("show");
+    }
+
+    function openRegistrationEditor() {
+      const existing = registeredAccounts || { telebirr: "", cbe: "" };
+      document.getElementById("reg-telebirr-input").value = existing.telebirr || "";
+      document.getElementById("reg-cbe-input").value = existing.cbe || "";
+      if (existing.telebirr && existing.cbe) setRegMode("both");
+      else if (existing.cbe) setRegMode("cbe");
+      else setRegMode("telebirr");
+      showScreen("screen-register");
+    }
+
+    function saveRegistrationAndEnter() {
+      const errBox = document.getElementById("reg-error");
+      errBox.classList.remove("show");
+
+      const tbVal = (document.getElementById("reg-telebirr-input").value || "").trim();
+      const cbeVal = (document.getElementById("reg-cbe-input").value || "").trim();
+
+      const needTb = regMode === "telebirr" || regMode === "both";
+      const needCbe = regMode === "cbe" || regMode === "both";
+
+      if (needTb && tbVal.length < 9) {
+        errBox.textContent = "⚠️ እባክዎ ትክክለኛ የ Telebirr ስልክ ቁጥር ያስገቡ (ለምሳሌ 09xxxxxxxx)።";
+        errBox.classList.add("show");
+        return;
+      }
+      if (needCbe && cbeVal.length < 6) {
+        errBox.textContent = "⚠️ እባክዎ ትክክለኛ የ CBE Account ቁጥር ያስገቡ።";
+        errBox.classList.add("show");
+        return;
+      }
+
+      registeredAccounts = {
+        telebirr: needTb ? tbVal : "",
+        cbe: needCbe ? cbeVal : ""
+      };
+      saveRegisteredAccountsToStorage(registeredAccounts);
+
+      if (registeredAccounts.telebirr && !registeredAccounts.cbe) {
+        walletProvider = "Telebirr";
+      } else if (registeredAccounts.cbe && !registeredAccounts.telebirr) {
+        walletProvider = "CBE";
+      }
+
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(JSON.stringify({
+            action: "register_payment_accounts",
+            telebirr: registeredAccounts.telebirr,
+            cbe: registeredAccounts.cbe
+          }));
+        } catch (e) {}
+      }
+
+      showScreen("screen-lobby");
+    }
+
+    /* --- DEPOSIT & WITHDRAW LOGIC (20 ETB MIN + PRE-REGISTERED ACCOUNT + PIN) --- */
+    function getSavedAccountForProvider(provider) {
+      if (!registeredAccounts) return "";
+      return provider === "CBE" ? (registeredAccounts.cbe || "") : (registeredAccounts.telebirr || "");
+    }
+
+    function openWalletModal(mode = "deposit") {
+      if (!registeredAccounts || (!registeredAccounts.telebirr && !registeredAccounts.cbe)) {
+        openRegistrationEditor();
+        return;
+      }
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+      document.getElementById("wallet-pin-input").value = "";
+      document.getElementById("wallet-msg").classList.remove("show");
+      document.getElementById("wallet-msg").textContent = "";
+
+      if (registeredAccounts.telebirr && !registeredAccounts.cbe) {
+        walletProvider = "Telebirr";
+      } else if (registeredAccounts.cbe && !registeredAccounts.telebirr) {
+        walletProvider = "CBE";
+      }
+
+      switchWalletTab(mode);
+      selectWalletProvider(walletProvider);
+      document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
+      document.getElementById("wallet-modal").classList.add("show");
+    }
+
+    function closeWalletModal() {
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+      document.getElementById("wallet-modal").classList.remove("show");
+    }
+
+    function switchWalletTab(mode) {
+      walletMode = mode === "withdraw" ? "withdraw" : "deposit";
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+
+      const depTab = document.getElementById("tab-deposit");
+      const wdTab = document.getElementById("tab-withdraw");
+      const subBtn = document.getElementById("wallet-submit-btn");
+      const amtLabel = document.getElementById("wallet-amount-label");
+
+      if (walletMode === "deposit") {
+        depTab.className = "wallet-tab-btn dep active";
+        wdTab.className = "wallet-tab-btn wd";
+        subBtn.className = "wallet-submit-btn dep";
+        amtLabel.textContent = "የሚፈልጉትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)";
+      } else {
+        depTab.className = "wallet-tab-btn dep";
+        wdTab.className = "wallet-tab-btn wd active";
+        subBtn.className = "wallet-submit-btn wd";
+        amtLabel.textContent = "የሚያወጡትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)";
+      }
+      syncProviderLabels();
+    }
+
+    function selectWalletProvider(provider) {
+      walletProvider = provider === "CBE" ? "CBE" : "Telebirr";
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+
+      const tbBtn = document.getElementById("prov-telebirr");
+      const cbeBtn = document.getElementById("prov-cbe");
+      tbBtn.className = "provider-choice-btn tb" + (walletProvider === "Telebirr" ? " selected" : "");
+      cbeBtn.className = "provider-choice-btn cbe" + (walletProvider === "CBE" ? " selected" : "");
+      syncProviderLabels();
+    }
+
+    function syncProviderLabels() {
+      const accLabel = document.getElementById("wallet-account-label");
+      const accInput = document.getElementById("wallet-account");
+      const subBtn = document.getElementById("wallet-submit-btn");
+      const savedAcc = getSavedAccountForProvider(walletProvider);
+
+      if (walletMode === "deposit") {
+        subBtn.textContent = `ቀጥል · ወደ ${walletProvider} ክፍያ ላክ`;
+      } else {
+        subBtn.textContent = `ቀጥል · ${walletProvider} Withdraw`;
+      }
+
+      if (walletProvider === "Telebirr") {
+        accLabel.textContent = savedAcc
+          ? "የተመዘገበ የቴሌብር ስልክ ቁጥር"
+          : "የቴሌብር ስልክ ቁጥር (09...)";
+        accInput.placeholder = "09xxxxxxxx";
+      } else {
+        accLabel.textContent = savedAcc
+          ? "የተመዘገበ የ CBE Account ቁጥር"
+          : "የ CBE Account ቁጥር";
+        accInput.placeholder = "1000xxxxxxxxx";
+      }
+      accInput.value = savedAcc;
+    }
+
+    function setWalletQuickAmt(amt) {
+      document.getElementById("wallet-amount").value = amt;
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+    }
+
+    function showWalletFeedback(text, isError = false) {
+      const box = document.getElementById("wallet-msg");
+      box.textContent = text;
+      box.style.color = isError ? "#fecaca" : "#bbf7d0";
+      box.style.background = isError ? "rgba(239, 68, 68, 0.16)" : "rgba(16, 185, 129, 0.15)";
+      box.style.borderColor = isError ? "rgba(248, 113, 113, 0.55)" : "rgba(52, 211, 153, 0.5)";
+      box.classList.add("show");
+    }
+
+    function initiateWalletAction() {
+      document.getElementById("wallet-msg").classList.remove("show");
+      const amount = Math.round(parseFloat(document.getElementById("wallet-amount").value || "0"));
+      const account = (document.getElementById("wallet-account").value || "").trim();
+
+      if (isNaN(amount) || amount < MIN_WALLET_ETB) {
+        showWalletFeedback(`⚠️ አነስተኛው መጠን ${MIN_WALLET_ETB} ETB ነው። ${MIN_WALLET_ETB} ወይም ከዚያ በላይ ያስገቡ።`, true);
+        return;
+      }
+
+      if (!account) {
+        showWalletFeedback(`⚠️ እባክዎ የ ${walletProvider} ቁጥር ያስገቡ ወይም በምዝገባ ገጽ ያስቀምጡ።`, true);
+        return;
+      }
+
+      if (walletMode === "withdraw" && amount > currentBal) {
+        showWalletFeedback(`⚠️ በቂ ባላንስ የለዎትም! አሁን ያለዎት ${Math.round(currentBal)} ETB ነው።`, true);
+        return;
+      }
+
+      pendingTx = {
+        mode: walletMode,
+        amount: amount,
+        provider: walletProvider,
+        account: account
+      };
+
+      const pinTitle = document.getElementById("pin-prompt-title");
+      const pinDesc = document.getElementById("pin-prompt-desc");
+
+      if (walletMode === "deposit") {
+        pinTitle.textContent = `📲 የ ${walletProvider} ክፍያ ጥያቄ ወደ ${account} ተልኳል`;
+        pinDesc.textContent = `ከ ${walletProvider} ሂሳብዎ (${account}) ${amount} ETB ለመክፈል Password (PIN) ያስገቡ። Password ካስገቡ በኋላ ${amount} ETB ከ ${walletProvider} ተቀንሶ ወደ Habesha Games Deposit ይደረጋል።`;
+      } else {
+        pinTitle.textContent = `🔐 የ ${walletProvider} Withdraw ማረጋገጫ`;
+        pinDesc.textContent = `${amount} ETB ወደ ${walletProvider} (${account}) ለማውጣት Password (PIN) ያስገቡ።`;
+      }
+
+      document.getElementById("wallet-pin-input").value = "";
+      document.getElementById("pin-prompt-box").classList.add("show");
+      document.getElementById("wallet-pin-input").focus();
+    }
+
+    function cancelPinPrompt() {
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+      document.getElementById("wallet-pin-input").value = "";
+    }
+
+    function confirmPinAndComplete() {
+      if (!pendingTx) return;
+      const pin = (document.getElementById("wallet-pin-input").value || "").trim();
+      if (pin.length < 4) {
+        showWalletFeedback("⚠️ እባክዎ የክፍያ Password (PIN) ቢያንስ 4 አሃዝ ያስገቡ።", true);
+        return;
+      }
+
+      const { mode, amount, provider, account } = pendingTx;
+      pendingTx = null;
+      document.getElementById("pin-prompt-box").classList.remove("show");
+      document.getElementById("wallet-pin-input").value = "";
+
+      if (mode === "deposit") {
+        currentBal += amount;
+        refreshTopHud();
+        document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
+        showWalletFeedback(
+          `✅ Password ተረጋግጧል! ከ ${provider} (${account}) ${amount} ETB ተቆርጦ ወደ Habesha Games Deposit ተደርጓል።\n💳 አዲስ ባላንስ: ${Math.round(currentBal)} ETB`
+        );
+      } else {
+        if (currentBal < amount) {
+          showWalletFeedback("⚠️ በቂ ባላንስ የለዎትም።", true);
+          return;
+        }
+        currentBal -= amount;
+        refreshTopHud();
+        document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
+        showWalletFeedback(
+          `✅ Password ተረጋግጧል! ${amount} ETB ወደ ${provider} (${account}) ተልኳል።\n💳 ቀሪ ባላንስ: ${Math.round(currentBal)} ETB`
+        );
+      }
+
+      if (tg && typeof tg.sendData === "function") {
+        try {
+          tg.sendData(JSON.stringify({
+            action: mode,
+            amount: amount,
+            method: provider,
+            account: account,
+            pin_verified: true,
+            balance: Math.round(currentBal)
+          }));
+        } catch (e) {}
+      }
+    }
 
     function isCardSelectionLocked() {
       return isLive || countdownActive;
@@ -1628,6 +2372,8 @@
       document.getElementById("mini-bal").textContent = `${Math.round(currentBal)} ETB`;
       const crHudBal = document.getElementById("cr-hud-bal");
       if (crHudBal) crHudBal.textContent = `${Math.round(currentBal)} ETB`;
+      const wBal = document.getElementById("wallet-modal-bal");
+      if (wBal) wBal.textContent = `${Math.round(currentBal)} ETB`;
       renderStakeButtons();
     }
 
@@ -1644,7 +2390,6 @@
       refreshTopHud();
     }
 
-    /* Refresh ስትጫን ባለበት ሁኔታ አድሶ ያሳያል — ከዜሮ አይጀምርም */
     function refreshCurrentScreen() {
       refreshTopHud();
       syncSoundUI();
@@ -1714,7 +2459,7 @@
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC (መኪና ሲገጭ ብቻ ዙር ይቆማል) --- */
+    /* --- CHICKEN ROAD LOGIC --- */
     function toggleCrDrawer() {
       const drawer = document.getElementById("cr-drawer");
       drawer.classList.toggle("open");
@@ -1902,7 +2647,7 @@
       crBet = Math.round(entered);
 
       if (currentBal < crBet) {
-        document.getElementById("chicken-status").textContent = `⚠️ በቂ ባላንስ የለዎትም (${crBet} ETB ያስፈልጋል)።`;
+        document.getElementById("chicken-status").textContent = `⚠️ በቂ ባላንስ የለዎትም (${crBet} ETB ያስፈልጋል) — "+" ተጭነው Deposit ያድርጉ።`;
         return;
       }
       currentBal -= crBet;
@@ -1923,7 +2668,6 @@
       const nextStep = crStep + 1;
       const tpl = laneTrafficTemplates[(nextStep - 1) % laneTrafficTemplates.length];
 
-      /* ዙር የሚቆመው በመኪና ሲገጭ (carCrashRisk) ብቻ ነው */
       if (Math.random() < cfg.carCrashRisk) {
         crStep = nextStep;
         crCrashedStep = nextStep;
@@ -2503,20 +3247,16 @@
       }
     }
 
-    function goDeposit() {
-      if (tg && typeof tg.sendData === "function") {
-        try {
-          tg.sendData(JSON.stringify({ action: "deposit" }));
-          return;
-        } catch (e) {}
-      }
-      alert("Deposit በቦቱ ውስጥ ይከፈታል።");
-    }
-
     syncSoundUI();
     refreshTopHud();
     updatePreGameUI();
     renderChickenUI();
+
+    if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
+      showScreen("screen-lobby");
+    } else {
+      showScreen("screen-register");
+    }
   </script>
 </body>
 </html>
