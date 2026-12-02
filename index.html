@@ -474,59 +474,63 @@
     .mini-dark {
       background: #0b0d12;
       min-height: 100vh;
-      padding: 10px;
+      padding: 8px;
     }
     .mini-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .mini-box {
       background: #12151e;
       border: 1px solid #232a3d;
       border-radius: 14px;
-      padding: 12px;
+      padding: 10px;
       margin-bottom: 12px;
       position: relative;
     }
 
-    /* --- CHICKEN ROAD STREET & TRAFFIC --- */
+    /* --- CHICKEN ROAD (VIDEO STYLE: MOVING HIGHWAY TRAFFIC + 4 DIFFICULTIES) --- */
     .cr-shell {
-      background: #161920;
-      border: 1px solid #2a303d;
+      background: #1a1d24;
+      border: 1px solid #2c313d;
       border-radius: 16px;
       overflow: hidden;
       position: relative;
     }
     .cr-top-hud {
-      background: rgba(18, 22, 30, 0.94);
+      background: rgba(20, 23, 30, 0.96);
       padding: 8px 10px;
-      border-bottom: 1px solid #2b3242;
+      border-bottom: 1px solid #2d3340;
       position: relative;
-      z-index: 5;
+      z-index: 6;
     }
     .cr-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .cr-back-btn {
-      background: #242936;
+      background: #262a34;
       color: #f8fafc;
-      border: 1px solid #3c4459;
+      border: 1px solid #3c4354;
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
-    .cr-title-tag {
-      font-size: 13px;
+    .cr-logo-badge {
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 1px;
-      color: #f8fafc;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+      background: linear-gradient(90deg, #dc2626 0%, #262a34 38%);
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid #3c4354;
     }
     .cr-hud-right {
       display: flex;
@@ -534,18 +538,18 @@
       gap: 6px;
     }
     .cr-bal-pill {
-      background: #1f2430;
-      border: 1px solid #363e52;
+      background: #232732;
+      border: 1px solid #383f50;
       border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 11px;
+      padding: 5px 10px;
+      font-size: 12px;
       font-weight: 800;
       color: #ffffff;
     }
     .cr-menu-btn {
-      background: #242936;
+      background: #262a34;
       color: #ffffff;
-      border: 1px solid #3c4459;
+      border: 1px solid #3c4354;
       border-radius: 8px;
       width: 30px;
       height: 30px;
@@ -560,11 +564,11 @@
       margin-top: 7px;
       font-size: 11px;
       color: #cbd5e1;
-      gap: 8px;
+      gap: 6px;
     }
     .cr-live-win-chip {
-      background: rgba(24, 32, 46, 0.92);
-      border: 1px solid #334155;
+      background: rgba(28, 33, 44, 0.94);
+      border: 1px solid #343c4e;
       border-radius: 999px;
       padding: 3px 9px;
       font-size: 11px;
@@ -588,40 +592,42 @@
       display: inline-block;
     }
 
+    /* Highway Stage */
     .cr-street-stage {
       display: flex;
-      min-height: 236px;
-      background: #6b6f76;
+      height: 270px;
+      background: #676b72;
       position: relative;
       overflow-x: auto;
+      overflow-y: hidden;
     }
     .cr-sidewalk {
-      width: 92px;
-      min-width: 92px;
-      background: linear-gradient(180deg, #74c452 0%, #63b342 36%, #b8bcc2 36%, #9fa4ab 100%);
-      border-right: 3px solid #4b4f56;
+      width: 96px;
+      min-width: 96px;
+      background: linear-gradient(180deg, #71c34f 0%, #5fb03e 36%, #b4b8bf 36%, #9da2a9 100%);
+      border-right: 4px solid #484c53;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 8px;
+      padding: 10px;
     }
     .cr-lamp {
       position: absolute;
-      top: 22px;
-      right: 12px;
-      width: 6px;
-      height: 82px;
-      background: #787d85;
+      top: 18px;
+      right: 14px;
+      width: 7px;
+      height: 92px;
+      background: #777c84;
       border-radius: 3px;
     }
     .cr-lamp::before {
       content: "";
       position: absolute;
       top: -6px;
-      left: -7px;
-      width: 20px;
-      height: 9px;
+      left: -8px;
+      width: 23px;
+      height: 10px;
       background: #9ca3af;
       border-radius: 4px;
     }
@@ -629,79 +635,126 @@
       position: absolute;
       bottom: 8px;
       left: 6px;
-      width: 34px;
-      height: 24px;
-      background: #3f9e2c;
+      width: 36px;
+      height: 26px;
+      background: #3e9d2b;
       border-radius: 12px 12px 6px 6px;
-      border: 2px solid #276e19;
+      border: 2px solid #266a18;
     }
     .cr-chicken-avatar {
-      font-size: 38px;
+      font-size: 40px;
       line-height: 1;
       z-index: 4;
       position: relative;
+      margin-bottom: 36px;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));
     }
     .cr-road-track {
       display: flex;
       flex: 1;
       min-width: max-content;
-      background: #686c73;
+      background: #676b72;
       position: relative;
     }
     .cr-road-col {
-      width: 94px;
-      min-width: 94px;
-      border-right: 2px dashed rgba(248, 250, 252, 0.55);
+      width: 98px;
+      min-width: 98px;
+      height: 100%;
+      border-right: 3px dashed rgba(248, 250, 252, 0.62);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 6px;
+      justify-content: center;
+      padding: 8px 6px;
       position: relative;
+      overflow: hidden;
     }
     .cr-road-col.next-col {
-      background: rgba(250, 204, 21, 0.09);
+      background: rgba(250, 204, 21, 0.08);
     }
     .cr-road-col.passed-col {
       background: rgba(34, 197, 94, 0.12);
     }
     .cr-road-col.boom-col {
-      background: rgba(239, 68, 68, 0.25);
+      background: rgba(239, 68, 68, 0.28);
     }
-    .cr-traffic-slot {
-      height: 36px;
+
+    /* Moving Traffic Vehicles Driving Top-to-Bottom */
+    .cr-traffic-car {
+      position: absolute;
+      top: -64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 76px;
+      border-radius: 12px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(15, 23, 42, 0.55);
+      z-index: 3;
+      pointer-events: none;
+      animation: highwayDriveDown var(--spd, 2.8s) linear var(--dly, 0s) infinite;
     }
-    .cr-car-icon {
-      font-size: 30px;
-      line-height: 1;
-      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55));
-      transition: transform 0.2s ease;
+    .cr-traffic-car.paused-car {
+      animation-play-state: paused;
     }
-    .cr-car-icon.moving-car {
-      animation: carDriveBounce 0.7s infinite alternate ease-in-out;
-    }
-    @keyframes carDriveBounce {
-      0% { transform: translateY(-4px) scale(1); }
-      100% { transform: translateY(5px) scale(1.06); }
-    }
-    .cr-manhole-disc {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #6d727a, #42464d 78%);
-      border: 3px solid #2f3339;
-      box-shadow: 0 4px 0 #26292e, inset 0 2px 5px rgba(255,255,255,0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
+    .cr-traffic-car.yellow-cab { background: linear-gradient(180deg, #facc15, #eab308); color: #111827; }
+    .cr-traffic-car.ice-truck { background: linear-gradient(180deg, #f8fafc, #e2e8f0); color: #0284c7; }
+    .cr-traffic-car.green-bus { background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16; }
+    .cr-traffic-car.blue-van { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #ffffff; }
+    .cr-car-roof {
+      font-size: 9px;
       font-weight: 900;
-      color: #f8fafc;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      letter-spacing: 0.4px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #facc15;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .cr-car-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .cr-car-lights {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .cr-car-lights span {
+      width: 8px;
+      height: 4px;
+      border-radius: 2px;
+      background: #fef08a;
+      box-shadow: 0 2px 6px #fef08a;
+    }
+
+    @keyframes highwayDriveDown {
+      0% { transform: translate(-50%, -85px); }
+      100% { transform: translate(-50%, 355px); }
+    }
+
+    /* Manhole Cover Multiplier Disc */
+    .cr-manhole-disc {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #737880, #454950 78%);
+      border: 3px solid #2e3238;
+      box-shadow: 0 4px 0 #24272c, inset 0 2px 5px rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      position: relative;
+      z-index: 2;
     }
     .cr-road-col.passed-col .cr-manhole-disc {
       background: radial-gradient(circle at 50% 35%, #4ade80, #15803d 80%);
@@ -710,31 +763,36 @@
       text-shadow: none;
     }
     .cr-road-col.boom-col .cr-manhole-disc {
-      background: radial-gradient(circle at 50% 35%, #f87171, #b91c1c 80%);
+      background: radial-gradient(circle at 50% 35%, #ef4444, #991b1b 80%);
       border-color: #fecaca;
       color: #ffffff;
     }
     .cr-col-chicken {
-      font-size: 34px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -56%);
+      font-size: 38px;
       line-height: 1;
-      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
+      z-index: 4;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55));
     }
 
-    /* Lower Control Deck */
+    /* Lower Control Deck (Zoran Bet / InOut Style) */
     .cr-deck {
-      background: #1b1e26;
+      background: #23262e;
       padding: 12px;
-      border-top: 2px solid #2b303c;
+      border-top: 2px solid #323640;
     }
     .cr-status-line {
       font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-      min-height: 18px;
+      color: #d1d5db;
+      margin-bottom: 9px;
+      min-height: 16px;
     }
     .cr-bet-bar {
-      background: #252934;
-      border: 1px solid #353b4b;
+      background: #2f333d;
+      border: 1px solid #3f4452;
       border-radius: 10px;
       padding: 6px 8px;
       display: flex;
@@ -744,11 +802,11 @@
       margin-bottom: 8px;
     }
     .cr-minmax-btn {
-      background: #323746;
-      color: #e2e8f0;
-      border: 1px solid #474f63;
+      background: #3d424f;
+      color: #f3f4f6;
+      border: 1px solid #4e5464;
       border-radius: 7px;
-      padding: 7px 11px;
+      padding: 8px 12px;
       font-size: 11px;
       font-weight: 900;
       cursor: pointer;
@@ -762,9 +820,9 @@
     }
     .cr-bet-input {
       width: 96px;
-      background: #181b23;
+      background: #1d2027;
       color: #ffffff;
-      border: 1px solid #4b5563;
+      border: 1px solid #4b5262;
       border-radius: 7px;
       padding: 6px 8px;
       text-align: center;
@@ -776,7 +834,7 @@
       border-color: #22c55e;
     }
     .cr-bet-unit {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #cbd5e1;
     }
@@ -784,12 +842,12 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 7px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .cr-preset-btn {
-      background: #262a36;
-      color: #f1f5f9;
-      border: 1px solid #383e4f;
+      background: #2f333d;
+      color: #f3f4f6;
+      border: 1px solid #414654;
       border-radius: 9px;
       padding: 9px 4px;
       font-size: 12px;
@@ -797,8 +855,8 @@
       cursor: pointer;
     }
     .cr-preset-btn.active {
-      background: #3b4254;
-      border-color: #94a3b8;
+      background: #424856;
+      border-color: #9ca3af;
       color: #ffffff;
     }
     .cr-diff-bar {
@@ -810,25 +868,25 @@
     }
     .cr-diff-select {
       flex: 1;
-      background: #252934;
+      background: #2f333d;
       color: #ffffff;
-      border: 1px solid #3a4052;
+      border: 1px solid #434957;
       border-radius: 9px;
-      padding: 9px 10px;
+      padding: 10px 12px;
       font-size: 13px;
       font-weight: 800;
     }
     .cr-play-main-btn {
       width: 100%;
-      background: #55b832;
+      background: #38a832;
       color: #ffffff;
       border: none;
       border-radius: 10px;
       padding: 13px;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 0 #377d1e;
+      box-shadow: 0 4px 0 #267522;
     }
     .cr-live-pair {
       display: grid;
@@ -836,7 +894,7 @@
       gap: 8px;
     }
     .cr-go-main-btn {
-      background: #55b832;
+      background: #38a832;
       color: #ffffff;
       border: none;
       border-radius: 10px;
@@ -844,7 +902,7 @@
       font-size: 14px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 0 #377d1e;
+      box-shadow: 0 4px 0 #267522;
     }
     .cr-cash-main-btn {
       background: #f59e0b;
@@ -864,7 +922,7 @@
       position: absolute;
       top: 46px;
       right: 10px;
-      width: 252px;
+      width: 262px;
       max-width: calc(100% - 20px);
       background: #2c2f36;
       border: 1px solid #444954;
@@ -881,13 +939,22 @@
       padding-bottom: 10px;
       border-bottom: 1px solid #3f444e;
       margin-bottom: 8px;
+      gap: 6px;
     }
     .cr-player-info {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 13px;
       font-weight: bold;
+    }
+    .cr-avatar-link {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
     }
     .cr-toggle-row {
       display: flex;
@@ -944,6 +1011,7 @@
       line-height: 1.4;
       margin-top: 6px;
       display: none;
+      white-space: pre-line;
     }
     .cr-drawer-note.show { display: block; }
     .cr-powered {
@@ -1221,22 +1289,23 @@
           <div class="cr-top-hud">
             <div class="cr-top-row">
               <button type="button" class="cr-back-btn" onclick="leaveMiniGame()">← Back</button>
-              <div class="cr-title-tag">CHICKEN ROAD</div>
+              <div class="cr-logo-badge">CHICKEN ROAD</div>
               <div class="cr-hud-right">
                 <div class="cr-bal-pill" id="cr-hud-bal">0 ETB</div>
                 <button type="button" class="cr-menu-btn" onclick="toggleCrDrawer()">☰</button>
               </div>
             </div>
             <div class="cr-ticker-row">
-              <div class="cr-live-win-chip">Live wins · <strong id="cr-live-win-txt">u***9 +424 ETB</strong></div>
+              <div class="cr-live-win-chip">Live wins · <strong id="cr-live-win-txt">u***5 +ETB324.00</strong></div>
               <div class="cr-online-txt"><span class="cr-dot"></span> Online: <strong id="cr-online-count">550</strong></div>
             </div>
           </div>
 
-          <!-- MENU DRAWER -->
+          <!-- RIGHT DRAWER MENU (EXACTLY LIKE VIDEO) -->
           <div class="cr-drawer" id="cr-drawer">
             <div class="cr-drawer-head">
-              <div class="cr-player-info"><span>👤</span><span id="cr-player-name">Player</span></div>
+              <div class="cr-player-info"><span id="cr-avatar-icon">🐔</span><span id="cr-player-name">Player</span></div>
+              <button type="button" class="cr-avatar-link" onclick="cycleCrAvatar()">Change avatar</button>
               <button type="button" class="cr-minmax-btn" onclick="toggleCrDrawer()">✕</button>
             </div>
             <div class="cr-toggle-row">
@@ -1252,10 +1321,10 @@
             <button type="button" class="cr-drawer-item" onclick="toggleCrInfo('history')">🕒 My bet history</button>
             <button type="button" class="cr-drawer-item" onclick="toggleCrInfo('howto')">ⓘ How to play?</button>
             <div class="cr-drawer-note" id="cr-drawer-note"></div>
-            <div class="cr-powered">Habesha Arcade · Chicken Road</div>
+            <div class="cr-powered">Powered by INOUT</div>
           </div>
 
-          <!-- HIGHWAY STREET STAGE WITH TRAFFIC CARS -->
+          <!-- HIGHWAY STREET STAGE WITH TOP-TO-BOTTOM TRAFFIC -->
           <div class="cr-street-stage" id="cr-street-scroll">
             <div class="cr-sidewalk">
               <div class="cr-lamp"></div>
@@ -1267,7 +1336,7 @@
 
           <!-- LOWER CONTROL DECK -->
           <div class="cr-deck">
-            <div class="cr-status-line" id="chicken-status">ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ ወይም ይምረጡ — መኪና ሲገጭ ብቻ ዙር ይቆማል!</div>
+            <div class="cr-status-line" id="chicken-status">ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ — በመኪና ከተገጨ ብቻ ዙር ይቆማል!</div>
 
             <div class="cr-bet-bar">
               <button type="button" class="cr-minmax-btn" onclick="setChickenMin()">MIN</button>
@@ -1288,10 +1357,10 @@
             </div>
 
             <div class="cr-preset-grid" id="cr-bet-chips">
-              <button type="button" class="cr-preset-btn active" onclick="setChickenBet(10)">10 ETB</button>
               <button type="button" class="cr-preset-btn" onclick="setChickenBet(30)">30 ETB</button>
               <button type="button" class="cr-preset-btn" onclick="setChickenBet(50)">50 ETB</button>
               <button type="button" class="cr-preset-btn" onclick="setChickenBet(150)">150 ETB</button>
+              <button type="button" class="cr-preset-btn" onclick="setChickenBet(300)">300 ETB</button>
             </div>
 
             <div class="cr-diff-bar">
@@ -1299,8 +1368,9 @@
                 <option value="easy" selected>Easy</option>
                 <option value="medium">Medium</option>
                 <option value="hard">Hard</option>
+                <option value="hardcore">Hardcore</option>
               </select>
-              <div class="cr-bal-pill" id="cr-mult-badge">1.08x</div>
+              <div class="cr-bal-pill" id="cr-mult-badge">1.01x</div>
             </div>
 
             <div id="cr-idle-actions">
@@ -1389,25 +1459,39 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    /* Chicken Road state — ዙር የሚቆመው በመኪና ሲገጭ ብቻ ነው (እሳት ዙር አያቋርጥም) */
+    /* Chicken Road state — 4 Difficulties (Easy, Medium, Hard, Hardcore) matching video */
     const chickenConfigs = {
       easy: {
         label: "Easy",
-        carCrashRisk: 0.16,
-        mults: [1.03, 1.09, 1.16, 1.24, 1.34, 1.46, 1.62, 1.84, 2.15, 2.60]
+        carCrashRisk: 0.14,
+        mults: [1.01, 1.03, 1.06, 1.10, 1.15, 1.19, 1.24, 1.30, 1.35, 1.42, 1.48, 1.56, 1.65, 1.75, 1.85, 1.98, 2.12]
       },
       medium: {
         label: "Medium",
-        carCrashRisk: 0.25,
-        mults: [1.08, 1.20, 1.36, 1.58, 1.88, 2.30, 2.90, 3.80, 5.20, 7.50]
+        carCrashRisk: 0.22,
+        mults: [1.08, 1.21, 1.37, 1.56, 1.78, 2.05, 2.38, 2.78, 3.28, 3.90, 4.70, 5.75, 7.10, 8.90, 11.4, 14.8, 19.5]
       },
       hard: {
         label: "Hard",
-        carCrashRisk: 0.36,
-        mults: [1.22, 1.54, 2.02, 2.75, 3.85, 5.60, 8.40, 13.0, 21.0, 35.0]
+        carCrashRisk: 0.30,
+        mults: [1.18, 1.41, 1.70, 2.07, 2.55, 3.18, 4.02, 5.15, 6.70, 8.85, 11.9, 16.3, 22.8, 32.5, 47.5, 71.0, 110.0]
+      },
+      hardcore: {
+        label: "Hardcore",
+        carCrashRisk: 0.40,
+        mults: [1.44, 2.21, 3.45, 5.53, 9.09, 15.30, 26.78, 48.70, 92.54, 185.08, 390.0, 860.0, 1980.0, 4800.0, 12500.0]
       }
     };
-    const roadVehicles = ["🚐", "🚌", "🚚", "🚕", "🚐", "🚌", "🚚", "🚕", "🚐", "🚌"];
+
+    const laneTrafficTemplates = [
+      { cls: "yellow-cab", tag: "INOUT", icon: "🚕", spd: "2.9s", dly: "0.0s" },
+      { cls: "ice-truck", tag: "ICE", icon: "🍦", spd: "3.4s", dly: "1.1s" },
+      { cls: "green-bus", tag: "BUS", icon: "🚌", spd: "3.8s", dly: "0.5s" },
+      { cls: "blue-van", tag: "VAN", icon: "🚐", spd: "2.6s", dly: "1.7s" }
+    ];
+
+    const crAvatars = ["🐔", "🐤", "🐓", "🦊", "🐼"];
+    let crAvatarIdx = 0;
     let crBet = 10;
     let crDiff = "easy";
     let crActive = false;
@@ -1637,6 +1721,11 @@
       document.getElementById("cr-drawer-note").classList.remove("show");
     }
 
+    function cycleCrAvatar() {
+      crAvatarIdx = (crAvatarIdx + 1) % crAvatars.length;
+      renderChickenUI();
+    }
+
     function toggleCrSwitch(kind) {
       if (kind === "sound") {
         crSoundOn = !crSoundOn;
@@ -1650,12 +1739,12 @@
     function toggleCrInfo(tab) {
       const note = document.getElementById("cr-drawer-note");
       const texts = {
-        fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard ደረጃ ይጨምራል።",
-        rules: "📄 Game Rules: ዶሮው በመንገዱ ላይ ሲራመድ መኪና (`🚐` `🚌` `🚚` `🚕`) ካጋጠመው (`💥`) ዙሩ ይቆማል። ከመኪና ግጭት በፊት Cash Out ያድርጉ።",
+        fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard / Hardcore ደረጃ ይጨምራል።",
+        rules: "📄 Game Rules: መኪኖች በመንገዱ ላይ ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ (`💥`) ዙሩ ይቆማል። ከግጭት በፊት Cash Out ያድርጉ።",
         history: crHistory.length
           ? "🕒 My Bet History:\n" + crHistory.slice(-5).reverse().join("\n")
           : "🕒 My Bet History: ገና ምንም ዙር አልተጫወቱም።",
-        howto: "ⓘ How to Play: 1) ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ 2) Easy/Medium/Hard ይምረጡ 3) Play ይጫኑ 4) Go Next ወይም Cash Out ይጫኑ።"
+        howto: "ⓘ How to Play: 1) ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ 2) Easy / Medium / Hard / Hardcore ይምረጡ 3) Play ይጫኑ 4) Go Next ወይም Cash Out ይጫኑ።"
       };
       note.textContent = texts[tab] || "";
       note.classList.add("show");
@@ -1715,6 +1804,7 @@
         ? `@${tg.initDataUnsafe.user.username}`
         : "Player";
       document.getElementById("cr-player-name").textContent = uname;
+      document.getElementById("cr-avatar-icon").textContent = crAvatars[crAvatarIdx];
       document.getElementById("cr-hud-bal").textContent = `${Math.round(currentBal)} ETB`;
       document.getElementById("cr-diff-select").value = crDiff;
       document.getElementById("cr-mult-badge").textContent = `${activeMult.toFixed(2)}x`;
@@ -1752,7 +1842,8 @@
 
       const sidewalkChicken = document.getElementById("cr-sidewalk-chicken");
       if (sidewalkChicken) {
-        sidewalkChicken.style.opacity = (crStep === 0 && crCrashedStep === 0) ? "1" : "0.25";
+        sidewalkChicken.textContent = crAvatars[crAvatarIdx];
+        sidewalkChicken.style.opacity = (crStep === 0 && crCrashedStep === 0) ? "1" : "0.22";
       }
 
       const lanesEl = document.getElementById("chicken-lanes");
@@ -1769,19 +1860,26 @@
         if (isCrashed) colCls += " boom-col";
         if (isNext) colCls += " next-col";
 
-        const vehicleEmoji = roadVehicles[i % roadVehicles.length];
-        const carCls = crActive && !isCleared ? "cr-car-icon moving-car" : "cr-car-icon";
+        const tpl = laneTrafficTemplates[i % laneTrafficTemplates.length];
+        const carPausedCls = isCleared ? " paused-car" : "";
+        const carHtml = `
+          <div class="cr-traffic-car ${tpl.cls}${carPausedCls}" style="--spd:${tpl.spd}; --dly:${tpl.dly};">
+            <div class="cr-car-roof">${tpl.tag}</div>
+            <div class="cr-car-emoji">${tpl.icon}</div>
+            <div class="cr-car-lights"><span></span><span></span></div>
+          </div>
+        `;
 
-        const topIcon = isCurrent
-          ? `<div class="cr-col-chicken">🐔</div>`
-          : (isCrashed ? `<div class="cr-col-chicken">${vehicleEmoji}💥</div>` : `<div style="height:34px;"></div>`);
+        const chickenOverlay = isCurrent
+          ? `<div class="cr-col-chicken">${crAvatars[crAvatarIdx]}</div>`
+          : (isCrashed ? `<div class="cr-col-chicken">💥</div>` : "");
 
         const discLabel = isCrashed ? "💥" : `${m.toFixed(2)}x`;
         html += `
           <div class="${colCls}">
-            <div class="cr-traffic-slot"><span class="${carCls}">${vehicleEmoji}</span></div>
-            ${topIcon}
+            ${carHtml}
             <div class="cr-manhole-disc">${discLabel}</div>
+            ${chickenOverlay}
           </div>
         `;
       });
@@ -1789,7 +1887,7 @@
 
       const scroller = document.getElementById("cr-street-scroll");
       if (scroller) {
-        scroller.scrollLeft = Math.max(0, (crStep - 1) * 94);
+        scroller.scrollLeft = Math.max(0, (crStep - 1) * 98);
       }
     }
 
@@ -1811,7 +1909,7 @@
       crActive = true;
       crStep = 0;
       crCrashedStep = 0;
-      document.getElementById("chicken-status").textContent = `🐔 መንገዱ ተጀምሯል (${crBet} ETB) — መኪና ሲገጭ ብቻ ዙር ይቆማል!`;
+      document.getElementById("chicken-status").textContent = `🐔 መንገዱ ተጀምሯል (${crBet} ETB) — በመኪና ከተገጨ ብቻ ዙር ይቆማል!`;
       refreshTopHud();
       renderChickenUI();
     }
@@ -1823,15 +1921,15 @@
       }
       const cfg = chickenConfigs[crDiff] || chickenConfigs.easy;
       const nextStep = crStep + 1;
-      const vehicleEmoji = roadVehicles[(nextStep - 1) % roadVehicles.length];
+      const tpl = laneTrafficTemplates[(nextStep - 1) % laneTrafficTemplates.length];
 
-      /* ዙር የሚቆመው በመኪና ግጭት (carCrashRisk) ብቻ ነው */
+      /* ዙር የሚቆመው በመኪና ሲገጭ (carCrashRisk) ብቻ ነው */
       if (Math.random() < cfg.carCrashRisk) {
         crStep = nextStep;
         crCrashedStep = nextStep;
         crActive = false;
-        crHistory.push(`-${crBet} ETB (${cfg.label}, Step ${nextStep} ${vehicleEmoji}💥)`);
-        document.getElementById("chicken-status").textContent = `${vehicleEmoji}💥 በ Step ${nextStep} መኪና ገጭቶታል — ዙሩ ቆሟል! እንደገና ለመጫወት "Play" ይጫኑ።`;
+        crHistory.push(`-${crBet} ETB (${cfg.label}, Step ${nextStep} ${tpl.icon}💥)`);
+        document.getElementById("chicken-status").textContent = `${tpl.icon}💥 በ Step ${nextStep} መኪና ገጭቶታል — ዙሩ ቆሟል! እንደገና ለመጫወት "Play" ይጫኑ።`;
         refreshTopHud();
         renderChickenUI();
         return;
@@ -1857,7 +1955,7 @@
       currentBal += payout;
       crActive = false;
       crHistory.push(`+${payout} ETB (${cfg.label}, ${mult.toFixed(2)}x)`);
-      document.getElementById("cr-live-win-txt").textContent = `u***9 +${payout} ETB`;
+      document.getElementById("cr-live-win-txt").textContent = `u***5 +ETB${payout}.00`;
       document.getElementById("chicken-status").textContent = `🎉 Cash Out በ ${mult.toFixed(2)}x! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
       refreshTopHud();
       renderChickenUI();
