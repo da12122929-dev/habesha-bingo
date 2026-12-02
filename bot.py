@@ -23,6 +23,7 @@ from telegram.ext import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
+VERIFY_CHAT_ID = int(os.getenv("VERIFY_CHAT_ID", "6117418062"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
@@ -37,17 +38,6 @@ CBE_ACCOUNT = "1000716855458"
 RECEIVER_NAME = "Daniel Gebreslase"
 MIN_DEPOSIT = 20
 MIN_WITHDRAW = 50
-
-INVALID_RECEIPT_MSG = (
-    "በዚህ የዲፖዚት ደረሰኝ ምንም ልናገኝ አልቻልንም ድጋሚ ይሞክሩ ወይም ትክክለኛውን የደረሰኝ ቁጥር ያግቡ!"
-)
-
-RECEIVER_NAME_LOWER = RECEIVER_NAME.lower()
-VALID_RECEIVER_TOKENS = {
-    TELEBIRR_NUMBER.lower(),
-    CBE_ACCOUNT.lower(),
-    RECEIVER_NAME_LOWER,
-}
 
 
 def get_db() -> sqlite3.Connection:
@@ -141,78 +131,6 @@ def fmt_amt(val: float) -> str:
 
 def calc_win(stake: int) -> int:
     return BASE_WIN.get(stake, int(stake * 1.8))
-
-
-def extract_sms_amount(text: str) -> float | None:
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:ብር|ETB|Birr)", text, re.IGNORECASE)
-    if m:
-        try:
-            return float(m.group(1))
-        except Exception:
-            return None
-    return None
-
-
-def extract_receipt_code(text: str) -> str | None:
-    cleaned = (text or "").strip()
-    url_code = re.search(r"/receipt/([A-Za-z0-9_-]{6,25})", cleaned, re.IGNORECASE)
-    if url_code:
-        return url_code.group(1).upper()
-    txn_code = re.search(r"\b(DL[A-Z0-9]{6,15}|FT[A-Z0-9]{6,15}|[A-Z]{2,4}[0-9]{6,14})\b", cleaned)
-    if txn_code:
-        return txn_code.group(1).upper()
-    return None
-
-
-def is_duplicate_proof(proof_text: str) -> bool:
-    cleaned = (proof_text or "").strip()
-    if not cleaned or cleaned.startswith("[PHOTO]"):
-        return False
-
-    code = extract_receipt_code(cleaned)
-    with get_db() as conn:
-        rows = conn.execute(
-            "SELECT proof_text FROM deposits WHERE status IN ('pending', 'approved')"
-        ).fetchall()
-        for r in rows:
-            existing = (r["proof_text"] or "").strip()
-            if existing == cleaned:
-                return True
-            if code:
-                existing_code = extract_receipt_code(existing)
-                if existing_code and existing_code == code:
-                    return True
-    return False
-
-
-def verify_receipt_details(proof_text: str, expected_amount: float) -> tuple[bool, str]:
-    cleaned = (proof_text or "").strip()
-    if not cleaned:
-        return False, INVALID_RECEIPT_MSG
-
-    sms_amt = extract_sms_amount(cleaned)
-    if sms_amt is not None and abs(sms_amt - expected_amount) > 0.01:
-        return False, INVALID_RECEIPT_MSG
-
-    has_link = bool(re.search(r"https?://\S+", cleaned, re.IGNORECASE))
-    has_code = bool(extract_receipt_code(cleaned)) or bool(re.search(r"[A-Za-z0-9]{6,22}", cleaned))
-    if not has_link and not has_code:
-        return False, INVALID_RECEIPT_MSG
-
-    lower_msg = cleaned.lower()
-    mentions_receiver_hint = any(
-        k in lower_msg for k in ("ወደ ", "to ", "ለ ", "receiver", "account", "ቴሌብር", "cbe")
-    )
-    if mentions_receiver_hint and not any(tok in lower_msg for tok in VALID_RECEIVER_TOKENS):
-        return False, INVALID_RECEIPT_MSG
-
-    if is_duplicate_proof(cleaned):
-        return (
-            False,
-            "ይህ የዲፖዚት ደረሰኝ ቀድሞ ጥቅም ላይ ውሏል! እባክዎ አዲስ ትክክለኛ ደረሰኝ ያስገቡ።",
-        )
-
-    return True, ""
 
 
 def build_webapp_url(user_id: int) -> str:
@@ -452,12 +370,6 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if ftype == "deposit" and step == "waiting_proof":
             method = flow.get("method", "Telebirr")
             amt = float(flow.get("amount", MIN_DEPOSIT))
-            is_valid, err_msg = verify_receipt_details(msg, amt)
-
-            if not is_valid:
-                await update.message.reply_text(err_msg)
-                return
-
             context.user_data.pop("flow", None)
 
             with get_db() as conn:
@@ -485,7 +397,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             )
             uname = f"@{user.username}" if user.username else "N/A"
             await context.bot.send_message(
-                chat_id=ADMIN_ID,
+                chat_id=VERIFY_CHAT_ID,
                 text=(
                     f"💰 አዲስ Deposit ማስረጃ #{dep_id}\n\n"
                     f"• User: {uname} ({user.id})\n"
@@ -595,7 +507,7 @@ async def handle_photo_proof(update: Update, context: ContextTypes.DEFAULT_TYPE)
     )
     uname = f"@{user.username}" if user.username else "N/A"
     await context.bot.send_photo(
-        chat_id=ADMIN_ID,
+        chat_id=VERIFY_CHAT_ID,
         photo=photo_id,
         caption=(
             f"💰 አዲስ Deposit Screenshot #{dep_id}\n"
@@ -612,6 +524,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     query = update.callback_query
     data = query.data or ""
     user = query.from_user
+    authorized_admins = {ADMIN_ID, VERIFY_CHAT_ID}
 
     if data.startswith("info_"):
         stake = int(data.split("_")[1])
@@ -742,7 +655,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         )
         uname = f"@{user.username}" if user.username else "N/A"
         await context.bot.send_message(
-            chat_id=ADMIN_ID,
+            chat_id=VERIFY_CHAT_ID,
             text=(
                 f"💸 አዲስ Withdrawal ጥያቄ #{wd_id}\n\n"
                 f"• User: {uname} ({user.id})\n"
@@ -753,7 +666,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             reply_markup=admin_kb,
         )
     elif data.startswith("adm_d:"):
-        if user.id != ADMIN_ID:
+        if user.id not in authorized_admins:
             await query.answer("Admin ብቻ ነው የሚችለው።", show_alert=True)
             return
         _, action, dep_id_str = data.split(":", 2)
@@ -795,7 +708,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         elif query.message.caption:
             await query.edit_message_caption(query.message.caption + status_note)
     elif data.startswith("adm_w:"):
-        if user.id != ADMIN_ID:
+        if user.id not in authorized_admins:
             await query.answer("Admin ብቻ ነው የሚችለው።", show_alert=True)
             return
         _, action, wd_id_str = data.split(":", 2)
