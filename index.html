@@ -1599,7 +1599,7 @@
           <span class="ico">🪙</span><span class="val" id="top-stake">10</span>
         </div>
         <div class="top-cell">
-          <span class="ico">🏆</span><span class="val" id="top-win">18 ETB</span>
+          <span class="ico">🏆</span><span class="val" id="top-win">240 ETB</span>
         </div>
         <div class="top-cell">
           <span class="ico">✓</span><span class="val" id="top-count">0/75</span>
@@ -1915,7 +1915,7 @@
     <div class="win-card-box">
       <div style="font-size:28px;">🏆</div>
       <h2 id="win-player-label">@Player</h2>
-      <div class="amt" id="win-amount-label">18 ETB paid</div>
+      <div class="amt" id="win-amount-label">240 ETB paid</div>
       <small id="win-detail-label">1 winning card · Call 12</small>
       <div class="win-inner-card" id="win-card-render"></div>
       <button class="play-again-btn" type="button" onclick="closeWinModal()">Play Again</button>
@@ -1928,6 +1928,9 @@
     const AUTO_DRAW_INTERVAL_MS = 2200;
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
+    const MAX_PLAYERS_PER_ROUND = 30;
+    const WINNER_SHARE = 0.80; // 20% ቀንሶ 80% ለአሸናፊው
+    const ADMIN_SHARE = 0.20;  // 20% ለአስተዳዳሪ/ለቦት
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
     const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v5";
 
@@ -2000,6 +2003,7 @@
     let currentBal = loadPersistedBalance();
     savePersistedBalance(currentBal);
 
+    let adminCommissionTotal = 0;
     let currentStake = 10;
     let currentMiniGame = null;
 
@@ -2009,8 +2013,6 @@
     let walletMode = "deposit";
     let walletProvider = "Telebirr";
     let pendingWithdraw = null;
-
-    const baseWinByStake = { 10: 18, 20: 36, 50: 90, 100: 180 };
 
     let selectedCards = [];
     let cardMatrices = {};
@@ -2507,8 +2509,16 @@
       return isLive || countdownActive;
     }
 
-    function computeWinForStake(stake) {
-      return baseWinByStake[stake] || Math.round(stake * 1.8);
+    function getRoundBreakdown(stake, playersCount = MAX_PLAYERS_PER_ROUND) {
+      const safePlayers = Math.min(Math.max(1, playersCount), MAX_PLAYERS_PER_ROUND);
+      const totalPool = stake * safePlayers;
+      const adminAmount = Math.round(totalPool * ADMIN_SHARE);
+      const winAmount = totalPool - adminAmount; // 20% ቀንሶ 80% ለአሸናፊው
+      return { players: safePlayers, totalPool, winAmount, adminAmount };
+    }
+
+    function computeWinForStake(stake, playersCount = MAX_PLAYERS_PER_ROUND) {
+      return getRoundBreakdown(stake, playersCount).winAmount;
     }
 
     function renderStakeButtons() {
@@ -2609,7 +2619,7 @@
     }
 
     function refreshTopHud() {
-      const winAmt = computeWinForStake(currentStake);
+      const winAmt = computeWinForStake(currentStake, MAX_PLAYERS_PER_ROUND);
       document.getElementById("lobby-bal").textContent = `${Math.round(currentBal)} ETB`;
       document.getElementById("stake-bal").textContent = `${Math.round(currentBal)} ETB`;
       document.getElementById("top-bal").textContent = `${Math.round(currentBal)}`;
@@ -3463,7 +3473,9 @@
     function triggerWinnerModal(cardNum, winCells) {
       stopBingoTimers();
       isLive = false;
-      const payout = computeWinForStake(currentStake);
+      const breakdown = getRoundBreakdown(currentStake, MAX_PLAYERS_PER_ROUND);
+      const payout = breakdown.winAmount;
+      adminCommissionTotal += breakdown.adminAmount;
       applyBalanceDelta(payout);
 
       const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username
