@@ -31,7 +31,7 @@ ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
-WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261201")
+WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261203")
 PAYMENT_SERVER_URL = os.getenv("PAYMENT_SERVER_URL", "").strip().rstrip("/")
 
 STAKES = [10, 20, 50, 100]
@@ -71,7 +71,7 @@ def init_db() -> None:
                 user_id INTEGER PRIMARY KEY,
                 username TEXT,
                 first_name TEXT,
-                balance REAL DEFAULT 100.0
+                balance REAL DEFAULT 0.0
             )
             """
         )
@@ -109,11 +109,11 @@ def ensure_user(user_id: int, username: str = "", first_name: str = "") -> float
         row = conn.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,)).fetchone()
         if row is None:
             conn.execute(
-                "INSERT INTO users (user_id, username, first_name, balance) VALUES (?, ?, ?, 100.0)",
+                "INSERT INTO users (user_id, username, first_name, balance) VALUES (?, ?, ?, 0.0)",
                 (user_id, username or "", first_name or ""),
             )
             conn.commit()
-            return 100.0
+            return 0.0
         conn.execute(
             "UPDATE users SET username = ?, first_name = ? WHERE user_id = ?",
             (username or "", first_name or "", user_id),
