@@ -1929,6 +1929,7 @@
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
+    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v1";
 
     const RECEIVER_INFO = {
       name: "Daniel Gebreslase",
@@ -1945,8 +1946,9 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    // የ payment_server.py URL (በ ?api=... ወይም እዚህ ቀጥታ አስገባ)
-    const PAYMENT_SERVER_URL = (params.get("api") || "").replace(/\/+$/, "");
+    // የ backend/payment server URL እዚህ ቀጥታ ማስገባት ትችላለህ (ወይም ?api= በ URL መላክ)
+    const DEFAULT_API_URL = "";
+    const PAYMENT_SERVER_URL = (params.get("api") || DEFAULT_API_URL || "").replace(/\/+$/, "");
 
     function getTelegramUserId() {
       try {
@@ -1959,8 +1961,34 @@
     }
 
     const tgUserId = getTelegramUserId();
-    const initialBal = parseFloat(params.get("bal") || "100");
-    let currentBal = isNaN(initialBal) ? 100 : initialBal;
+
+    function loadPersistedBalance() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_BALANCE);
+        if (raw !== null) {
+          const parsed = parseFloat(raw);
+          if (!isNaN(parsed) && parsed >= 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const qBal = parseFloat(params.get("bal") || "");
+      if (!isNaN(qBal) && qBal >= 0) {
+        return qBal;
+      }
+      return 50;
+    }
+
+    function savePersistedBalance(val) {
+      try {
+        const safeVal = Math.max(0, Number(val) || 0);
+        localStorage.setItem(STORAGE_KEY_BALANCE, String(safeVal));
+      } catch (e) {}
+    }
+
+    let currentBal = loadPersistedBalance();
+    savePersistedBalance(currentBal);
+
     let currentStake = 10;
     let currentMiniGame = null;
 
@@ -2040,31 +2068,43 @@
     let aviatorFlying = false;
     let aviatorCrashAt = 1.0;
 
-    /* --- BACKEND SYNC HELPERS --- */
+    /* --- BACKEND & LOCAL BALANCE SYNC HELPERS --- */
+    function setBalance(nextVal) {
+      currentBal = Math.max(0, Number(nextVal) || 0);
+      savePersistedBalance(currentBal);
+      refreshTopHud();
+    }
+
+    function applyBalanceDelta(delta) {
+      if (!delta) return;
+      setBalance(currentBal + delta);
+      syncGameBalanceDelta(delta);
+    }
+
     async function syncBalanceFromServer() {
-      if (!PAYMENT_SERVER_URL || !tgUserId) return;
+      const uid = getTelegramUserId();
+      if (!PAYMENT_SERVER_URL || !uid) return;
       try {
-        const res = await fetch(`${PAYMENT_SERVER_URL}/api/balance/${tgUserId}`);
+        const res = await fetch(`${PAYMENT_SERVER_URL}/api/balance/${uid}`);
         const data = await res.json();
         if (data && data.ok && typeof data.balance === "number") {
-          currentBal = data.balance;
-          refreshTopHud();
+          setBalance(data.balance);
         }
       } catch (e) {}
     }
 
     async function syncGameBalanceDelta(delta) {
-      if (!PAYMENT_SERVER_URL || !tgUserId || !delta) return;
+      const uid = getTelegramUserId();
+      if (!PAYMENT_SERVER_URL || !uid || !delta) return;
       try {
         const res = await fetch(`${PAYMENT_SERVER_URL}/api/game/adjust-balance`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: tgUserId, delta: delta })
+          body: JSON.stringify({ user_id: uid, delta: delta })
         });
         const data = await res.json();
         if (data && data.ok && typeof data.balance === "number") {
-          currentBal = data.balance;
-          refreshTopHud();
+          setBalance(data.balance);
         }
       } catch (e) {}
     }
@@ -2433,11 +2473,10 @@
             return;
           }
           if (typeof data.balance === "number") {
-            currentBal = data.balance;
+            setBalance(data.balance);
           } else {
-            currentBal -= amount;
+            setBalance(currentBal - amount);
           }
-          refreshTopHud();
           document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
           showWalletFeedback(
             `⏳ የማውጣት ጥያቄዎ (#${data.withdrawal_id}) በ ${amount} ETB ወደ Admin ተልኳል።\n` +
@@ -2849,13 +2888,11 @@
         document.getElementById("chicken-status").textContent = `⚠️ በቂ ባላንስ የለዎትም (${crBet} ETB ያስፈልጋል) — "+" ተጭነው Deposit ያድርጉ።`;
         return;
       }
-      currentBal -= crBet;
-      syncGameBalanceDelta(-crBet);
+      applyBalanceDelta(-crBet);
       crActive = true;
       crStep = 0;
       crCrashedStep = 0;
       document.getElementById("chicken-status").textContent = `🐔 መንገዱ ተጀምሯል (${crBet} ETB) — በመኪና ከተገጨ ብቻ ዙር ይቆማል!`;
-      refreshTopHud();
       renderChickenUI();
     }
 
@@ -2874,7 +2911,6 @@
         crActive = false;
         crHistory.push(`-${crBet} ETB (${cfg.label}, Step ${nextStep} ${tpl.icon}💥)`);
         document.getElementById("chicken-status").textContent = `${tpl.icon}💥 በ Step ${nextStep} መኪና ገጭቶታል — ዙሩ ቆሟል! እንደገና ለመጫወት "Play" ይጫኑ።`;
-        refreshTopHud();
         renderChickenUI();
         return;
       }
@@ -2883,7 +2919,6 @@
       const mult = cfg.mults[crStep - 1];
       const payout = Math.round(crBet * mult);
       document.getElementById("chicken-status").textContent = `✅ Step ${crStep}/${cfg.mults.length} · ${mult.toFixed(2)}x (${payout} ETB)`;
-      refreshTopHud();
       renderChickenUI();
 
       if (crStep === cfg.mults.length) {
@@ -2896,13 +2931,11 @@
       const cfg = chickenConfigs[crDiff] || chickenConfigs.easy;
       const mult = crStep > 0 ? cfg.mults[crStep - 1] : 1.0;
       const payout = Math.round(crBet * mult);
-      currentBal += payout;
-      syncGameBalanceDelta(payout);
+      applyBalanceDelta(payout);
       crActive = false;
       crHistory.push(`+${payout} ETB (${cfg.label}, ${mult.toFixed(2)}x)`);
       document.getElementById("cr-live-win-txt").textContent = `u***5 +ETB${payout}.00`;
       document.getElementById("chicken-status").textContent = `🎉 Cash Out በ ${mult.toFixed(2)}x! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
-      refreshTopHud();
       renderChickenUI();
     }
 
@@ -2952,7 +2985,6 @@
         document.getElementById("keno-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
         return;
       }
-      currentBal -= 10;
       const pool = Array.from({ length: 32 }, (_, i) => i + 1);
       kenoDrawn.clear();
       for (let i = 0; i < 8; i++) {
@@ -2965,10 +2997,8 @@
       });
       const prizeMap = { 0: 0, 1: 8, 2: 20, 3: 45, 4: 90, 5: 180 };
       const won = prizeMap[hits] || 0;
-      currentBal += won;
-      syncGameBalanceDelta(won - 10);
+      applyBalanceDelta(won - 10);
       document.getElementById("keno-status").textContent = `🎯 ${hits}/${kenoPicked.size} ተመሳሰለ! ${won > 0 ? "+" + won + " ETB አሸንፈዋል።" : "ሽልማት አልወጣም።"}`;
-      refreshTopHud();
       renderKenoGrid();
     }
 
@@ -2990,9 +3020,7 @@
         document.getElementById("aviator-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
         return;
       }
-      currentBal -= 10;
-      syncGameBalanceDelta(-10);
-      refreshTopHud();
+      applyBalanceDelta(-10);
 
       aviatorFlying = true;
       aviatorMult = 1.0;
@@ -3023,9 +3051,7 @@
       }
       aviatorFlying = false;
       const payout = Math.round(10 * aviatorMult);
-      currentBal += payout;
-      syncGameBalanceDelta(payout);
-      refreshTopHud();
+      applyBalanceDelta(payout);
       document.getElementById("aviator-status").textContent = `🎉 Cash Out በ ${aviatorMult.toFixed(2)}x! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
     }
 
@@ -3310,6 +3336,13 @@
         enterIdleCardPicker(true);
         return;
       }
+      if (currentBal < currentStake) {
+        alert(`⚠️ ለ Bingo ${currentStake} በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — እባክዎ Deposit ያድርጉ።`);
+        enterIdleCardPicker(false);
+        return;
+      }
+
+      applyBalanceDelta(-currentStake);
       stopBingoTimers();
       isLive = true;
       pool75 = Array.from({ length: 75 }, (_, i) => i + 1);
@@ -3338,6 +3371,10 @@
     function triggerStartCountdown() {
       if (!selectedCards.length) {
         alert("መጀመሪያ 1፣ 2 ወይም 3 ካርዶች ይምረጡ (ወይም x1 / x2 ይጫኑ) — ቆጠራው የሚጀምረው ካርድ ተይዞ START ሲባል ነው!");
+        return;
+      }
+      if (currentBal < currentStake) {
+        alert(`⚠️ ለ Bingo ${currentStake} በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — "+" ወይም 💳 Wallet ተጭነው Deposit ያድርጉ።`);
         return;
       }
       if (countdownActive) return;
@@ -3417,9 +3454,7 @@
       stopBingoTimers();
       isLive = false;
       const payout = computeWinForStake(currentStake);
-      currentBal += payout;
-      syncGameBalanceDelta(payout);
-      refreshTopHud();
+      applyBalanceDelta(payout);
 
       const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username
         ? `@${tg.initDataUnsafe.user.username}`
