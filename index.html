@@ -1975,13 +1975,17 @@
     }
 
     function loadPersistedBalance() {
+      const qBalRaw = params.get("bal");
+      if (qBalRaw !== null && qBalRaw.trim() !== "") {
+        const qBal = parseFloat(qBalRaw);
+        if (!isNaN(qBal) && qBal >= 0) {
+          savePersistedBalance(qBal);
+          return qBal;
+        }
+      }
       const saved = readSavedBalanceFromStorage();
       if (saved !== null) {
         return saved;
-      }
-      const qBal = parseFloat(params.get("bal") || "");
-      if (!isNaN(qBal) && qBal >= 0) {
-        return qBal;
       }
       return 0;
     }
