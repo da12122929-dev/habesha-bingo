@@ -41,6 +41,9 @@ START_BANNER_URL = os.getenv(
     "https://raw.githubusercontent.com/da12122929-dev/habesha-bingo/main/banner.png",
 ).strip()
 
+GROUP_URL = os.getenv("GROUP_URL", "https://t.me/HabeshaBingoGroup").strip()
+SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/HabeshaBingoSupport").strip()
+
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
 
@@ -292,11 +295,13 @@ def main_reply_menu(user_id: int) -> ReplyKeyboardMarkup:
     url = build_webapp_url(user_id)
     return ReplyKeyboardMarkup(
         [
-            [KeyboardButton("🎮 Open Habesha Games", web_app=WebAppInfo(url=url))],
-            [KeyboardButton("🏆 Bingo Stakes & Win"), KeyboardButton("💰 Balance")],
-            [KeyboardButton("✏️ Deposit (20+ ETB)"), KeyboardButton("✏️ Withdraw")],
+            [KeyboardButton("Play Games 🎮", web_app=WebAppInfo(url=url))],
+            [KeyboardButton("Deposit 💰"), KeyboardButton("Withdraw 💰")],
+            [KeyboardButton("Balance 💰"), KeyboardButton("Join Group ↗️")],
+            [KeyboardButton("Contact Us"), KeyboardButton("Refer & Earn 🎁")],
         ],
         resize_keyboard=True,
+        is_persistent=True,
     )
 
 
@@ -436,24 +441,24 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     bal = ensure_user(user.id, user.username or "", user.first_name or "")
     context.user_data.pop("flow", None)
     text = (
-        f"ሰላም {user.first_name}! ወደ **Habesha Games** እንኳን ደህና መጡ።\n\n"
+        f"ሰላም {user.first_name}! ወደ **Habesha Bingo** እንኳን ደህና መጡ።\n\n"
         f"💳 ባላንስ: **{fmt_amt(bal)} ETB**\n"
         f"🎲 ጨዋታዎች: **BINGO & GAMES**"
     )
     markup = main_reply_menu(user.id)
 
-    if START_BANNER_PATH and os.path.isfile(START_BANNER_PATH):
-        with open(START_BANNER_PATH, "rb") as photo_file:
-            await update.message.reply_photo(
-                photo=photo_file,
-                caption=text,
-                parse_mode="Markdown",
-                reply_markup=markup,
-            )
-        return
+    try:
+        if START_BANNER_PATH and os.path.isfile(START_BANNER_PATH):
+            with open(START_BANNER_PATH, "rb") as photo_file:
+                await update.message.reply_photo(
+                    photo=photo_file,
+                    caption=text,
+                    parse_mode="Markdown",
+                    reply_markup=markup,
+                )
+            return
 
-    if START_BANNER_URL:
-        try:
+        if START_BANNER_URL:
             await update.message.reply_photo(
                 photo=START_BANNER_URL,
                 caption=text,
@@ -461,8 +466,8 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                 reply_markup=markup,
             )
             return
-        except Exception:
-            pass
+    except Exception as e:
+        await update.message.reply_text(f"⚠️ Banner send error: {e}")
 
     await update.message.reply_text(
         text,
@@ -490,7 +495,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     bal = ensure_user(user.id, user.username or "", user.first_name or "")
     flow = context.user_data.get("flow")
 
-    if msg == "💰 Balance":
+    if msg == "Balance 💰" or msg == "💰 Balance":
         context.user_data.pop("flow", None)
         await update.message.reply_text(
             f"💳 የአሁኑ ባላንስ: **{fmt_amt(bal)} ETB**",
@@ -507,6 +512,28 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
     elif "Withdraw" in msg or "ማውጣት" in msg:
         await withdraw_cmd(update, context)
+    elif "Join Group" in msg:
+        context.user_data.pop("flow", None)
+        await update.message.reply_text(
+            f"👥 የጨዋታ ግሩፓችንን ይቀላቀሉ፦\n{GROUP_URL}",
+            reply_markup=main_reply_menu(user.id),
+        )
+    elif "Contact Us" in msg:
+        context.user_data.pop("flow", None)
+        await update.message.reply_text(
+            f"📞 እርዳታ ወይም ጥያቄ ካለዎት ያግኙን፦\n{SUPPORT_URL}",
+            reply_markup=main_reply_menu(user.id),
+        )
+    elif "Refer & Earn" in msg:
+        context.user_data.pop("flow", None)
+        bot_info = await context.bot.get_me()
+        ref_link = f"https://t.me/{bot_info.username}?start={user.id}"
+        await update.message.reply_text(
+            f"🎁 **Refer & Earn**\n\n"
+            f"የግል የመጋበዣ ሊንክዎ፦\n`{ref_link}`",
+            parse_mode="Markdown",
+            reply_markup=main_reply_menu(user.id),
+        )
     elif "Stake" in msg or "Bingo" in msg or "Win" in msg:
         context.user_data.pop("flow", None)
         await update.message.reply_text(
@@ -635,7 +662,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     else:
         await update.message.reply_text(
-            "ከታች ያሉትን ቁልፎች ይጠቀሙ ወይም **Open Habesha Games** ይጫኑ።",
+            "ከታች ያሉትን ቁልፎች ይጠቀሙ ወይም **Play Games 🎮** ይጫኑ።",
             parse_mode="Markdown",
             reply_markup=main_reply_menu(user.id),
         )
