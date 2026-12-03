@@ -34,6 +34,13 @@ WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habe
 WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261203")
 PAYMENT_SERVER_URL = os.getenv("PAYMENT_SERVER_URL", "").strip().rstrip("/")
 
+# የ /start ባነር ፎቶ (በ repository ውስጥ ያለ ፋይል ወይም raw URL)
+START_BANNER_PATH = os.getenv("START_BANNER_PATH", "banner.png").strip()
+START_BANNER_URL = os.getenv(
+    "START_BANNER_URL",
+    "https://raw.githubusercontent.com/da12122929-dev/habesha-bingo/main/banner.png",
+).strip()
+
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
 
@@ -287,7 +294,7 @@ def main_reply_menu(user_id: int) -> ReplyKeyboardMarkup:
         [
             [KeyboardButton("🎮 Open Habesha Games", web_app=WebAppInfo(url=url))],
             [KeyboardButton("🏆 Bingo Stakes & Win"), KeyboardButton("💰 Balance")],
-            [KeyboardButton("💳 Deposit (20+ ETB)"), KeyboardButton("💸 Withdraw")],
+            [KeyboardButton("✏️ Deposit (20+ ETB)"), KeyboardButton("✏️ Withdraw")],
         ],
         resize_keyboard=True,
     )
@@ -433,10 +440,34 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"💳 ባላንስ: **{fmt_amt(bal)} ETB**\n"
         f"🎲 ጨዋታዎች: **BINGO & GAMES**"
     )
+    markup = main_reply_menu(user.id)
+
+    if START_BANNER_PATH and os.path.isfile(START_BANNER_PATH):
+        with open(START_BANNER_PATH, "rb") as photo_file:
+            await update.message.reply_photo(
+                photo=photo_file,
+                caption=text,
+                parse_mode="Markdown",
+                reply_markup=markup,
+            )
+        return
+
+    if START_BANNER_URL:
+        try:
+            await update.message.reply_photo(
+                photo=START_BANNER_URL,
+                caption=text,
+                parse_mode="Markdown",
+                reply_markup=markup,
+            )
+            return
+        except Exception:
+            pass
+
     await update.message.reply_text(
         text,
         parse_mode="Markdown",
-        reply_markup=main_reply_menu(user.id),
+        reply_markup=markup,
     )
 
 
