@@ -2515,11 +2515,10 @@
       const box = document.getElementById("stake-list-box");
       const stakes = [10, 20, 50, 100];
       box.innerHTML = stakes.map(st => {
-        const winAmt = computeWinForStake(st);
-        const liveBadge = (isLive && currentStake === st) ? ` · 🔴 Live (${calledNumbers.length}/75)` : "";
+        const liveTag = (isLive && currentStake === st) ? `<p>🔴 Live (${calledNumbers.length}/75)</p>` : "";
         return `
           <div class="stake-btn" onclick="selectStake(${st})">
-            <div><h3>Bingo ${st}</h3><p>Win: ${winAmt} ETB${liveBadge}</p></div>
+            <div><h3>Bingo ${st}</h3>${liveTag}</div>
             <span>&gt;</span>
           </div>
         `;
