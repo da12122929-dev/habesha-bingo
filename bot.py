@@ -34,13 +34,6 @@ WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habe
 WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261203")
 PAYMENT_SERVER_URL = os.getenv("PAYMENT_SERVER_URL", "").strip().rstrip("/")
 
-# የ /start ባነር ፎቶ (በ repository ውስጥ ያለ ፋይል ወይም raw URL)
-START_BANNER_PATH = os.getenv("START_BANNER_PATH", "banner.png").strip()
-START_BANNER_URL = os.getenv(
-    "START_BANNER_URL",
-    "https://raw.githubusercontent.com/da12122929-dev/habesha-bingo/main/banner.png",
-).strip()
-
 GROUP_URL = os.getenv("GROUP_URL", "https://t.me/HabeshaBingoGroup").strip()
 SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/HabeshaBingoSupport").strip()
 
@@ -445,34 +438,10 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"💳 ባላንስ: **{fmt_amt(bal)} ETB**\n"
         f"🎲 ጨዋታዎች: **BINGO & GAMES**"
     )
-    markup = main_reply_menu(user.id)
-
-    try:
-        if START_BANNER_PATH and os.path.isfile(START_BANNER_PATH):
-            with open(START_BANNER_PATH, "rb") as photo_file:
-                await update.message.reply_photo(
-                    photo=photo_file,
-                    caption=text,
-                    parse_mode="Markdown",
-                    reply_markup=markup,
-                )
-            return
-
-        if START_BANNER_URL:
-            await update.message.reply_photo(
-                photo=START_BANNER_URL,
-                caption=text,
-                parse_mode="Markdown",
-                reply_markup=markup,
-            )
-            return
-    except Exception as e:
-        await update.message.reply_text(f"⚠️ Banner send error: {e}")
-
     await update.message.reply_text(
         text,
         parse_mode="Markdown",
-        reply_markup=markup,
+        reply_markup=main_reply_menu(user.id),
     )
 
 
