@@ -1929,7 +1929,7 @@
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
-    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v4";
+    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v5";
 
     const RECEIVER_INFO = {
       name: "Daniel Gebreslase",
@@ -1946,7 +1946,6 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    // የ backend/payment server URL እዚህ ቀጥታ ማስገባት ትችላለህ (ወይም ?api= በ URL መላክ)
     const DEFAULT_API_URL = "";
     const PAYMENT_SERVER_URL = (params.get("api") || DEFAULT_API_URL || "").replace(/\/+$/, "");
 
