@@ -489,15 +489,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
     elif "Contact Us" in msg:
         context.user_data["flow"] = {"type": "support", "step": "waiting_msg"}
-        support_kb = InlineKeyboardMarkup(
-            [[InlineKeyboardButton("🔗 Open Support Link", url=SUPPORT_URL)]]
-        )
         await update.message.reply_text(
-            f"📞 **Contact Us**\n\n"
+            "📞 Contact Us\n\n"
             f"🔗 በሊንኩ ገብተው መልእክት ለመላክ፦\n{SUPPORT_URL}\n\n"
             "✍️ ወይም እዚሁ ላይ ጥያቄዎን/መልእክትዎን ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
-            parse_mode="Markdown",
-            reply_markup=support_kb,
+            reply_markup=main_reply_menu(user.id),
         )
     elif "Refer & Earn" in msg:
         context.user_data.pop("flow", None)
