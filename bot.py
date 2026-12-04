@@ -35,7 +35,6 @@ WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261203")
 PAYMENT_SERVER_URL = os.getenv("PAYMENT_SERVER_URL", "").strip().rstrip("/")
 
 GROUP_URL = os.getenv("GROUP_URL", "https://t.me/HabeshaBingoGroup").strip()
-SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/HabeshaBingoSupport").strip()
 
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
@@ -490,8 +489,9 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif "Contact Us" in msg:
         context.user_data["flow"] = {"type": "support", "step": "waiting_msg"}
         await update.message.reply_text(
-            f"📞 እርዳታ ወይም ጥያቄ ካላዎት ያግኙን፦\n{SUPPORT_URL}\n\n"
-            "✍️ ወይም እዚሁ ላይ ጥያቄዎን/መልእክትዎን ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
+            "📞 **Contact Us**\n\n"
+            "✍️ እባክዎ ጥያቄዎን ወይም መልእክትዎን እዚሁ ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
+            parse_mode="Markdown",
             reply_markup=main_reply_menu(user.id),
         )
     elif "Refer & Earn" in msg:
@@ -517,7 +517,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
         if ftype == "support" and step == "waiting_msg":
             context.user_data.pop("flow", None)
-            uname = f"@{user.username}" if user.username else f"ID:{user.id}"
+            uname = f"@{user.username}" if user.username else f"ID:{user.id} ({user.first_name or 'Player'})"
             reply_kb = InlineKeyboardMarkup(
                 [[InlineKeyboardButton("↩️ Reply to User", callback_data=f"sup_r:{user.id}")]]
             )
@@ -526,7 +526,8 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     chat_id=ADMIN_ID,
                     text=(
                         f"📩 አዲስ የ Contact Us መልእክት\n\n"
-                        f"• From: {uname} ({user.id})\n\n"
+                        f"• From: {uname}\n"
+                        f"• User ID: {user.id}\n\n"
                         f"{msg}"
                     ),
                     reply_markup=reply_kb,
@@ -535,9 +536,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     "✅ መልእክትዎ ለአስተዳዳሪው ተልኳል። በቅርቡ ምላሽ ይሰጥዎታል።",
                     reply_markup=main_reply_menu(user.id),
                 )
-            except Exception:
+            except Exception as exc:
                 await update.message.reply_text(
-                    f"⚠️ መልእክቱን በቀጥታ መላክ አልተቻለም። እባክዎ በዚህ ሊንክ ያግኙን፦\n{SUPPORT_URL}",
+                    f"⚠️ ወደ {ADMIN_ID} መላክ አልተቻለም ({exc})።\n"
+                    "እባክዎ በ `9007948068` አካውንት ገብተው ቦቱን `/start` ብለው ይሞክሩ።",
+                    parse_mode="Markdown",
                     reply_markup=main_reply_menu(user.id),
                 )
             return
