@@ -27,7 +27,7 @@ from telegram.ext import (
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-ADMIN_ID = int(os.getenv("ADMIN_ID", "9007948068"))
+ADMIN_ID = 9007948068
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
@@ -557,7 +557,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                 )
             except Exception:
                 await update.message.reply_text(
-                    "⚠️ መልስ መላክ አልተቻለም (ተጠቃሚው ቦቱን አቁሞት ወይም block አድርጎት ሊሆን ይችላል)።",
+                    "⚠️ መልስ መላክ አልተቻለም።",
                     reply_markup=main_reply_menu(user.id),
                 )
             return
