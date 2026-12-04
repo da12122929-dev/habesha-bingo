@@ -28,6 +28,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = 9007948068
+SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/habesha_win").strip()
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
@@ -488,11 +489,15 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
     elif "Contact Us" in msg:
         context.user_data["flow"] = {"type": "support", "step": "waiting_msg"}
+        support_kb = InlineKeyboardMarkup(
+            [[InlineKeyboardButton("🔗 Open Support Link", url=SUPPORT_URL)]]
+        )
         await update.message.reply_text(
-            "📞 **Contact Us**\n\n"
-            "✍️ እባክዎ ጥያቄዎን ወይም መልእክትዎን እዚሁ ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
+            f"📞 **Contact Us**\n\n"
+            f"🔗 በሊንኩ ገብተው መልእክት ለመላክ፦\n{SUPPORT_URL}\n\n"
+            "✍️ ወይም እዚሁ ላይ ጥያቄዎን/መልእክትዎን ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
             parse_mode="Markdown",
-            reply_markup=main_reply_menu(user.id),
+            reply_markup=support_kb,
         )
     elif "Refer & Earn" in msg:
         context.user_data.pop("flow", None)
@@ -539,8 +544,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             except Exception as exc:
                 await update.message.reply_text(
                     f"⚠️ ወደ {ADMIN_ID} መላክ አልተቻለም ({exc})።\n"
-                    "እባክዎ በ `9007948068` አካውንት ገብተው ቦቱን `/start` ብለው ይሞክሩ።",
-                    parse_mode="Markdown",
+                    f"በዚህ ሊንክ ያግኙን፦\n{SUPPORT_URL}",
                     reply_markup=main_reply_menu(user.id),
                 )
             return
