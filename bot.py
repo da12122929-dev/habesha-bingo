@@ -27,7 +27,7 @@ from telegram.ext import (
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-ADMIN_ID = 9007948068
+ADMIN_ID = 9146261714
 SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/habesha_win").strip()
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
@@ -394,10 +394,11 @@ async def send_withdraw_confirm_box(
     context: ContextTypes.DEFAULT_TYPE,
 ) -> None:
     bal = get_balance(user_id)
-    if bal < amount:
+    if bal < amount or amount <= 0:
         context.user_data.pop("flow", None)
         await message_obj.reply_text(
-            f"❌ **Insufficient balance. Required: {fmt_amt(amount)} ብር**\n"
+            f"❌ **በቂ ባላንስ የለዎትም!**\n"
+            f"💰 የተጠየቀ መጠን: **{fmt_amt(amount)} ብር**\n"
             f"💳 የእርስዎ ባላንስ: **{fmt_amt(bal)} ብር**",
             parse_mode="Markdown",
             reply_markup=main_reply_menu(user_id),
@@ -415,7 +416,8 @@ async def send_withdraw_confirm_box(
         f"💸 **የመውጣት መረጃ ማጠቃለያ**\n\n"
         f"💳 Payment Method: **{method}**\n"
         f"📱 Account Number: `{account}`\n"
-        f"💰 Amount: **{fmt_amt(amount)} ብር**\n\n"
+        f"💰 የነበረዎት ባላንስ: **{fmt_amt(bal)} ብር**\n"
+        f"💸 የሚያወጡት ብር: **{fmt_amt(amount)} ብር**\n\n"
         f"**Confirm Withdrawal?**"
     )
     kb = InlineKeyboardMarkup(
@@ -448,6 +450,17 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def withdraw_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     bal = ensure_user(user.id, user.username or "", user.first_name or "")
+    if bal < MIN_WITHDRAW:
+        context.user_data.pop("flow", None)
+        await update.message.reply_text(
+            f"❌ **ለማውጣት በቂ ባላንስ የለዎትም!**\n\n"
+            f"⚠️ ዝቅተኛው የማውጣት መጠን: **{MIN_WITHDRAW} ብር**\n"
+            f"💳 የእርስዎ ባላንስ: **{fmt_amt(bal)} ብር**",
+            parse_mode="Markdown",
+            reply_markup=main_reply_menu(user.id),
+        )
+        return
+
     context.user_data["flow"] = {"type": "withdraw", "step": "choose_amount"}
     await update.message.reply_text(
         f"💸 **ማውጣት የፈለጉትን ብር ይምረጡ ወይም ከስር ይጻፉ**\n\n"
@@ -613,10 +626,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
                     parse_mode="Markdown",
                 )
                 return
-            if bal < amt:
+            if bal < amt or amt <= 0:
                 context.user_data.pop("flow", None)
                 await update.message.reply_text(
-                    f"❌ **Insufficient balance. Required: {fmt_amt(amt)} ብር**\n"
+                    f"❌ **በቂ ባላንስ የለዎትም!**\n"
+                    f"💰 የተጠየቀ መጠን: **{fmt_amt(amt)} ብር**\n"
                     f"💳 የእርስዎ ባላንስ: **{fmt_amt(bal)} ብር**",
                     parse_mode="Markdown",
                     reply_markup=main_reply_menu(user.id),
@@ -728,10 +742,11 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 parse_mode="Markdown",
             )
             return
-        if bal < amt:
+        if bal < amt or amt <= 0:
             context.user_data.pop("flow", None)
             await query.message.reply_text(
-                f"❌ **Insufficient balance. Required: {fmt_amt(amt)} ብር**\n"
+                f"❌ **በቂ ባላንስ የለዎትም!**\n"
+                f"💰 የተጠየቀ መጠን: **{fmt_amt(amt)} ብር**\n"
                 f"💳 የእርስዎ ባላንስ: **{fmt_amt(bal)} ብር**",
                 parse_mode="Markdown",
                 reply_markup=main_reply_menu(user.id),
@@ -785,16 +800,17 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         amt = float(flow["amount"])
         method = flow["method"]
         account = flow["account"]
-        bal = get_balance(user.id)
-        if bal < amt:
+        prev_bal = get_balance(user.id)
+        if prev_bal < amt or amt <= 0:
             await query.edit_message_text(
-                f"❌ **Insufficient balance. Required: {fmt_amt(amt)} ብር**\n"
-                f"💳 የእርስዎ ባላንስ: **{fmt_amt(bal)} ብር**",
+                f"❌ **በቂ ባላንስ የለዎትም!**\n"
+                f"💰 የተጠየቀ መጠን: **{fmt_amt(amt)} ብር**\n"
+                f"💳 የእርስዎ ባላንስ: **{fmt_amt(prev_bal)} ብር**",
                 parse_mode="Markdown",
             )
             return
 
-        change_balance(user.id, -amt)
+        remaining_bal = change_balance(user.id, -amt)
         with get_db() as conn:
             cur = conn.execute(
                 "INSERT INTO withdrawals (user_id, method, account, amount, status) VALUES (?, ?, ?, ?, 'pending')",
@@ -805,7 +821,8 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
         await query.edit_message_text(
             f"⏳ የማውጣት ጥያቄዎ (**#{wd_id}**) በ **{fmt_amt(amt)} ብር** ተልኳል።\n"
-            f"ሲጸድቅ ወደ **{method}** (`{account}`) ይላክልዎታል።",
+            f"💳 የተረፈ ባላንስ: **{fmt_amt(remaining_bal)} ETB**\n"
+            f"ብሩ ሲላክ ወደ **{method}** (`{account}`) ይደርስዎታል።",
             parse_mode="Markdown",
         )
 
@@ -823,9 +840,12 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             text=(
                 f"💸 አዲስ Withdrawal ጥያቄ #{wd_id}\n\n"
                 f"• User: {uname} ({user.id})\n"
+                f"• የነበረው ባላንስ: {fmt_amt(prev_bal)} ብር\n"
+                f"• የሚያወጣው ብር: {fmt_amt(amt)} ብር\n"
+                f"• የተረፈ ባላንስ: {fmt_amt(remaining_bal)} ብር\n"
                 f"• Method: {method}\n"
-                f"• Account: {account}\n"
-                f"• Amount: {fmt_amt(amt)} ብር"
+                f"• Account: {account}\n\n"
+                f"ብሩን ወደ {method} አካውንቱ ({account}) ከላኩ በኋላ Approve Paid ይጫኑ።"
             ),
             reply_markup=admin_kb,
         )
@@ -842,13 +862,18 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 return
             target_uid = int(row["user_id"])
             amt = float(row["amount"])
+            method = str(row["method"])
+            account = str(row["account"])
             if action == "ok":
                 conn.execute("UPDATE withdrawals SET status = 'approved' WHERE id = ?", (wd_id,))
                 conn.commit()
                 await query.answer("Marked as paid.")
                 await context.bot.send_message(
                     chat_id=target_uid,
-                    text=f"✅ የ **{fmt_amt(amt)} ብር** Withdrawal (#{wd_id}) ተልኳል/ጸድቋል።",
+                    text=(
+                        f"✅ የ **{fmt_amt(amt)} ብር** Withdrawal (#{wd_id}) ጸድቋል!\n"
+                        f"💳 ብሩ ወደ **{method}** አካውንትዎ (`{account}`) ተልኳል።"
+                    ),
                     parse_mode="Markdown",
                 )
                 status_note = "\n\n✅ PAID & APPROVED"
