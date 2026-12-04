@@ -488,11 +488,11 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             reply_markup=main_reply_menu(user.id),
         )
     elif "Contact Us" in msg:
-        context.user_data["flow"] = {"type": "support", "step": "waiting_msg"}
+        context.user_data.pop("flow", None)
         await update.message.reply_text(
-            "📞 Contact Us\n\n"
-            f"🔗 በሊንኩ ገብተው መልእክት ለመላክ፦\n{SUPPORT_URL}\n\n"
-            "✍️ ወይም እዚሁ ላይ ጥያቄዎን/መልእክትዎን ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
+            "📞 **Contact Us**\n\n"
+            f"🔗 እባክዎ ከታች ባለው ሊንክ ገብተው መልእክትዎን ይላኩ፦\n{SUPPORT_URL}",
+            parse_mode="Markdown",
             reply_markup=main_reply_menu(user.id),
         )
     elif "Refer & Earn" in msg:
@@ -515,35 +515,6 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif flow:
         ftype = flow.get("type")
         step = flow.get("step")
-
-        if ftype == "support" and step == "waiting_msg":
-            context.user_data.pop("flow", None)
-            uname = f"@{user.username}" if user.username else f"ID:{user.id} ({user.first_name or 'Player'})"
-            reply_kb = InlineKeyboardMarkup(
-                [[InlineKeyboardButton("↩️ Reply to User", callback_data=f"sup_r:{user.id}")]]
-            )
-            try:
-                await context.bot.send_message(
-                    chat_id=ADMIN_ID,
-                    text=(
-                        f"📩 አዲስ የ Contact Us መልእክት\n\n"
-                        f"• From: {uname}\n"
-                        f"• User ID: {user.id}\n\n"
-                        f"{msg}"
-                    ),
-                    reply_markup=reply_kb,
-                )
-                await update.message.reply_text(
-                    "✅ መልእክትዎ ለአስተዳዳሪው ተልኳል። በቅርቡ ምላሽ ይሰጥዎታል።",
-                    reply_markup=main_reply_menu(user.id),
-                )
-            except Exception as exc:
-                await update.message.reply_text(
-                    f"⚠️ ወደ {ADMIN_ID} መላክ አልተቻለም ({exc})።\n"
-                    f"በዚህ ሊንክ ያግኙን፦\n{SUPPORT_URL}",
-                    reply_markup=main_reply_menu(user.id),
-                )
-            return
 
         if ftype == "support" and step == "admin_reply" and user.id == ADMIN_ID:
             target_uid = int(flow["target_uid"])
