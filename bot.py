@@ -27,7 +27,7 @@ from telegram.ext import (
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-ADMIN_ID = int(os.getenv("ADMIN_ID", "6117418062"))
+ADMIN_ID = int(os.getenv("ADMIN_ID", "9007948068"))
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
@@ -488,9 +488,10 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             reply_markup=main_reply_menu(user.id),
         )
     elif "Contact Us" in msg:
-        context.user_data.pop("flow", None)
+        context.user_data["flow"] = {"type": "support", "step": "waiting_msg"}
         await update.message.reply_text(
-            f"📞 እርዳታ ወይም ጥያቄ ካለዎት ያግኙን፦\n{SUPPORT_URL}",
+            f"📞 እርዳታ ወይም ጥያቄ ካላዎት ያግኙን፦\n{SUPPORT_URL}\n\n"
+            "✍️ ወይም እዚሁ ላይ ጥያቄዎን/መልእክትዎን ይጻፉ፤ በቀጥታ ለአስተዳዳሪው ይላካል።",
             reply_markup=main_reply_menu(user.id),
         )
     elif "Refer & Earn" in msg:
@@ -513,6 +514,53 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif flow:
         ftype = flow.get("type")
         step = flow.get("step")
+
+        if ftype == "support" and step == "waiting_msg":
+            context.user_data.pop("flow", None)
+            uname = f"@{user.username}" if user.username else f"ID:{user.id}"
+            reply_kb = InlineKeyboardMarkup(
+                [[InlineKeyboardButton("↩️ Reply to User", callback_data=f"sup_r:{user.id}")]]
+            )
+            try:
+                await context.bot.send_message(
+                    chat_id=ADMIN_ID,
+                    text=(
+                        f"📩 አዲስ የ Contact Us መልእክት\n\n"
+                        f"• From: {uname} ({user.id})\n\n"
+                        f"{msg}"
+                    ),
+                    reply_markup=reply_kb,
+                )
+                await update.message.reply_text(
+                    "✅ መልእክትዎ ለአስተዳዳሪው ተልኳል። በቅርቡ ምላሽ ይሰጥዎታል።",
+                    reply_markup=main_reply_menu(user.id),
+                )
+            except Exception:
+                await update.message.reply_text(
+                    f"⚠️ መልእክቱን በቀጥታ መላክ አልተቻለም። እባክዎ በዚህ ሊንክ ያግኙን፦\n{SUPPORT_URL}",
+                    reply_markup=main_reply_menu(user.id),
+                )
+            return
+
+        if ftype == "support" and step == "admin_reply" and user.id == ADMIN_ID:
+            target_uid = int(flow["target_uid"])
+            context.user_data.pop("flow", None)
+            try:
+                await context.bot.send_message(
+                    chat_id=target_uid,
+                    text=f"📩 **ከ Habesha Bingo Support የተላከ መልስ፦**\n\n{msg}",
+                    parse_mode="Markdown",
+                )
+                await update.message.reply_text(
+                    "✅ መልስዎ ለተጠቃሚው ተልኳል።",
+                    reply_markup=main_reply_menu(user.id),
+                )
+            except Exception:
+                await update.message.reply_text(
+                    "⚠️ መልስ መላክ አልተቻለም (ተጠቃሚው ቦቱን አቁሞት ወይም block አድርጎት ሊሆን ይችላል)።",
+                    reply_markup=main_reply_menu(user.id),
+                )
+            return
 
         if ftype == "deposit" and step == "choose_amount":
             match = re.search(r"(\d+(?:\.\d+)?)", msg)
@@ -653,7 +701,22 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     data = query.data or ""
     user = query.from_user
 
-    if data.startswith("info_"):
+    if data.startswith("sup_r:"):
+        if user.id != ADMIN_ID:
+            await query.answer("Admin ብቻ ነው የሚችለው።", show_alert=True)
+            return
+        target_uid = int(data.split(":", 1)[1])
+        context.user_data["flow"] = {
+            "type": "support",
+            "step": "admin_reply",
+            "target_uid": target_uid,
+        }
+        await query.answer()
+        await query.message.reply_text(
+            f"✍️ ለተጠቃሚ `{target_uid}` የሚልኩትን መልስ ይጻፉ፦",
+            parse_mode="Markdown",
+        )
+    elif data.startswith("info_"):
         stake = int(data.split("_")[1])
         win_amt = calc_win(stake)
         await query.answer(
