@@ -490,9 +490,9 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif "Contact Us" in msg:
         context.user_data.pop("flow", None)
         await update.message.reply_text(
-            "📞 **Contact Us**\n\n"
-            f"🔗 እባክዎ ከታች ባለው ሊንክ ገብተው መልእክትዎን ይላኩ፦\n{SUPPORT_URL}",
-            parse_mode="Markdown",
+            f"📞 Contact Us\n\n"
+            f"🔗 እባክዎ ከታች ባለው ሊንክ ገብተው መልእክትዎን ይላኩ፦\n"
+            f"{SUPPORT_URL}",
             reply_markup=main_reply_menu(user.id),
         )
     elif "Refer & Earn" in msg:
