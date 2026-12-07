@@ -825,7 +825,6 @@
       overflow: hidden;
     }
 
-    /* Rotating Vehicles + Changing Speeds per Lane */
     .cr-traffic-car {
       position: absolute;
       top: -112px;
@@ -881,7 +880,6 @@
       margin-top: 28px;
     }
 
-    /* Pop-Eyed Panicked Chicken */
     .cr-popeye-chicken-wrap {
       position: relative;
       z-index: 10;
@@ -1173,7 +1171,462 @@
       border-top: 1px solid #3f444e;
     }
 
-    /* Fast Keno & Aviator */
+    /* --- SPRIBE-STYLE AVIATOR DEMO --- */
+    .av-shell {
+      background: #101214;
+      border: 1px solid #23272c;
+      border-radius: 14px;
+      overflow: hidden;
+      color: #f8fafc;
+    }
+    .av-top-bar {
+      background: #181a1d;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #26292e;
+    }
+    .av-brand {
+      font-family: "Trebuchet MS", sans-serif;
+      font-style: italic;
+      font-size: 19px;
+      font-weight: 900;
+      color: #e11d48;
+      letter-spacing: 0.4px;
+    }
+    .av-bal-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .av-bal-num {
+      color: #22c55e;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .av-bal-unit {
+      color: #9ca3af;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .av-hist-strip {
+      background: #141619;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid #23262b;
+      scrollbar-width: none;
+    }
+    .av-hist-strip::-webkit-scrollbar { display: none; }
+    .av-hist-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1f2329;
+      white-space: nowrap;
+    }
+    .av-hist-chip.low { color: #38bdf8; }
+    .av-hist-chip.mid { color: #a855f7; }
+    .av-hist-chip.high { color: #ec4899; }
+
+    .av-stage {
+      position: relative;
+      height: 224px;
+      background: #090a0c;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #22262c;
+    }
+    .av-rays {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      left: 50%;
+      top: 50%;
+      margin-left: -260px;
+      margin-top: -260px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.045) 0deg 8deg,
+        transparent 8deg 24deg
+      );
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .av-rays.spin {
+      animation: avRaysSpin 18s linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes avRaysSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .av-curve-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .av-plane-box {
+      position: absolute;
+      left: 16px;
+      bottom: 24px;
+      width: 78px;
+      height: 36px;
+      z-index: 4;
+      pointer-events: none;
+      transition: transform 0.08s linear;
+    }
+    .av-center-readout {
+      position: relative;
+      z-index: 6;
+      text-align: center;
+      pointer-events: none;
+    }
+    .av-status-tag {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #f43f5e;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+    .av-status-tag.live { color: #e2e8f0; }
+    .av-mult-text {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+    }
+    .av-mult-text.flew { color: #f43f5e; }
+
+    .av-spribe-card {
+      position: relative;
+      z-index: 7;
+      background: rgba(18, 21, 26, 0.94);
+      border: 1px solid #303640;
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+    .av-spribe-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+    .av-spribe-sub {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .av-wait-bar-track {
+      width: 150px;
+      height: 4px;
+      background: #272b33;
+      border-radius: 999px;
+      margin: 8px auto 0;
+      overflow: hidden;
+    }
+    .av-wait-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #e11d48;
+      transition: width 0.12s linear;
+    }
+
+    .av-live-pill-bar {
+      position: absolute;
+      bottom: 7px;
+      right: 10px;
+      z-index: 6;
+      background: rgba(20, 23, 28, 0.9);
+      border: 1px solid #2e343e;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .av-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .av-bet-panels {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #101214;
+    }
+    .av-bet-card {
+      background: #181a1f;
+      border: 1px solid #262a33;
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .av-mode-switch {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .av-mode-pill {
+      display: inline-flex;
+      background: #101216;
+      border: 1px solid #2a2f3a;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .av-mode-btn {
+      background: transparent;
+      color: #9ca3af;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .av-mode-btn.active {
+      background: #2b303b;
+      color: #ffffff;
+    }
+    .av-bet-controls-row {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .av-stepper-box {
+      background: #101216;
+      border: 1px solid #2a2f3a;
+      border-radius: 999px;
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .av-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #232730;
+      color: #cbd5e1;
+      border: none;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .av-amt-input {
+      width: 58px;
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      outline: none;
+    }
+    .av-presets-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+    .av-pre-btn {
+      background: #121418;
+      color: #cbd5e1;
+      border: 1px solid #262a33;
+      border-radius: 999px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .av-pre-btn.active {
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    .av-main-bet-btn {
+      width: 100%;
+      height: 66px;
+      border-radius: 14px;
+      border: 1px solid #4ade80;
+      background: linear-gradient(180deg, #32b847, #229636);
+      color: #ffffff;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #166525;
+    }
+    .av-main-bet-btn .b-top { font-size: 16px; }
+    .av-main-bet-btn .b-sub { font-size: 13px; opacity: 0.96; }
+
+    .av-main-bet-btn.cancel-state {
+      background: linear-gradient(180deg, #d93848, #a81c2b);
+      border-color: #fda4af;
+      box-shadow: 0 3px 0 #70101a;
+    }
+    .av-main-bet-btn.cash-state {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+      color: #111827;
+      box-shadow: 0 3px 0 #92400e;
+    }
+    .av-main-bet-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .av-auto-row {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid #252932;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .av-auto-toggle-grp {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .av-aco-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #101216;
+      border: 1px solid #2b303b;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .av-aco-input {
+      width: 42px;
+      background: transparent;
+      color: #ffffff;
+      border: none;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .av-board-section {
+      background: #14161a;
+      border-top: 1px solid #232730;
+      padding: 8px 10px 12px;
+    }
+    .av-board-tabs-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .av-board-tabs {
+      display: inline-flex;
+      background: #0d0f12;
+      border: 1px solid #252932;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .av-btab {
+      background: transparent;
+      color: #9ca3af;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .av-btab.active {
+      background: #272c36;
+      color: #ffffff;
+    }
+    .av-stats-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .av-total-win-box {
+      background: #0c0e11;
+      border: 1px solid #242832;
+      border-radius: 999px;
+      padding: 3px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #22c55e;
+    }
+    .av-tbl-head {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 0.7fr 1fr;
+      font-size: 10px;
+      color: #9ca3af;
+      padding: 0 6px 4px;
+    }
+    .av-tbl-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .av-tbl-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 0.7fr 1fr;
+      align-items: center;
+      background: #0c0e11;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .av-tbl-row.cashed {
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(20, 83, 45, 0.25);
+    }
+    .av-mult-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #1a1f29;
+      color: #38bdf8;
+    }
+    .av-mult-badge.hit {
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    /* Fast Keno */
     .mini-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
     .mini-sub { font-size: 13px; color: #b8c0d4; margin-bottom: 12px; line-height: 1.4; }
     .keno-grid {
@@ -1194,15 +1647,6 @@
     }
     .keno-num.picked { background: #2563eb; border-color: #93c5fd; color: #ffffff; }
     .keno-num.drawn { background: #10b981; border-color: #6ee7b7; color: #052e16; }
-    .aviator-board {
-      background: #171c2b;
-      border: 1px solid #2b3552;
-      border-radius: 12px;
-      padding: 20px 12px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .aviator-mult { font-size: 32px; font-weight: 900; color: #fb7185; margin-top: 6px; }
     .action-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-action-main {
       background: #10b981;
@@ -1860,17 +2304,172 @@
         </div>
       </div>
 
-      <!-- AVIATOR PANEL -->
-      <div class="mini-box" id="panel-aviator" style="display:none;">
-        <div class="mini-title">✈️ Aviator</div>
-        <div class="mini-sub" id="aviator-status">አውሮፕላኑ ከመብረሩ በፊት "Cash Out" ይበሉ (Stake: 10 ETB)።</div>
-        <div class="aviator-board">
-          <div style="font-size:28px;">✈️</div>
-          <div class="aviator-mult" id="aviator-mult">1.00x</div>
-        </div>
-        <div class="action-row-2">
-          <button class="btn-action-main" type="button" onclick="startAviatorFlight()">Fly (10 ETB)</button>
-          <button class="btn-action-alt" type="button" onclick="cashOutAviator()">Cash Out</button>
+      <!-- SPRIBE-STYLE AVIATOR DEMO PANEL -->
+      <div class="mini-box" id="panel-aviator" style="display:none; padding:0; border:none; background:transparent;">
+        <div class="av-shell">
+          <div class="av-top-bar">
+            <div class="av-brand">Aviator</div>
+            <div class="av-bal-wrap">
+              <span class="av-bal-num" id="av-hud-bal">0.00</span>
+              <span class="av-bal-unit">ETB</span>
+              <button class="icon-btn" type="button" onclick="openWalletModal('deposit')">+</button>
+            </div>
+          </div>
+
+          <div class="av-hist-strip" id="av-hist-strip"></div>
+
+          <div class="av-stage">
+            <div class="av-rays" id="av-rays"></div>
+            <svg class="av-curve-svg" viewBox="0 0 400 220" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="avCurveFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#e11d48" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              <path id="av-area-path" d="" fill="url(#avCurveFill)"></path>
+              <path id="av-line-path" d="" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"></path>
+            </svg>
+
+            <div class="av-plane-box" id="av-plane-box">
+              <svg viewBox="0 0 84 40" width="78" height="36" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 23 L48 19 L72 15 Q77 15 76 19 L54 25 L24 27 Z" fill="#e11d48" stroke="#fecdd3" stroke-width="1.2"/>
+                <polygon points="34,21 50,9 55,20" fill="#be123c" stroke="#fda4af" stroke-width="1"/>
+                <polygon points="38,24 54,32 57,24" fill="#f43f5e" stroke="#fda4af" stroke-width="1"/>
+                <polygon points="14,22 7,13 18,21" fill="#be123c"/>
+                <line x1="75" y1="17" x2="75" y2="9" stroke="#f8fafc" stroke-width="1.8"/>
+                <ellipse cx="75" cy="13" rx="6" ry="1.4" fill="#e2e8f0" opacity="0.8"/>
+              </svg>
+            </div>
+
+            <div class="av-spribe-card" id="av-waiting-card" style="display:none;">
+              <div class="av-spribe-title">SPRIBE</div>
+              <div class="av-spribe-sub">OFFICIAL GAME · NEXT ROUND</div>
+              <div class="av-wait-bar-track">
+                <div class="av-wait-bar-fill" id="av-wait-bar"></div>
+              </div>
+            </div>
+
+            <div class="av-center-readout" id="av-center-readout">
+              <div class="av-status-tag live" id="av-status-tag"></div>
+              <div class="av-mult-text" id="av-mult-text">1.00x</div>
+            </div>
+
+            <div class="av-live-pill-bar">
+              <span class="av-live-dot"></span>
+              <span id="av-round-label">Round #1</span>
+            </div>
+          </div>
+
+          <div class="av-bet-panels">
+            <!-- BET BOX 1 -->
+            <div class="av-bet-card">
+              <div class="av-mode-switch">
+                <div class="av-mode-pill">
+                  <button type="button" class="av-mode-btn active" id="av-m1-bet" onclick="setAvSlotMode(1, 'bet')">Bet</button>
+                  <button type="button" class="av-mode-btn" id="av-m1-auto" onclick="setAvSlotMode(1, 'auto')">Auto</button>
+                </div>
+              </div>
+              <div class="av-bet-controls-row">
+                <div>
+                  <div class="av-stepper-box">
+                    <button type="button" class="av-step-btn" onclick="stepAvAmt(1, -1)">−</button>
+                    <input type="number" id="av-amt-1" class="av-amt-input" min="1" step="1" value="4" oninput="onAvAmtInput(1, this.value)" />
+                    <button type="button" class="av-step-btn" onclick="stepAvAmt(1, 1)">+</button>
+                  </div>
+                  <div class="av-presets-4">
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 16)">16</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 40)">40</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 80)">80</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 400)">400</button>
+                  </div>
+                </div>
+                <button type="button" class="av-main-bet-btn" id="av-btn-1" onclick="clickAvMainBtn(1)">
+                  <span class="b-top" id="av-btn1-top">Bet</span>
+                  <span class="b-sub" id="av-btn1-sub">4.00 ETB</span>
+                </button>
+              </div>
+              <div class="av-auto-row" id="av-auto-row-1" style="display:none;">
+                <div class="av-auto-toggle-grp">
+                  <button type="button" class="cr-switch" id="av-sw-autobet-1" onclick="toggleAvAutoBet(1)"></button>
+                  <span>Auto bet</span>
+                </div>
+                <div class="av-auto-toggle-grp">
+                  <span>Auto Cash Out</span>
+                  <div class="av-aco-box">
+                    <input type="number" id="av-aco-1" class="av-aco-input" min="1.10" step="0.05" value="1.50" />
+                    <span>x</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BET BOX 2 -->
+            <div class="av-bet-card">
+              <div class="av-mode-switch">
+                <div class="av-mode-pill">
+                  <button type="button" class="av-mode-btn active" id="av-m2-bet" onclick="setAvSlotMode(2, 'bet')">Bet</button>
+                  <button type="button" class="av-mode-btn" id="av-m2-auto" onclick="setAvSlotMode(2, 'auto')">Auto</button>
+                </div>
+              </div>
+              <div class="av-bet-controls-row">
+                <div>
+                  <div class="av-stepper-box">
+                    <button type="button" class="av-step-btn" onclick="stepAvAmt(2, -1)">−</button>
+                    <input type="number" id="av-amt-2" class="av-amt-input" min="1" step="1" value="4" oninput="onAvAmtInput(2, this.value)" />
+                    <button type="button" class="av-step-btn" onclick="stepAvAmt(2, 1)">+</button>
+                  </div>
+                  <div class="av-presets-4">
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 16)">16</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 40)">40</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 80)">80</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 400)">400</button>
+                  </div>
+                </div>
+                <button type="button" class="av-main-bet-btn" id="av-btn-2" onclick="clickAvMainBtn(2)">
+                  <span class="b-top" id="av-btn2-top">Bet</span>
+                  <span class="b-sub" id="av-btn2-sub">4.00 ETB</span>
+                </button>
+              </div>
+              <div class="av-auto-row" id="av-auto-row-2" style="display:none;">
+                <div class="av-auto-toggle-grp">
+                  <button type="button" class="cr-switch" id="av-sw-autobet-2" onclick="toggleAvAutoBet(2)"></button>
+                  <span>Auto bet</span>
+                </div>
+                <div class="av-auto-toggle-grp">
+                  <span>Auto Cash Out</span>
+                  <div class="av-aco-box">
+                    <input type="number" id="av-aco-2" class="av-aco-input" min="1.10" step="0.05" value="2.00" />
+                    <span>x</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="av-board-section">
+            <div class="av-board-tabs-wrap">
+              <div class="av-board-tabs">
+                <button type="button" class="av-btab active" id="av-btab-all" onclick="setAvBoardTab('all')">All Bets</button>
+                <button type="button" class="av-btab" id="av-btab-prev" onclick="setAvBoardTab('prev')">Previous</button>
+                <button type="button" class="av-btab" id="av-btab-top" onclick="setAvBoardTab('top')">Top</button>
+              </div>
+            </div>
+            <div class="av-stats-strip">
+              <span id="av-bets-count">0/0 Bets</span>
+              <div class="av-total-win-box">
+                <span>Total win</span>
+                <span id="av-total-win-val">0.00 ETB</span>
+              </div>
+            </div>
+            <div class="av-tbl-head">
+              <span>Player</span>
+              <span>Bet ETB</span>
+              <span>X</span>
+              <span style="text-align:right;">Win ETB</span>
+            </div>
+            <div class="av-tbl-rows" id="av-tbl-rows"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1894,7 +2493,6 @@
         <button type="button" class="wallet-tab-btn wd" id="tab-withdraw" onclick="switchWalletTab('withdraw')">⬆ Withdraw</button>
       </div>
 
-      <!-- PROVIDER CHOICE -->
       <div class="wallet-field">
         <label>የመክፈያ መንገድ ይምረጡ (Telebirr / CBE)</label>
         <div class="provider-grid">
@@ -1907,7 +2505,6 @@
         </div>
       </div>
 
-      <!-- AMOUNT -->
       <div class="wallet-field">
         <label id="wallet-amount-label" for="wallet-amount">የሚያስገቡትን መጠን ያስገቡ (ዝቅተኛ 20 ETB)</label>
         <input type="number" id="wallet-amount" class="wallet-input" min="20" step="1" value="20" oninput="onWalletAmountInput()" />
@@ -1920,7 +2517,6 @@
         <button type="button" class="wallet-q-btn" onclick="setWalletQuickAmt(500)">500</button>
       </div>
 
-      <!-- DEPOSIT SECTION: ADMIN TELEBIRR / CBE ACCOUNT + COPY + SMS/TXN PROOF -->
       <div id="deposit-p2p-section">
         <div class="p2p-account-card">
           <div class="p2p-account-top">
@@ -1945,7 +2541,6 @@
         </button>
       </div>
 
-      <!-- WITHDRAW SECTION: USER ACCOUNT + CONFIRMATION -->
       <div id="withdraw-p2p-section" style="display:none;">
         <div class="wallet-field">
           <label id="wallet-account-label" for="wallet-account">የእርስዎ Telebirr ስልክ ቁጥር</label>
@@ -2089,7 +2684,7 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    /* Chicken Road state: 5 vehicles rotating in each lane with dynamic changing speeds (never hits chicken) */
+    /* Chicken Road state */
     const chickenConfigs = {
       easy: {
         label: "Easy",
@@ -2137,11 +2732,23 @@
     let kenoPicked = new Set();
     let kenoDrawn = new Set();
 
-    /* Aviator state */
-    let aviatorTimer = null;
-    let aviatorMult = 1.0;
-    let aviatorFlying = false;
-    let aviatorCrashAt = 1.0;
+    /* Spribe-style Aviator state */
+    let avLoopTimer = null;
+    let avPhase = "flying"; // "waiting" | "flying" | "flew_away"
+    let avMult = 1.00;
+    let avCrashAt = 1.45;
+    let avWaitSec = 4.0;
+    let avRoundNum = 1;
+    let avHistory = [2.44, 4.94, 1.63, 4.15, 1.94, 6.10, 1.76, 1.19, 1.45];
+    let avBoardTab = "all";
+    let avTotalWinRound = 0;
+    let avLiveRows = [];
+    let avPrevRows = [];
+
+    const avSlots = {
+      1: { mode: "bet", amt: 4, autoBet: false, aco: 1.50, queued: false, activeBet: 0, cashedMult: null },
+      2: { mode: "bet", amt: 4, autoBet: false, aco: 2.00, queued: false, activeBet: 0, cashedMult: null }
+    };
 
     function setBalance(nextVal) {
       currentBal = Math.max(0, Number(nextVal) || 0);
@@ -2688,6 +3295,8 @@
       document.getElementById("mini-bal").textContent = `${Math.round(currentBal)} ETB`;
       const crHudBal = document.getElementById("cr-hud-bal");
       if (crHudBal) crHudBal.textContent = `${Number(currentBal).toFixed(1).replace(/\.0$/, "")}`;
+      const avHudBal = document.getElementById("av-hud-bal");
+      if (avHudBal) avHudBal.textContent = `${Number(currentBal).toFixed(2)}`;
       const wBal = document.getElementById("wallet-modal-bal");
       if (wBal) wBal.textContent = `${Math.round(currentBal)} ETB`;
       renderStakeButtons();
@@ -2728,9 +3337,7 @@
       } else if (activeId === "screen-minigame") {
         if (currentMiniGame === "chicken") renderChickenUI();
         else if (currentMiniGame === "keno") renderKenoGrid();
-        else if (currentMiniGame === "aviator") {
-          document.getElementById("aviator-mult").textContent = aviatorMult.toFixed(2) + "x";
-        }
+        else if (currentMiniGame === "aviator") renderAviatorUI();
       }
     }
 
@@ -2775,14 +3382,22 @@
       laneVehicleTimers = [];
     }
 
+    function stopAviatorLoop() {
+      if (avLoopTimer) {
+        clearInterval(avLoopTimer);
+        avLoopTimer = null;
+      }
+    }
+
     function leaveMiniGame() {
       stopLaneVehicleRotations();
+      stopAviatorLoop();
       const drawer = document.getElementById("cr-drawer");
       if (drawer) drawer.classList.remove("open");
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC (ROTATING VEHICLES + CHANGING SPEEDS + SAFE FOR CHICKEN) --- */
+    /* --- CHICKEN ROAD LOGIC --- */
     function getPopEyeChickenHTML() {
       return `
         <div class="cr-popeye-chicken-wrap">
@@ -3167,6 +3782,413 @@
       renderChickenUI();
     }
 
+    /* --- SPRIBE-STYLE AVIATOR DEMO LOGIC --- */
+    function generateSimulatedAviatorTable(count = 14) {
+      const names = ["a***k", "w***j", "p***w", "u***8", "9***a", "f***u", "9***1", "z***s", "u***7", "m***9", "s***t", "d***2"];
+      const stakePool = [4, 16, 40, 80, 100, 200, 400, 1200, 2602];
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const pName = names[i % names.length];
+        const bet = stakePool[(i + avRoundNum) % stakePool.length];
+        const cashed = i % 3 !== 1;
+        const mult = cashed ? Number((1.15 + ((i * 37 + avRoundNum * 19) % 240) / 100).toFixed(2)) : null;
+        const win = cashed ? Number((bet * mult).toFixed(2)) : null;
+        list.push({ name: pName, bet, mult, win, isUser: false });
+      }
+      return list;
+    }
+
+    function pickAviatorCrashPoint() {
+      const r = Math.random();
+      if (r < 0.28) return Number((1.08 + Math.random() * 0.45).toFixed(2));
+      if (r < 0.72) return Number((1.55 + Math.random() * 1.90).toFixed(2));
+      return Number((3.50 + Math.random() * 4.50).toFixed(2));
+    }
+
+    function startAviatorEngine() {
+      stopAviatorLoop();
+      if (!avLiveRows.length) {
+        avLiveRows = generateSimulatedAviatorTable(14);
+      }
+      avPhase = "flying";
+      avMult = 1.00;
+      avCrashAt = pickAviatorCrashPoint();
+      avTotalWinRound = 0;
+
+      [1, 2].forEach(slotId => {
+        const s = avSlots[slotId];
+        s.cashedMult = null;
+        if (s.queued) {
+          s.queued = false;
+          if (currentBal >= s.amt) {
+            applyBalanceDelta(-s.amt);
+            s.activeBet = s.amt;
+          }
+        }
+      });
+
+      renderAviatorUI();
+
+      avLoopTimer = setInterval(() => {
+        if (avPhase === "flying") {
+          avMult = Number((avMult + 0.02 + (avMult - 1) * 0.015).toFixed(2));
+
+          [1, 2].forEach(slotId => {
+            const s = avSlots[slotId];
+            if (s.activeBet > 0 && s.cashedMult === null && s.mode === "auto" && avMult >= s.aco) {
+              cashOutAviatorSlot(slotId, avMult);
+            }
+          });
+
+          if (Math.random() < 0.35 && avLiveRows.length > 0) {
+            const idx = Math.floor(Math.random() * avLiveRows.length);
+            const row = avLiveRows[idx];
+            if (!row.isUser && row.mult === null && avMult > 1.25) {
+              const mHit = Number((1.15 + Math.random() * (avMult - 1.15)).toFixed(2));
+              row.mult = mHit;
+              row.win = Number((row.bet * mHit).toFixed(2));
+              avTotalWinRound = Number((avTotalWinRound + row.win).toFixed(2));
+            }
+          }
+
+          if (avMult >= avCrashAt) {
+            avMult = avCrashAt;
+            avPhase = "flew_away";
+            [1, 2].forEach(slotId => {
+              avSlots[slotId].activeBet = 0;
+            });
+            avHistory.unshift(avCrashAt);
+            if (avHistory.length > 18) avHistory.pop();
+            avPrevRows = avLiveRows.map(r => ({ ...r }));
+            renderAviatorUI();
+
+            setTimeout(() => {
+              if (currentMiniGame !== "aviator") return;
+              avPhase = "waiting";
+              avWaitSec = 4.0;
+              avRoundNum += 1;
+              avLiveRows = generateSimulatedAviatorTable(14);
+              [1, 2].forEach(slotId => {
+                const s = avSlots[slotId];
+                if (s.autoBet && s.activeBet === 0 && !s.queued && currentBal >= s.amt) {
+                  applyBalanceDelta(-s.amt);
+                  s.activeBet = s.amt;
+                  s.cashedMult = null;
+                }
+              });
+              renderAviatorUI();
+            }, 1900);
+          } else {
+            renderAviatorUI();
+          }
+        } else if (avPhase === "waiting") {
+          avWaitSec = Number((avWaitSec - 0.1).toFixed(1));
+          if (avWaitSec <= 0) {
+            avPhase = "flying";
+            avMult = 1.00;
+            avCrashAt = pickAviatorCrashPoint();
+            avTotalWinRound = 0;
+            [1, 2].forEach(slotId => {
+              const s = avSlots[slotId];
+              s.cashedMult = null;
+              if (s.queued) {
+                s.queued = false;
+                if (currentBal >= s.amt) {
+                  applyBalanceDelta(-s.amt);
+                  s.activeBet = s.amt;
+                }
+              }
+            });
+          }
+          renderAviatorUI();
+        }
+      }, 100);
+    }
+
+    function setAvSlotMode(slotId, mode) {
+      avSlots[slotId].mode = mode === "auto" ? "auto" : "bet";
+      renderAviatorUI();
+    }
+
+    function onAvAmtInput(slotId, raw) {
+      const val = parseFloat(raw);
+      avSlots[slotId].amt = (!isNaN(val) && val >= 1) ? Math.round(val) : 1;
+      renderAviatorUI();
+    }
+
+    function stepAvAmt(slotId, delta) {
+      const next = Math.max(1, (avSlots[slotId].amt || 4) + delta);
+      avSlots[slotId].amt = next;
+      const inp = document.getElementById(`av-amt-${slotId}`);
+      if (inp) inp.value = next;
+      renderAviatorUI();
+    }
+
+    function setAvAmt(slotId, val) {
+      avSlots[slotId].amt = val;
+      const inp = document.getElementById(`av-amt-${slotId}`);
+      if (inp) inp.value = val;
+      renderAviatorUI();
+    }
+
+    function toggleAvAutoBet(slotId) {
+      const s = avSlots[slotId];
+      s.autoBet = !s.autoBet;
+      if (s.autoBet && avPhase === "waiting" && s.activeBet === 0 && currentBal >= s.amt) {
+        applyBalanceDelta(-s.amt);
+        s.activeBet = s.amt;
+        s.cashedMult = null;
+      }
+      renderAviatorUI();
+    }
+
+    function cashOutAviatorSlot(slotId, atMult) {
+      const s = avSlots[slotId];
+      if (!s.activeBet || s.cashedMult !== null) return;
+      const payout = Number((s.activeBet * atMult).toFixed(2));
+      s.cashedMult = atMult;
+      s.activeBet = 0;
+      avTotalWinRound = Number((avTotalWinRound + payout).toFixed(2));
+      applyBalanceDelta(payout);
+
+      const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username
+        ? `@${tg.initDataUnsafe.user.username}`
+        : "You";
+      avLiveRows.unshift({
+        name: uname,
+        bet: Number((payout / atMult).toFixed(2)),
+        mult: atMult,
+        win: payout,
+        isUser: true
+      });
+      renderAviatorUI();
+    }
+
+    function clickAvMainBtn(slotId) {
+      const s = avSlots[slotId];
+      const acoInp = document.getElementById(`av-aco-${slotId}`);
+      if (acoInp) {
+        const parsedAco = parseFloat(acoInp.value);
+        if (!isNaN(parsedAco) && parsedAco >= 1.05) {
+          s.aco = parsedAco;
+        }
+      }
+
+      if (s.activeBet > 0 && s.cashedMult === null) {
+        if (avPhase === "flying") {
+          cashOutAviatorSlot(slotId, avMult);
+          return;
+        }
+        if (avPhase === "waiting") {
+          applyBalanceDelta(s.activeBet);
+          s.activeBet = 0;
+          renderAviatorUI();
+          return;
+        }
+      }
+
+      if (s.queued) {
+        s.queued = false;
+        renderAviatorUI();
+        return;
+      }
+
+      if (currentBal < s.amt) {
+        alert(`⚠️ በቂ ባላንስ የለዎትም (${s.amt} ETB ያስፈልጋል) — "+" ተጭነው Deposit ያድርጉ።`);
+        return;
+      }
+
+      if (avPhase === "waiting") {
+        applyBalanceDelta(-s.amt);
+        s.activeBet = s.amt;
+        s.cashedMult = null;
+      } else {
+        s.queued = true;
+      }
+      renderAviatorUI();
+    }
+
+    function setAvBoardTab(tab) {
+      avBoardTab = tab;
+      document.getElementById("av-btab-all").classList.toggle("active", tab === "all");
+      document.getElementById("av-btab-prev").classList.toggle("active", tab === "prev");
+      document.getElementById("av-btab-top").classList.toggle("active", tab === "top");
+      renderAviatorBoard();
+    }
+
+    function renderAviatorCurveAndPlane() {
+      const rays = document.getElementById("av-rays");
+      const planeBox = document.getElementById("av-plane-box");
+      const linePath = document.getElementById("av-line-path");
+      const areaPath = document.getElementById("av-area-path");
+
+      if (rays) {
+        rays.classList.toggle("spin", avPhase === "flying");
+      }
+
+      const progress = avPhase === "waiting"
+        ? 0
+        : Math.min(1, Math.max(0.05, (avMult - 1) / 2.2));
+
+      const startX = 18;
+      const startY = 192;
+      const endX = 18 + progress * 255;
+      const endY = 192 - Math.pow(progress, 0.78) * 145;
+      const ctrlX = (startX + endX) * 0.55;
+      const ctrlY = startY - (startY - endY) * 0.25;
+
+      if (linePath && areaPath) {
+        if (avPhase === "waiting") {
+          linePath.setAttribute("d", "");
+          areaPath.setAttribute("d", "");
+        } else {
+          const dLine = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
+          const dArea = `${dLine} L ${endX} 214 L ${startX} 214 Z`;
+          linePath.setAttribute("d", dLine);
+          areaPath.setAttribute("d", dArea);
+        }
+      }
+
+      if (planeBox) {
+        if (avPhase === "waiting") {
+          planeBox.style.opacity = "0.35";
+          planeBox.style.transform = "translate(0px, 0px) rotate(0deg)";
+        } else {
+          planeBox.style.opacity = "1";
+          const tx = endX - 24;
+          const ty = endY - 196;
+          const rot = avPhase === "flew_away" ? -28 : -12 - progress * 10;
+          planeBox.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg)`;
+        }
+      }
+    }
+
+    function renderAviatorBoard() {
+      let rows = [];
+      if (avBoardTab === "prev") {
+        rows = avPrevRows.length ? avPrevRows : generateSimulatedAviatorTable(10);
+      } else if (avBoardTab === "top") {
+        rows = [...avLiveRows]
+          .filter(r => r.win !== null)
+          .sort((a, b) => (b.win || 0) - (a.win || 0))
+          .slice(0, 10);
+      } else {
+        rows = avLiveRows;
+      }
+
+      const activeBetsCount = avLiveRows.length + (avSlots[1].activeBet > 0 ? 1 : 0) + (avSlots[2].activeBet > 0 ? 1 : 0);
+      document.getElementById("av-bets-count").textContent = `${activeBetsCount} Bets`;
+      document.getElementById("av-total-win-val").textContent = `${avTotalWinRound.toFixed(2)} ETB`;
+
+      const rowsEl = document.getElementById("av-tbl-rows");
+      if (!rows.length) {
+        rowsEl.innerHTML = `<div style="font-size:11px; color:#9ca3af; text-align:center; padding:12px;">No records yet</div>`;
+        return;
+      }
+      rowsEl.innerHTML = rows.map(r => {
+        const hitCls = r.mult !== null ? "av-mult-badge hit" : "av-mult-badge";
+        const rowCls = r.mult !== null ? "av-tbl-row cashed" : "av-tbl-row";
+        const multTxt = r.mult !== null ? `${r.mult.toFixed(2)}x` : "—";
+        const winTxt = r.win !== null ? `${r.win.toFixed(2)}` : "—";
+        return `
+          <div class="${rowCls}">
+            <span style="font-weight:700; color:${r.isUser ? "#4ade80" : "#e2e8f0"};">${r.name}</span>
+            <span>${Number(r.bet).toFixed(2)}</span>
+            <span><span class="${hitCls}">${multTxt}</span></span>
+            <span style="text-align:right; font-weight:800; color:${r.win !== null ? "#22c55e" : "#9ca3af"};">${winTxt}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAviatorUI() {
+      const avHudBal = document.getElementById("av-hud-bal");
+      if (avHudBal) avHudBal.textContent = `${Number(currentBal).toFixed(2)}`;
+      document.getElementById("av-round-label").textContent = `Round #${avRoundNum}`;
+
+      const histStrip = document.getElementById("av-hist-strip");
+      histStrip.innerHTML = avHistory.map(val => {
+        let cls = "av-hist-chip low";
+        if (val >= 5) cls = "av-hist-chip high";
+        else if (val >= 2) cls = "av-hist-chip mid";
+        return `<span class="${cls}">${Number(val).toFixed(2)}x</span>`;
+      }).join("");
+
+      const waitCard = document.getElementById("av-waiting-card");
+      const centerReadout = document.getElementById("av-center-readout");
+      const statusTag = document.getElementById("av-status-tag");
+      const multText = document.getElementById("av-mult-text");
+      const waitBar = document.getElementById("av-wait-bar");
+
+      if (avPhase === "waiting") {
+        waitCard.style.display = "block";
+        centerReadout.style.display = "none";
+        if (waitBar) {
+          const pct = Math.max(0, Math.min(100, (avWaitSec / 4.0) * 100));
+          waitBar.style.width = `${pct}%`;
+        }
+      } else {
+        waitCard.style.display = "none";
+        centerReadout.style.display = "block";
+        if (avPhase === "flew_away") {
+          statusTag.className = "av-status-tag";
+          statusTag.textContent = "FLEW AWAY!";
+          multText.className = "av-mult-text flew";
+        } else {
+          statusTag.className = "av-status-tag live";
+          statusTag.textContent = "";
+          multText.className = "av-mult-text";
+        }
+        multText.textContent = `${avMult.toFixed(2)}x`;
+      }
+
+      renderAviatorCurveAndPlane();
+
+      [1, 2].forEach(slotId => {
+        const s = avSlots[slotId];
+        const isBetMode = s.mode === "bet";
+        document.getElementById(`av-m${slotId}-bet`).classList.toggle("active", isBetMode);
+        document.getElementById(`av-m${slotId}-auto`).classList.toggle("active", !isBetMode);
+        document.getElementById(`av-auto-row-${slotId}`).style.display = isBetMode ? "none" : "flex";
+        document.getElementById(`av-sw-autobet-${slotId}`).classList.toggle("on", s.autoBet);
+
+        const amtInp = document.getElementById(`av-amt-${slotId}`);
+        if (amtInp && document.activeElement !== amtInp) {
+          amtInp.value = s.amt;
+        }
+
+        document.querySelectorAll(`#panel-aviator .av-bet-card:nth-child(${slotId}) .av-pre-btn`).forEach(btn => {
+          btn.classList.toggle("active", parseInt(btn.textContent, 10) === s.amt);
+        });
+
+        const btn = document.getElementById(`av-btn-${slotId}`);
+        const topEl = document.getElementById(`av-btn${slotId}-top`);
+        const subEl = document.getElementById(`av-btn${slotId}-sub`);
+
+        btn.className = "av-main-bet-btn";
+        if (s.activeBet > 0 && s.cashedMult === null) {
+          if (avPhase === "flying") {
+            btn.classList.add("cash-state");
+            topEl.textContent = "Cash Out";
+            subEl.textContent = `${(s.activeBet * avMult).toFixed(2)} ETB`;
+          } else {
+            btn.classList.add("cancel-state");
+            topEl.textContent = "Cancel";
+            subEl.textContent = "Waiting for next round";
+          }
+        } else if (s.queued) {
+          btn.classList.add("cancel-state");
+          topEl.textContent = "Cancel";
+          subEl.textContent = "Waiting for next round";
+        } else {
+          topEl.textContent = "Bet";
+          subEl.textContent = `${Number(s.amt).toFixed(2)} ETB`;
+        }
+      });
+
+      renderAviatorBoard();
+    }
+
     /* --- FAST KENO LOGIC --- */
     function renderKenoGrid() {
       const box = document.getElementById("keno-grid");
@@ -3230,59 +4252,6 @@
       renderKenoGrid();
     }
 
-    /* --- AVIATOR LOGIC --- */
-    function resetAviator() {
-      if (aviatorTimer) {
-        clearInterval(aviatorTimer);
-        aviatorTimer = null;
-      }
-      aviatorFlying = false;
-      aviatorMult = 1.0;
-      document.getElementById("aviator-mult").textContent = "1.00x";
-      document.getElementById("aviator-status").textContent = "አውሮፕላኑ ከመብረሩ በፊት 'Cash Out' ይበሉ (Stake: 10 ETB)።";
-    }
-
-    function startAviatorFlight() {
-      if (aviatorFlying) return;
-      if (currentBal < 10) {
-        document.getElementById("aviator-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
-        return;
-      }
-      applyBalanceDelta(-10);
-
-      aviatorFlying = true;
-      aviatorMult = 1.0;
-      aviatorCrashAt = Number((1.25 + Math.random() * 2.4).toFixed(2));
-      document.getElementById("aviator-mult").textContent = "1.00x";
-      document.getElementById("aviator-status").textContent = "✈️ በረራ ተጀምሯል — 'Cash Out' ይጫኑ!";
-
-      aviatorTimer = setInterval(() => {
-        aviatorMult = Number((aviatorMult + 0.12).toFixed(2));
-        document.getElementById("aviator-mult").textContent = aviatorMult.toFixed(2) + "x";
-        if (aviatorMult >= aviatorCrashAt) {
-          clearInterval(aviatorTimer);
-          aviatorTimer = null;
-          aviatorFlying = false;
-          document.getElementById("aviator-status").textContent = `💥 በ ${aviatorCrashAt.toFixed(2)}x ተቋርጧል። እንደገና ለመብረር 'Fly' ይጫኑ።`;
-        }
-      }, 220);
-    }
-
-    function cashOutAviator() {
-      if (!aviatorFlying) {
-        document.getElementById("aviator-status").textContent = "መጀመሪያ 'Fly (10 ETB)' ይጫኑ።";
-        return;
-      }
-      if (aviatorTimer) {
-        clearInterval(aviatorTimer);
-        aviatorTimer = null;
-      }
-      aviatorFlying = false;
-      const payout = Math.round(10 * aviatorMult);
-      applyBalanceDelta(payout);
-      document.getElementById("aviator-status").textContent = `🎉 Cash Out በ ${aviatorMult.toFixed(2)}x! +${payout} ETB ወደ ባላንስዎ ተጨምሯል።`;
-    }
-
     function openMiniGame(gameKey) {
       currentMiniGame = gameKey;
       showScreen("screen-minigame");
@@ -3291,13 +4260,17 @@
       document.getElementById("panel-aviator").style.display = gameKey === "aviator" ? "block" : "none";
 
       if (gameKey === "chicken") {
+        stopAviatorLoop();
         renderChickenUI();
+      } else if (gameKey === "aviator") {
+        stopLaneVehicleRotations();
+        renderAviatorUI();
+        startAviatorEngine();
       } else {
         stopLaneVehicleRotations();
+        stopAviatorLoop();
         if (gameKey === "keno") {
           renderKenoGrid();
-        } else if (gameKey === "aviator" && !aviatorFlying && aviatorMult === 1.0) {
-          resetAviator();
         }
       }
     }
@@ -3724,6 +4697,7 @@
     refreshTopHud();
     updatePreGameUI();
     renderChickenUI();
+    renderAviatorUI();
     syncBalanceFromServer();
 
     if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
