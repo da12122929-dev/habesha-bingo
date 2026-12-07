@@ -45,6 +45,7 @@ CBE_ACCOUNT = "1000716855458"
 RECEIVER_NAME = "Daniel Gebreslase"
 MIN_DEPOSIT = 20
 MIN_WITHDRAW = 50
+WITHDRAW_FEE_PERCENT = 1.0  # 1% fee (e.g. 600 ብር -> 6 ብር fee, 594 ብር net)
 
 INVALID_RECEIPT_MSG = (
     "በዚህ የዲፖዚት ደረሰኝ ምንም ልናገኝ አልቻልንም ድጋሚ ይሞክሩ ወይም ትክክለኛውን የደረሰኝ ቁጥር ያግቡ!"
@@ -99,11 +100,19 @@ def init_db() -> None:
                 method TEXT NOT NULL,
                 account TEXT NOT NULL,
                 amount REAL NOT NULL,
+                fee REAL DEFAULT 0.0,
+                net_amount REAL DEFAULT 0.0,
                 status TEXT DEFAULT 'pending',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
             """
         )
+        # Migrate older databases if fee / net_amount columns are missing
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(withdrawals)").fetchall()]
+        if "fee" not in cols:
+            conn.execute("ALTER TABLE withdrawals ADD COLUMN fee REAL DEFAULT 0.0")
+        if "net_amount" not in cols:
+            conn.execute("ALTER TABLE withdrawals ADD COLUMN net_amount REAL DEFAULT 0.0")
         conn.commit()
 
 
@@ -151,6 +160,12 @@ def fmt_amt(val: float) -> str:
 
 def calc_win(stake: int) -> int:
     return BASE_WIN.get(stake, int(stake * 1.8))
+
+
+def calc_withdraw_fee(amount: float) -> tuple[float, float]:
+    fee = round(amount * (WITHDRAW_FEE_PERCENT / 100.0), 2)
+    net_amount = round(amount - fee, 2)
+    return fee, net_amount
 
 
 def extract_url(text: str) -> str | None:
@@ -413,11 +428,10 @@ async def send_withdraw_confirm_box(
         "account": account,
     }
     text = (
-        f"💸 **የመውጣት መረጃ ማጠቃለያ**\n\n"
+        f"💸 **የመውጣት ማረጋገጫ**\n\n"
         f"💳 Payment Method: **{method}**\n"
         f"📱 Account Number: `{account}`\n"
-        f"💰 የነበረዎት ባላንስ: **{fmt_amt(bal)} ብር**\n"
-        f"💸 የሚያወጡት ብር: **{fmt_amt(amount)} ብር**\n\n"
+        f"💰 Amount: **{fmt_amt(amount)} ብር**\n\n"
         f"**Confirm Withdrawal?**"
     )
     kb = InlineKeyboardMarkup(
@@ -454,7 +468,7 @@ async def withdraw_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         context.user_data.pop("flow", None)
         await update.message.reply_text(
             f"❌ **ለማውጣት በቂ ባላንስ የለዎትም!**\n\n"
-            f"⚠️ ዝቅተኛው የማውጣት መጠን: **{MIN_WITHDRAW} ብር**\n"
+            f"⚠️ ዝቅተኛው የመውጣት መጠን **{MIN_WITHDRAW} ብር** ነው\n"
             f"💳 የእርስዎ ባላንስ: **{fmt_amt(bal)} ብር**",
             parse_mode="Markdown",
             reply_markup=main_reply_menu(user.id),
@@ -463,9 +477,8 @@ async def withdraw_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
     context.user_data["flow"] = {"type": "withdraw", "step": "choose_amount"}
     await update.message.reply_text(
-        f"💸 **ማውጣት የፈለጉትን ብር ይምረጡ ወይም ከስር ይጻፉ**\n\n"
-        f"⚠️ **ዝቅተኛው የማውጣት መጠን {MIN_WITHDRAW} ብር ነው**\n"
-        f"💳 የአሁን ባላንስ: **{fmt_amt(bal)} ብር**",
+        f"💸 **ማውጣት የፈለጉትን ብር ይምረጡ ወይም ከስር ይጻፉልን**\n\n"
+        f"⚠️ **ዝቅተኛው የመውጣት መጠን {MIN_WITHDRAW} ብር ነው**",
         parse_mode="Markdown",
         reply_markup=withdraw_amount_keyboard(),
     )
@@ -622,7 +635,7 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             amt = float(match.group(1))
             if amt < MIN_WITHDRAW:
                 await update.message.reply_text(
-                    f"⚠️ ዝቅተኛው የማውጣት መጠን **{MIN_WITHDRAW} ብር** ነው።",
+                    f"⚠️ ዝቅተኛው የመውጣት መጠን **{MIN_WITHDRAW} ብር** ነው።",
                     parse_mode="Markdown",
                 )
                 return
@@ -674,7 +687,6 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
 
 async def handle_photo_proof(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    user = update.effective_user
     flow = context.user_data.get("flow")
     if not flow or flow.get("type") != "deposit" or flow.get("step") != "waiting_proof":
         return
@@ -738,7 +750,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         await query.answer()
         if amt < MIN_WITHDRAW:
             await query.message.reply_text(
-                f"⚠️ ዝቅተኛው የማውጣት መጠን **{MIN_WITHDRAW} ብር** ነው።",
+                f"⚠️ ዝቅተኛው የመውጣት መጠን **{MIN_WITHDRAW} ብር** ነው።",
                 parse_mode="Markdown",
             )
             return
@@ -810,20 +822,40 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             )
             return
 
+        fee, net_amt = calc_withdraw_fee(amt)
         remaining_bal = change_balance(user.id, -amt)
         with get_db() as conn:
             cur = conn.execute(
-                "INSERT INTO withdrawals (user_id, method, account, amount, status) VALUES (?, ?, ?, ?, 'pending')",
-                (user.id, method, account, amt),
+                "INSERT INTO withdrawals (user_id, method, account, amount, fee, net_amount, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')",
+                (user.id, method, account, amt, fee, net_amt),
             )
             wd_id = cur.lastrowid
             conn.commit()
 
         await query.edit_message_text(
-            f"⏳ የማውጣት ጥያቄዎ (**#{wd_id}**) በ **{fmt_amt(amt)} ብር** ተልኳል።\n"
-            f"💳 የተረፈ ባላንስ: **{fmt_amt(remaining_bal)} ETB**\n"
-            f"ብሩ ሲላክ ወደ **{method}** (`{account}`) ይደርስዎታል።",
+            f"💸 **የመውጣት ማረጋገጫ**\n\n"
+            f"💳 Payment Method: **{method}**\n"
+            f"📱 Account Number: `{account}`\n"
+            f"💰 Amount: **{fmt_amt(amt)} ብር**\n\n"
+            f"✅ ተረጋግጧል",
             parse_mode="Markdown",
+        )
+
+        fee_label = f"{method.lower()} fee {fmt_amt(WITHDRAW_FEE_PERCENT)}%"
+        cancel_kb = InlineKeyboardMarkup(
+            [[InlineKeyboardButton("❌ ሰርዝ", callback_data=f"wd_cancel:{wd_id}")]]
+        )
+        await query.message.reply_text(
+            f"⏳ **Withdraw ጀምሮአል እባኮ ትንሽ ይጠብቁን!**\n\n"
+            f"💸 የመውጣት ዝርዝር:\n"
+            f"💵 የጠየቁት መጠን: **{fmt_amt(amt)} ብር**\n"
+            f"💳 {fee_label}: **{fmt_amt(fee)} ብር**\n"
+            f"📱 ወደ: `{account}`\n"
+            f"💰 ቀሪ ሂሳብ: **{fmt_amt(remaining_bal)} ብር**\n\n"
+            f"⏳ የመውጣት ጥያቄዎ በመጠባበቅ ላይ ነው።\n"
+            f"እንደተፈቀደ ወዲያውኑ እናሳውቅዎታለን።",
+            parse_mode="Markdown",
+            reply_markup=cancel_kb,
         )
 
         admin_kb = InlineKeyboardMarkup(
@@ -842,12 +874,44 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 f"• User: {uname} ({user.id})\n"
                 f"• የነበረው ባላንስ: {fmt_amt(prev_bal)} ብር\n"
                 f"• የሚያወጣው ብር: {fmt_amt(amt)} ብር\n"
-                f"• የተረፈ ባላንስ: {fmt_amt(remaining_bal)} ብር\n"
+                f"• {fee_label}: {fmt_amt(fee)} ብር\n"
+                f"• የሚላክለት (Net): {fmt_amt(net_amt)} ብር\n"
+                f"• ቀሪ ሂሳብ: {fmt_amt(remaining_bal)} ብር\n"
                 f"• Method: {method}\n"
                 f"• Account: {account}\n\n"
-                f"ብሩን ወደ {method} አካውንቱ ({account}) ከላኩ በኋላ Approve Paid ይጫኑ።"
+                f"ብሩን ({fmt_amt(net_amt)} ብር) ወደ {method} አካውንቱ ({account}) ከላኩ በኋላ Approve Paid ይጫኑ።"
             ),
             reply_markup=admin_kb,
+        )
+    elif data.startswith("wd_cancel:"):
+        wd_id = int(data.split(":", 1)[1])
+        with get_db() as conn:
+            row = conn.execute("SELECT * FROM withdrawals WHERE id = ?", (wd_id,)).fetchone()
+            if not row:
+                await query.answer("ጥያቄው አልተገኘም።", show_alert=True)
+                return
+            if int(row["user_id"]) != user.id:
+                await query.answer("ይህ ጥያቄ የእርስዎ አይደለም።", show_alert=True)
+                return
+            if row["status"] != "pending":
+                await query.answer("ይህ ጥያቄ ቀድሞ ተስተናግዷል ወይም ተሰርዟል።", show_alert=True)
+                return
+            amt = float(row["amount"])
+            conn.execute("UPDATE withdrawals SET status = 'cancelled' WHERE id = ?", (wd_id,))
+            conn.commit()
+
+        new_bal = change_balance(user.id, amt)
+        await query.answer("የመውጣት ጥያቄዎ ተሰርዟል።")
+        await query.edit_message_text(
+            f"❌ **የመውጣት ጥያቄዎ (#{wd_id}) ተሰርዟል።**\n"
+            f"💰 **{fmt_amt(amt)} ብር** ወደ ሂሳብዎ ተመልሷል።\n"
+            f"💳 አዲስ ቀሪ ሂሳብ: **{fmt_amt(new_bal)} ብር**",
+            parse_mode="Markdown",
+        )
+        uname = f"@{user.username}" if user.username else "N/A"
+        await context.bot.send_message(
+            chat_id=ADMIN_ID,
+            text=f"❌ Withdrawal #{wd_id} ({fmt_amt(amt)} ብር) በተጠቃሚው {uname} ({user.id}) ተሰርዟል።",
         )
     elif data.startswith("adm_w:"):
         if user.id != ADMIN_ID:
@@ -858,21 +922,23 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         with get_db() as conn:
             row = conn.execute("SELECT * FROM withdrawals WHERE id = ?", (wd_id,)).fetchone()
             if not row or row["status"] != "pending":
-                await query.answer("ይህ ጥያቄ ቀድሞ ተስተናግዷል።", show_alert=True)
+                await query.answer("ይህ ጥያቄ ቀድሞ ተስተናግዷል ወይም በተጠቃሚው ተሰርዟል።", show_alert=True)
                 return
             target_uid = int(row["user_id"])
             amt = float(row["amount"])
-            method = str(row["method"])
-            account = str(row["account"])
+            net_amt = float(row["net_amount"]) if row["net_amount"] else amt
             if action == "ok":
                 conn.execute("UPDATE withdrawals SET status = 'approved' WHERE id = ?", (wd_id,))
                 conn.commit()
+                current_bal = get_balance(target_uid)
                 await query.answer("Marked as paid.")
                 await context.bot.send_message(
                     chat_id=target_uid,
                     text=(
-                        f"✅ የ **{fmt_amt(amt)} ብር** Withdrawal (#{wd_id}) ጸድቋል!\n"
-                        f"💳 ብሩ ወደ **{method}** አካውንትዎ (`{account}`) ተልኳል።"
+                        f"✅ **Withdraw ተሳክቷል!**\n\n"
+                        f"💰 **{fmt_amt(net_amt)} ብር** ወደ አካውንትዎ ተላከ\n"
+                        f"📊 ቀሪ ሂሳብ: **{fmt_amt(current_bal)} ብር**\n\n"
+                        f"🎉 እናመሰግናለን!"
                     ),
                     parse_mode="Markdown",
                 )
@@ -886,7 +952,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                     chat_id=target_uid,
                     text=(
                         f"❌ የ **{fmt_amt(amt)} ብር** Withdrawal (#{wd_id}) ስላልተሳካ ብሩ ወደ ባላንስዎ ተመልሷል።\n"
-                        f"💳 አዲስ ባላንስ: **{fmt_amt(new_bal)} ETB**"
+                        f"💳 አዲስ ቀሪ ሂሳብ: **{fmt_amt(new_bal)} ብር**"
                     ),
                     parse_mode="Markdown",
                 )
