@@ -181,8 +181,27 @@
       text-align: center;
       padding: 10px;
       border: 2px solid rgba(255,255,255,0.08);
+      overflow: hidden;
     }
-    .bingo { background: linear-gradient(135deg, #ec4899, #7c3aed); }
+    .bingo {
+      background: radial-gradient(circle at 30% 20%, #38bdf8, #4f46e5 55%, #be185d 100%);
+      padding: 6px;
+      justify-content: center;
+    }
+    .bingo-art-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bingo-svg-art {
+      width: 100%;
+      height: 100%;
+      max-width: 170px;
+      max-height: 170px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    }
     .chicken { background: linear-gradient(135deg, #eab308, #c2410c); }
     .keno { background: linear-gradient(135deg, #06b6d4, #1d4ed8); }
     .aviator { background: linear-gradient(135deg, #f43f5e, #881337); }
@@ -2300,7 +2319,45 @@
 
       <div class="grid-2">
         <div class="game-card" onclick="openBingoStakes()">
-          <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
+          <div class="thumb bingo">
+            <div class="bingo-art-wrap">
+              <svg class="bingo-svg-art" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="bgCardGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="55%" stop-color="#6366f1" />
+                    <stop offset="100%" stop-color="#ec4899" />
+                  </linearGradient>
+                  <linearGradient id="bingoTextGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fef08a" />
+                    <stop offset="50%" stop-color="#f97316" />
+                    <stop offset="100%" stop-color="#dc2626" />
+                  </linearGradient>
+                  <radialGradient id="blueBallGrad" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#bae6fd" />
+                    <stop offset="55%" stop-color="#0284c7" />
+                    <stop offset="100%" stop-color="#1e3a8a" />
+                  </radialGradient>
+                  <radialGradient id="pinkBallGrad" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#fbcfe8" />
+                    <stop offset="55%" stop-color="#db2777" />
+                    <stop offset="100%" stop-color="#831843" />
+                  </radialGradient>
+                </defs>
+                <rect x="10" y="10" width="160" height="160" rx="28" fill="url(#bgCardGrad)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" />
+                <polygon points="34,26 38,35 48,36 40,42 43,52 34,46 25,52 28,42 20,36 30,35" fill="#facc15" stroke="#78350f" stroke-width="1.8" />
+                <polygon points="145,25 148,33 157,34 150,39 152,48 145,43 138,48 140,39 133,34 142,33" fill="#fde047" stroke="#78350f" stroke-width="1.8" />
+                <circle cx="96" cy="46" r="26" fill="url(#blueBallGrad)" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="96" cy="46" r="11" fill="#ffffff" />
+                <text x="96" y="50" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">B</text>
+                <circle cx="88" cy="126" r="32" fill="url(#pinkBallGrad)" stroke="#ffffff" stroke-width="2.5" />
+                <circle cx="88" cy="126" r="13" fill="#ffffff" />
+                <polygon points="88,116 91,123 99,123 93,128 95,135 88,131 81,135 83,128 77,123 85,123" fill="#ec4899" />
+                <text x="90" y="103" text-anchor="middle" font-size="35" font-weight="900" letter-spacing="1.5" fill="#450a0a" stroke="#450a0a" stroke-width="6" stroke-linejoin="round">BINGO</text>
+                <text x="90" y="101" text-anchor="middle" font-size="35" font-weight="900" letter-spacing="1.5" fill="url(#bingoTextGrad)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round">BINGO</text>
+              </svg>
+            </div>
+          </div>
           <div class="meta"><span>👤 24</span><span>Bingo</span></div>
         </div>
         <div class="game-card" onclick="openMiniGame('chicken')">
