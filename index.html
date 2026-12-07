@@ -1626,47 +1626,304 @@
       background: rgba(34, 197, 94, 0.15);
     }
 
-    /* Fast Keno */
-    .mini-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
-    .mini-sub { font-size: 13px; color: #b8c0d4; margin-bottom: 12px; line-height: 1.4; }
-    .keno-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+    /* --- KIRON-STYLE KENO & BETSLIP (1-80) --- */
+    .kn-shell {
+      background: #11151c;
+      border: 1px solid #252c3a;
+      border-radius: 14px;
+      overflow: hidden;
+      color: #f8fafc;
     }
-    .keno-num {
-      background: #1a1f2e;
-      border: 1px solid #2d3650;
-      border-radius: 8px;
-      padding: 9px 0;
+    .kn-top-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #181d27;
+      border-bottom: 1px solid #272f3e;
+    }
+    .kn-top-tab {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .kn-top-tab.active {
+      background: #1e2533;
+      color: #ffffff;
+      border-bottom-color: #22c55e;
+    }
+    .kn-slip-badge {
+      background: #22c55e;
+      color: #052e16;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .kn-draw-banner {
+      background: linear-gradient(180deg, #1b222e, #121720);
+      padding: 8px 10px;
+      border-bottom: 1px solid #242c3b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .kn-draw-id {
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .kn-draw-balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 5px;
+    }
+    .kn-ball-chip {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #252d3d;
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #39445b;
+    }
+    .kn-ball-chip.hit {
+      background: #22c55e;
+      color: #052e16;
+      border-color: #86efac;
+    }
+    .kn-controls-bar {
+      background: #171c26;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #252d3c;
+    }
+    .kn-tool-btn {
+      background: #262f40;
+      color: #f1f5f9;
+      border: 1px solid #39455c;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .kn-tool-btn.clear {
+      background: #3f1d24;
+      color: #fecaca;
+      border-color: #7f1d1d;
+    }
+    .kn-payout-strip {
+      background: #131822;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      color: #86efac;
+      border-bottom: 1px solid #222a38;
+    }
+    .kn-grid-80 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      padding: 8px;
+      background: #0e1218;
+    }
+    .kn-num-btn {
+      background: #b45309;
+      border: 1px solid #d97706;
+      border-radius: 6px;
+      padding: 8px 0;
       text-align: center;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
+      color: #ffffff;
       cursor: pointer;
+      user-select: none;
     }
-    .keno-num.picked { background: #2563eb; border-color: #93c5fd; color: #ffffff; }
-    .keno-num.drawn { background: #10b981; border-color: #6ee7b7; color: #052e16; }
-    .action-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-action-main {
-      background: #10b981;
+    .kn-num-btn.picked {
+      background: #16a34a;
+      border-color: #86efac;
+      color: #ffffff;
+    }
+    .kn-num-btn.drawn-hit {
+      background: #22c55e;
+      border-color: #fef08a;
       color: #052e16;
-      border: none;
+    }
+    .kn-num-btn.drawn-miss {
+      background: #334155;
+      border-color: #64748b;
+      color: #e2e8f0;
+    }
+    .kn-bottom-bar {
+      padding: 10px;
+      background: #171c26;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+    }
+    .kn-add-btn {
+      background: #16a34a;
+      color: #ffffff;
+      border: 1px solid #4ade80;
       border-radius: 10px;
-      padding: 12px;
+      padding: 12px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .kn-play-now-btn {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #111827;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .kn-slip-wrap {
+      padding: 10px;
+      background: #11151c;
+    }
+    .kn-slip-card {
+      background: #1a202c;
+      border: 1px solid #2e384b;
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+    .kn-slip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .kn-slip-nums {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .kn-slip-mult {
+      background: #14532d;
+      color: #86efac;
+      border: 1px solid #22c55e;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .kn-slip-rem {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .kn-slip-stake-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kn-slip-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f131a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+    .kn-slip-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: #253044;
+      color: #ffffff;
       font-size: 14px;
       font-weight: 900;
       cursor: pointer;
     }
-    .btn-action-alt {
-      background: #f59e0b;
-      color: #1f1300;
+    .kn-slip-amt-input {
+      width: 72px;
+      background: transparent;
       border: none;
-      border-radius: 10px;
-      padding: 12px;
+      color: #ffffff;
+      text-align: center;
       font-size: 14px;
       font-weight: 900;
+      outline: none;
+    }
+    .kn-slip-towin {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+    .kn-summary-box {
+      background: #161b26;
+      border: 1px solid #2a3447;
+      border-radius: 11px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .kn-summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+    .kn-place-slip-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: 11px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 900;
       cursor: pointer;
+      margin-top: 6px;
+    }
+    .kn-status-banner {
+      margin: 8px 10px 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #172030;
+      border: 1px solid #2c3b57;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
     }
 
     /* --- MANUAL P2P DEPOSIT & WITHDRAW MODAL --- */
@@ -2293,14 +2550,73 @@
         </div>
       </div>
 
-      <!-- FAST KENO PANEL -->
-      <div class="mini-box" id="panel-keno" style="display:none;">
-        <div class="mini-title">🔢 Fast Keno</div>
-        <div class="mini-sub" id="keno-status">እስከ 5 ቁጥሮች ይምረጡ (Stake: 10 ETB) ከዚያ "Draw Keno" ይጫኑ።</div>
-        <div class="keno-grid" id="keno-grid"></div>
-        <div class="action-row-2">
-          <button class="btn-action-main" type="button" onclick="drawFastKeno()">Draw Keno</button>
-          <button class="btn-action-alt" type="button" onclick="resetKeno()">Clear</button>
+      <!-- KIRON-STYLE KENO & BETSLIP PANEL (1-80) -->
+      <div class="mini-box" id="panel-keno" style="display:none; padding:0; border:none; background:transparent;">
+        <div class="kn-shell">
+          <div class="kn-top-tabs">
+            <button type="button" class="kn-top-tab active" id="kn-tab-board" onclick="setKenoViewTab('board')">
+              🔢 KENO (1–80)
+            </button>
+            <button type="button" class="kn-top-tab" id="kn-tab-slip" onclick="setKenoViewTab('slip')">
+              🧾 BETSLIP <span class="kn-slip-badge" id="kn-slip-count">0</span>
+            </button>
+          </div>
+
+          <div id="kn-board-view">
+            <div class="kn-draw-banner">
+              <div>
+                <span class="kn-draw-id" id="kn-draw-label">DRAW #80458</span>
+                <span style="color:#94a3b8; margin-left:6px;" id="kn-picked-txt">Picked: 0/10</span>
+              </div>
+              <span style="color:#4ade80; font-weight:800;" id="kn-bal-inline">0.00 ETB</span>
+              <div class="kn-draw-balls" id="kn-last-balls"></div>
+            </div>
+
+            <div class="kn-controls-bar">
+              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ QUICK PICK (3)</button>
+              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(5)">🎲 5 NUMBERS</button>
+              <button type="button" class="kn-tool-btn clear" onclick="resetKeno()">🗑️ CLEAR</button>
+            </div>
+
+            <div class="kn-payout-strip">
+              <span id="kn-payout-label">HIGHEST PAYOUT 35x FROM 1–3</span>
+              <span id="kn-est-win-preview">Min Stake: 5 ETB</span>
+            </div>
+
+            <div class="kn-grid-80" id="keno-grid"></div>
+
+            <div class="kn-bottom-bar">
+              <button class="kn-add-btn" type="button" onclick="addCurrentKenoToBetslip()">
+                ➕ ADD TO BETSLIP
+              </button>
+              <button class="kn-play-now-btn" type="button" onclick="playKenoSelectionNow()">
+                ▶ PLAY NOW (10 ETB)
+              </button>
+            </div>
+          </div>
+
+          <div id="kn-slip-view" class="kn-slip-wrap" style="display:none;">
+            <div id="kn-slip-items"></div>
+
+            <div class="kn-summary-box" id="kn-slip-summary">
+              <div class="kn-summary-line">
+                <span>TOTAL STAKE:</span>
+                <span id="kn-total-stake-txt">0.00 ETB</span>
+              </div>
+              <div class="kn-summary-line" style="margin-bottom:0; color:#4ade80;">
+                <span>TOTAL "TO WIN":</span>
+                <span id="kn-total-towin-txt">0.00 ETB</span>
+              </div>
+            </div>
+
+            <button type="button" class="kn-place-slip-btn" id="kn-place-slip-btn" onclick="placeKenoBetslip()">
+              PLACE BETSLIP
+            </button>
+          </div>
+
+          <div class="kn-status-banner" id="keno-status">
+            ከ 1 እስከ 80 ቁጥሮች ይምረጡ (ለምሳሌ 15, 21, 33) እና "ADD TO BETSLIP" በማለት በ BETSLIP ውስጥ በእያንዳንዱ መደብ ላይ የራስዎን Stake ያስገቡ።
+          </div>
         </div>
       </div>
 
@@ -2584,6 +2900,7 @@
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
     const MIN_AVIATOR_BET_ETB = 5;
+    const MIN_KENO_BET_ETB = 5;
     const MAX_PLAYERS_PER_ROUND = 30;
     const WINNER_SHARE = 0.80;
     const ADMIN_SHARE = 0.20;
@@ -2729,13 +3046,21 @@
     let crMusicOn = true;
     let crHistory = [];
 
-    /* Fast Keno state */
+    /* Kiron-style Keno (1-80) & Betslip state */
     let kenoPicked = new Set();
     let kenoDrawn = new Set();
+    let kenoLastBalls = [15, 21, 33, 20, 40, 52, 7, 14, 28, 39, 44, 51, 58, 63, 68, 71, 74, 77, 79, 80];
+    let kenoDrawCounter = 80458;
+    let kenoViewTab = "board";
+    let kenoBetslip = [
+      { id: 1, numbers: [15, 21, 33], stake: 10 },
+      { id: 2, numbers: [20, 40, 52], stake: 10 }
+    ];
+    let nextKenoSlipId = 3;
 
     /* Spribe-style Aviator state (Min 5 ETB, No automatic win without Cash Out) */
     let avLoopTimer = null;
-    let avPhase = "flying"; // "waiting" | "flying" | "flew_away"
+    let avPhase = "flying";
     let avMult = 1.00;
     let avCrashAt = 1.45;
     let avWaitSec = 4.0;
@@ -3298,6 +3623,8 @@
       if (crHudBal) crHudBal.textContent = `${Number(currentBal).toFixed(1).replace(/\.0$/, "")}`;
       const avHudBal = document.getElementById("av-hud-bal");
       if (avHudBal) avHudBal.textContent = `${Number(currentBal).toFixed(2)}`;
+      const knBalInline = document.getElementById("kn-bal-inline");
+      if (knBalInline) knBalInline.textContent = `${Number(currentBal).toFixed(2)} ETB`;
       const wBal = document.getElementById("wallet-modal-bal");
       if (wBal) wBal.textContent = `${Math.round(currentBal)} ETB`;
       renderStakeButtons();
@@ -3337,7 +3664,7 @@
         }
       } else if (activeId === "screen-minigame") {
         if (currentMiniGame === "chicken") renderChickenUI();
-        else if (currentMiniGame === "keno") renderKenoGrid();
+        else if (currentMiniGame === "keno") renderKenoUI();
         else if (currentMiniGame === "aviator") renderAviatorUI();
       }
     }
@@ -3834,8 +4161,6 @@
         if (avPhase === "flying") {
           avMult = Number((avMult + 0.02 + (avMult - 1) * 0.015).toFixed(2));
 
-          // Only Auto Cash Out triggers payout automatically when enabled by user;
-          // otherwise player MUST click Cash Out before FLEW AWAY!
           [1, 2].forEach(slotId => {
             const s = avSlots[slotId];
             if (s.activeBet > 0 && s.cashedMult === null && s.mode === "auto" && avMult >= s.aco) {
@@ -4217,67 +4542,265 @@
       renderAviatorBoard();
     }
 
-    /* --- FAST KENO LOGIC --- */
+    /* --- KIRON-STYLE KENO (1-80) & BETSLIP LOGIC --- */
+    function getKenoMultiplier(pickCount, hits) {
+      if (pickCount <= 0 || hits <= 0) return 0;
+      if (pickCount <= 3) {
+        if (hits >= 3) return 35.0;
+        if (hits === 2) return 4.5;
+        return 1.2;
+      }
+      if (pickCount <= 6) {
+        if (hits >= 5) return 80.0;
+        if (hits === 4) return 15.0;
+        if (hits === 3) return 4.0;
+        return 0;
+      }
+      if (hits >= 7) return 150.0;
+      if (hits === 6) return 35.0;
+      if (hits === 5) return 9.0;
+      if (hits === 4) return 2.5;
+      return 0;
+    }
+
+    function getMaxKenoMultiplierForCount(pickCount) {
+      if (pickCount <= 0) return 35;
+      if (pickCount <= 3) return 35;
+      if (pickCount <= 6) return 80;
+      return 150;
+    }
+
+    function setKenoViewTab(tab) {
+      kenoViewTab = tab === "slip" ? "slip" : "board";
+      document.getElementById("kn-tab-board").classList.toggle("active", kenoViewTab === "board");
+      document.getElementById("kn-tab-slip").classList.toggle("active", kenoViewTab === "slip");
+      document.getElementById("kn-board-view").style.display = kenoViewTab === "board" ? "block" : "none";
+      document.getElementById("kn-slip-view").style.display = kenoViewTab === "slip" ? "block" : "none";
+      renderKenoUI();
+    }
+
+    function quickPickKeno(count = 3) {
+      kenoPicked.clear();
+      kenoDrawn.clear();
+      const pool = Array.from({ length: 80 }, (_, i) => i + 1);
+      const target = Math.min(10, Math.max(1, count));
+      for (let i = 0; i < target; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        kenoPicked.add(pool.splice(idx, 1)[0]);
+      }
+      renderKenoUI();
+    }
+
+    function resetKeno() {
+      kenoPicked.clear();
+      kenoDrawn.clear();
+      renderKenoUI();
+    }
+
+    function addCurrentKenoToBetslip() {
+      if (kenoPicked.size === 0) {
+        alert("መጀመሪያ ከ 1 እስከ 80 ቢያንስ 1 ቁጥር ይምረጡ።");
+        return;
+      }
+      const nums = Array.from(kenoPicked).sort((a, b) => a - b);
+      kenoBetslip.push({
+        id: nextKenoSlipId++,
+        numbers: nums,
+        stake: 10
+      });
+      kenoPicked.clear();
+      document.getElementById("keno-status").textContent =
+        `✅ ቁጥሮች (${nums.join(", ")}) ወደ BETSLIP ገብተዋል። BETSLIP tab ላይ Stake ማስተካከል ይችላሉ።`;
+      renderKenoUI();
+    }
+
+    function removeKenoSlipItem(slipId) {
+      kenoBetslip = kenoBetslip.filter(item => item.id !== slipId);
+      renderKenoUI();
+    }
+
+    function updateKenoSlipStake(slipId, rawVal) {
+      const item = kenoBetslip.find(x => x.id === slipId);
+      if (!item) return;
+      const parsed = parseFloat(rawVal);
+      if (!isNaN(parsed) && parsed >= MIN_KENO_BET_ETB) {
+        item.stake = Math.round(parsed * 10) / 10;
+      } else {
+        item.stake = MIN_KENO_BET_ETB;
+      }
+      renderKenoBetslip();
+    }
+
+    function stepKenoSlipStake(slipId, delta) {
+      const item = kenoBetslip.find(x => x.id === slipId);
+      if (!item) return;
+      item.stake = Math.max(MIN_KENO_BET_ETB, Math.round((item.stake + delta) * 10) / 10);
+      renderKenoBetslip();
+    }
+
+    function runKenoDrawForSlips(slipsToPlay) {
+      const totalStake = slipsToPlay.reduce((acc, s) => acc + Math.max(MIN_KENO_BET_ETB, Number(s.stake) || MIN_KENO_BET_ETB), 0);
+      if (currentBal < totalStake) {
+        document.getElementById("keno-status").textContent =
+          `❌ በቂ ባላንስ የለዎትም! የሚያስፈልገው: ${totalStake.toFixed(2)} ETB (ባላንስዎ: ${currentBal.toFixed(2)} ETB)`;
+        return;
+      }
+
+      applyBalanceDelta(-totalStake);
+      kenoDrawCounter += 1;
+
+      const pool = Array.from({ length: 80 }, (_, i) => i + 1);
+      kenoDrawn.clear();
+      const drawnArr = [];
+      for (let i = 0; i < 20; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const num = pool.splice(idx, 1)[0];
+        kenoDrawn.add(num);
+        drawnArr.push(num);
+      }
+      kenoLastBalls = drawnArr;
+
+      let totalWon = 0;
+      const slipSummaries = slipsToPlay.map(item => {
+        const hits = item.numbers.filter(n => kenoDrawn.has(n)).length;
+        const mult = getKenoMultiplier(item.numbers.length, hits);
+        const won = Number((item.stake * mult).toFixed(2));
+        totalWon = Number((totalWon + won).toFixed(2));
+        return `[${item.numbers.join(",")}] → ${hits}/${item.numbers.length} hits (${mult}x) = +${won.toFixed(2)} ETB`;
+      });
+
+      if (totalWon > 0) {
+        applyBalanceDelta(totalWon);
+      }
+
+      const net = Number((totalWon - totalStake).toFixed(2));
+      document.getElementById("keno-status").textContent =
+        `🎯 DRAW #${kenoDrawCounter}: ${slipSummaries.join(" | ")} · አጠቃላይ ሽልማት: ${totalWon.toFixed(2)} ETB (Net: ${net >= 0 ? "+" : ""}${net.toFixed(2)} ETB)`;
+
+      kenoViewTab = "board";
+      document.getElementById("kn-tab-board").classList.add("active");
+      document.getElementById("kn-tab-slip").classList.remove("active");
+      document.getElementById("kn-board-view").style.display = "block";
+      document.getElementById("kn-slip-view").style.display = "none";
+      renderKenoUI();
+    }
+
+    function playKenoSelectionNow() {
+      if (kenoPicked.size === 0) {
+        alert("መጀመሪያ ከ 1 እስከ 80 ቢያንስ 1 ቁጥር ይምረጡ።");
+        return;
+      }
+      const nums = Array.from(kenoPicked).sort((a, b) => a - b);
+      runKenoDrawForSlips([{ id: 0, numbers: nums, stake: 10 }]);
+    }
+
+    function placeKenoBetslip() {
+      if (!kenoBetslip.length) {
+        alert("Betslip ባዶ ነው — መጀመሪያ ቁጥሮች መርጠው ADD TO BETSLIP ይበሉ።");
+        return;
+      }
+      runKenoDrawForSlips(kenoBetslip);
+    }
+
+    function renderKenoBetslip() {
+      document.getElementById("kn-slip-count").textContent = String(kenoBetslip.length);
+      const listEl = document.getElementById("kn-slip-items");
+
+      if (!kenoBetslip.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:#94a3b8; font-size:12px;">Betslip ባዶ ነው። ከ KENO (1–80) tab ላይ ቁጥሮች ይምረጡና ADD TO BETSLIP ይጫኑ።</div>`;
+      } else {
+        listEl.innerHTML = kenoBetslip.map(item => {
+          const maxM = getMaxKenoMultiplierForCount(item.numbers.length);
+          const estWin = (item.stake * maxM).toFixed(2);
+          return `
+            <div class="kn-slip-card">
+              <div class="kn-slip-top">
+                <div>
+                  <span class="kn-slip-nums">${item.numbers.join(", ")}</span>
+                  <span class="kn-slip-mult" style="margin-left:6px;">Up to ${maxM}x</span>
+                </div>
+                <button type="button" class="kn-slip-rem" onclick="removeKenoSlipItem(${item.id})">✕</button>
+              </div>
+              <div class="kn-slip-stake-row">
+                <div class="kn-slip-stepper">
+                  <button type="button" class="kn-slip-step-btn" onclick="stepKenoSlipStake(${item.id}, -5)">−</button>
+                  <input
+                    type="number"
+                    class="kn-slip-amt-input"
+                    min="${MIN_KENO_BET_ETB}"
+                    step="1"
+                    value="${item.stake}"
+                    oninput="updateKenoSlipStake(${item.id}, this.value)"
+                  />
+                  <button type="button" class="kn-slip-step-btn" onclick="stepKenoSlipStake(${item.id}, 5)">+</button>
+                </div>
+                <div class="kn-slip-towin">To Win: ${estWin} ETB</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const totalStake = kenoBetslip.reduce((acc, s) => acc + Math.max(MIN_KENO_BET_ETB, Number(s.stake) || MIN_KENO_BET_ETB), 0);
+      const totalToWin = kenoBetslip.reduce((acc, s) => {
+        const m = getMaxKenoMultiplierForCount(s.numbers.length);
+        return acc + (Math.max(MIN_KENO_BET_ETB, Number(s.stake) || MIN_KENO_BET_ETB) * m);
+      }, 0);
+
+      document.getElementById("kn-total-stake-txt").textContent = `${totalStake.toFixed(2)} ETB`;
+      document.getElementById("kn-total-towin-txt").textContent = `${totalToWin.toFixed(2)} ETB`;
+    }
+
     function renderKenoGrid() {
+      document.getElementById("kn-draw-label").textContent = `DRAW #${kenoDrawCounter}`;
+      document.getElementById("kn-picked-txt").textContent = `Picked: ${kenoPicked.size}/10`;
+      const knBalInline = document.getElementById("kn-bal-inline");
+      if (knBalInline) knBalInline.textContent = `${Number(currentBal).toFixed(2)} ETB`;
+
+      const maxM = getMaxKenoMultiplierForCount(kenoPicked.size);
+      document.getElementById("kn-payout-label").textContent = `HIGHEST PAYOUT ${maxM}x`;
+      document.getElementById("kn-est-win-preview").textContent = kenoPicked.size > 0
+        ? `10 ETB → Up to ${(10 * maxM).toFixed(0)} ETB`
+        : "Min Stake: 5 ETB";
+
+      const ballsBox = document.getElementById("kn-last-balls");
+      ballsBox.innerHTML = kenoLastBalls.map(n => {
+        const hitCls = kenoPicked.has(n) ? "kn-ball-chip hit" : "kn-ball-chip";
+        return `<span class="${hitCls}">${n}</span>`;
+      }).join("");
+
       const box = document.getElementById("keno-grid");
       box.innerHTML = "";
-      for (let n = 1; n <= 32; n++) {
+      for (let n = 1; n <= 80; n++) {
         const d = document.createElement("div");
         const isPicked = kenoPicked.has(n);
         const isDrawn = kenoDrawn.has(n);
-        let cls = "keno-num";
-        if (isDrawn && isPicked) cls += " drawn";
+        let cls = "kn-num-btn";
+        if (isPicked && isDrawn) cls += " drawn-hit";
         else if (isPicked) cls += " picked";
+        else if (isDrawn) cls += " drawn-miss";
         d.className = cls;
         d.textContent = n;
         d.onclick = () => {
           if (kenoPicked.has(n)) {
             kenoPicked.delete(n);
           } else {
-            if (kenoPicked.size >= 5) {
-              alert("እስከ 5 ቁጥሮች ብቻ መምረጥ ይቻላል።");
+            if (kenoPicked.size >= 10) {
+              alert("በአንድ መደብ እስከ 10 ቁጥሮች ብቻ መምረጥ ይቻላል።");
               return;
             }
             kenoPicked.add(n);
           }
           kenoDrawn.clear();
-          renderKenoGrid();
+          renderKenoUI();
         };
         box.appendChild(d);
       }
     }
 
-    function resetKeno() {
-      kenoPicked.clear();
-      kenoDrawn.clear();
-      document.getElementById("keno-status").textContent = "እስከ 5 ቁጥሮች ይምረጡ (Stake: 10 ETB) ከዚያ 'Draw Keno' ይጫኑ።";
+    function renderKenoUI() {
       renderKenoGrid();
-    }
-
-    function drawFastKeno() {
-      if (kenoPicked.size === 0) {
-        alert("መጀመሪያ ቢያንስ 1 ቁጥር ይምረጡ።");
-        return;
-      }
-      if (currentBal < 10) {
-        document.getElementById("keno-status").textContent = "በቂ ባላንስ የለዎትም (10 ETB ያስፈልጋል)።";
-        return;
-      }
-      const pool = Array.from({ length: 32 }, (_, i) => i + 1);
-      kenoDrawn.clear();
-      for (let i = 0; i < 8; i++) {
-        const idx = Math.floor(Math.random() * pool.length);
-        kenoDrawn.add(pool.splice(idx, 1)[0]);
-      }
-      let hits = 0;
-      kenoPicked.forEach(n => {
-        if (kenoDrawn.has(n)) hits += 1;
-      });
-      const prizeMap = { 0: 0, 1: 8, 2: 20, 3: 45, 4: 90, 5: 180 };
-      const won = prizeMap[hits] || 0;
-      applyBalanceDelta(won - 10);
-      document.getElementById("keno-status").textContent = `🎯 ${hits}/${kenoPicked.size} ተመሳሰለ! ${won > 0 ? "+" + won + " ETB አሸንፈዋል።" : "ሽልማት አልወጣም።"}`;
-      renderKenoGrid();
+      renderKenoBetslip();
     }
 
     function openMiniGame(gameKey) {
@@ -4298,7 +4821,7 @@
         stopLaneVehicleRotations();
         stopAviatorLoop();
         if (gameKey === "keno") {
-          renderKenoGrid();
+          renderKenoUI();
         }
       }
     }
@@ -4725,6 +5248,7 @@
     refreshTopHud();
     updatePreGameUI();
     renderChickenUI();
+    renderKenoUI();
     renderAviatorUI();
     syncBalanceFromServer();
 
