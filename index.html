@@ -596,7 +596,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD (POP-EYED PANICKED CHICKEN + DISTINCT SPEEDS & VEHICLES) --- */
+    /* --- CHICKEN ROAD (ROTATING VEHICLES PER LANE + DYNAMIC SPEEDS + SAFE FOR CHICKEN) --- */
     .cr-shell {
       background: #1a1d24;
       border: 1px solid #2c313d;
@@ -824,47 +824,42 @@
       position: relative;
       overflow: hidden;
     }
-    .cr-road-col.boom-col {
-      background: rgba(239, 68, 68, 0.24);
-    }
 
-    /* Distinct Speeds & Traffic Vehicles: Yellow Taxi (Medium), Ice Cream Truck (Slow), Green Truck (Fast) */
+    /* Rotating Vehicles + Changing Speeds per Lane */
     .cr-traffic-car {
       position: absolute;
-      top: -108px;
+      top: -112px;
       left: 50%;
       transform: translateX(-50%);
       width: 72px;
-      height: 106px;
+      height: 108px;
       z-index: 5;
       pointer-events: none;
-      animation: highwayDriveDown var(--spd, 2.3s) linear var(--dly, 0s) infinite;
-    }
-    .cr-traffic-car.paused-car {
-      display: none;
+      animation: laneVehicleCycle var(--cycle-dur, 7.2s) linear var(--dly, 0s) infinite;
     }
     .cr-veh-svg {
       width: 72px;
-      height: 106px;
+      height: 108px;
       overflow: visible;
       filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.52));
     }
 
-    @keyframes highwayDriveDown {
-      0% { transform: translate(-50%, -112px); }
-      100% { transform: translate(-50%, 390px); }
+    @keyframes laneVehicleCycle {
+      0% { transform: translate(-50%, -115px); }
+      100% { transform: translate(-50%, 395px); }
     }
+
+    @keyframes sirenFlash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .siren-red { animation: sirenFlash 0.32s infinite; }
+    .siren-blue { animation: sirenFlash 0.32s infinite reverse; }
 
     @keyframes chickenHop {
       0% { transform: translate(-50%, -44%) scale(0.94); }
       55% { transform: translate(-50%, -66%) scale(1.06); }
       100% { transform: translate(-50%, -56%) scale(1); }
-    }
-
-    @keyframes hitShake {
-      0% { transform: translate(-50%, -48%) rotate(-5deg) scale(0.96); }
-      40% { transform: translate(-50%, -44%) rotate(6deg) scale(1.04); }
-      100% { transform: translate(-50%, -46%) rotate(0deg) scale(1); }
     }
 
     .cr-manhole-disc {
@@ -884,9 +879,6 @@
       position: relative;
       z-index: 2;
       margin-top: 28px;
-    }
-    .cr-road-col.boom-col .cr-manhole-disc {
-      opacity: 0.45;
     }
 
     /* Pop-Eyed Panicked Chicken */
@@ -911,23 +903,6 @@
       height: 72px;
       overflow: visible;
       filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.55));
-    }
-
-    /* Hit / Crashed Chicken Overlay when struck by a car */
-    .cr-hit-badge {
-      position: absolute;
-      top: 16%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.94);
-      color: #ffffff;
-      border: 1.5px solid #fca5a5;
-      border-radius: 8px;
-      padding: 2px 7px;
-      font-size: 10px;
-      font-weight: 900;
-      z-index: 12;
-      animation: hitShake 0.35s ease-out;
     }
 
     .cr-deck {
@@ -1820,7 +1795,7 @@
           </div>
 
           <div class="cr-deck">
-            <div class="cr-status-line" id="chicken-status">ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ — ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል!</div>
+            <div class="cr-status-line" id="chicken-status">ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ — ታክሲ፣ የአይስክሬም መኪና፣ የጭነት፣ የፖሊስ እና የእሳት አደጋ መኪኖች በተለዋዋጭ ፍጥነት እየተቀያየሩ ያልፋሉ (ዶሮውን አይገጩም)።</div>
 
             <div class="cr-bet-bar">
               <button type="button" class="cr-minmax-btn" onclick="setChickenMin()">MIN</button>
@@ -2114,37 +2089,38 @@
     let checkAllStep = 0;
     let audioCtx = null;
 
-    /* Chicken Road state */
+    /* Chicken Road state: 5 vehicles rotating in each lane with dynamic changing speeds (never hits chicken) */
     const chickenConfigs = {
       easy: {
         label: "Easy",
-        carCrashRisk: 0.14,
+        carCrashRisk: 0,
         mults: [1.09, 1.24, 1.42, 1.64, 1.90, 2.22, 2.61, 3.10, 3.70, 4.45, 5.40, 6.60]
       },
       medium: {
         label: "Medium",
-        carCrashRisk: 0.22,
+        carCrashRisk: 0,
         mults: [1.14, 1.35, 1.62, 1.96, 2.40, 2.96, 3.70, 4.65, 5.90, 7.50, 9.60, 12.4]
       },
       hard: {
         label: "Hard",
-        carCrashRisk: 0.30,
+        carCrashRisk: 0,
         mults: [1.18, 1.46, 1.83, 2.31, 2.95, 3.80, 4.95, 6.50, 8.60, 11.5, 15.6, 21.5]
       },
       hardcore: {
         label: "Hardcore",
-        carCrashRisk: 0.40,
+        carCrashRisk: 0,
         mults: [1.44, 2.21, 3.45, 5.53, 9.09, 15.30, 26.78, 48.70, 92.54, 185.08, 390.0, 860.0]
       }
     };
 
-    /* Different vehicle type + different speed per lane: Taxi (Medium), Ice Cream Truck (Slow), Green Truck (Fast) */
-    const laneVehicleSequence = [
-      { kind: "taxi", spd: "2.3s", dly: "0.0s" },
-      { kind: "icecream", spd: "2.75s", dly: "0.6s" },
-      { kind: "greentruck", spd: "1.85s", dly: "0.2s" },
-      { kind: "taxi", spd: "2.25s", dly: "0.9s" }
+    const VEHICLE_TYPES = ["taxi", "icecream", "greentruck", "police", "firetruck"];
+    const laneSpeedRotations = [
+      ["1.30s", "1.58s", "1.90s", "1.42s", "1.75s"],
+      ["1.58s", "1.90s", "1.30s", "1.75s", "1.42s"],
+      ["1.90s", "1.30s", "1.58s", "1.42s", "1.75s"],
+      ["1.42s", "1.75s", "1.30s", "1.90s", "1.58s"]
     ];
+    let laneVehicleTimers = [];
 
     const crAvatars = ["🐔", "🐤", "🐓", "🦊", "😎"];
     let crAvatarIdx = 0;
@@ -2794,38 +2770,35 @@
       updatePreGameUI();
     }
 
+    function stopLaneVehicleRotations() {
+      laneVehicleTimers.forEach(t => clearInterval(t));
+      laneVehicleTimers = [];
+    }
+
     function leaveMiniGame() {
+      stopLaneVehicleRotations();
       const drawer = document.getElementById("cr-drawer");
       if (drawer) drawer.classList.remove("open");
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC (POP-EYED CHICKEN + DISTINCT SPEEDS & VEHICLES) --- */
+    /* --- CHICKEN ROAD LOGIC (ROTATING VEHICLES + CHANGING SPEEDS + SAFE FOR CHICKEN) --- */
     function getPopEyeChickenHTML() {
       return `
         <div class="cr-popeye-chicken-wrap">
           <svg class="cr-popeye-svg" viewBox="0 0 84 80" xmlns="http://www.w3.org/2000/svg">
-            <!-- Tail feathers -->
             <path d="M58 44 Q74 34 69 47 Q76 50 64 57" fill="#ffffff" stroke="#22252a" stroke-width="2.4" stroke-linejoin="round"/>
-            <!-- Main plump white body -->
             <ellipse cx="41" cy="49" rx="22" ry="18" fill="#ffffff" stroke="#22252a" stroke-width="2.5"/>
-            <!-- Wing -->
             <path d="M43 42 Q55 43 53 54 Q44 56 41 49 Z" fill="#f1f5f9" stroke="#22252a" stroke-width="2"/>
-            <!-- Red comb on head -->
             <path d="M22 25 Q23 14 30 20 Q34 11 40 20 Q46 15 46 25" fill="#ef4444" stroke="#22252a" stroke-width="2.2" stroke-linejoin="round"/>
-            <!-- Left popped-out wide eye -->
             <circle cx="20" cy="31" r="9.5" fill="#ffffff" stroke="#22252a" stroke-width="2.3"/>
             <circle cx="18" cy="31" r="3.6" fill="#18181b"/>
             <circle cx="16.8" cy="29.6" r="1.2" fill="#ffffff"/>
-            <!-- Right popped-out wide eye -->
             <circle cx="36" cy="30" r="9.5" fill="#ffffff" stroke="#22252a" stroke-width="2.3"/>
             <circle cx="34" cy="30" r="3.6" fill="#18181b"/>
             <circle cx="32.8" cy="28.6" r="1.2" fill="#ffffff"/>
-            <!-- Open / surprised orange beak -->
             <path d="M24 36 L34 36 L29 44 Z" fill="#f59e0b" stroke="#22252a" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Red wattle under beak -->
             <ellipse cx="30" cy="47" rx="4.5" ry="5.5" fill="#ef4444" stroke="#22252a" stroke-width="1.8"/>
-            <!-- Yellow feet -->
             <path d="M31 66 L29 73 M29 73 L23 73 M29 73 L32 76" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
             <path d="M49 66 L51 73 M51 73 L57 73 M51 73 L48 76" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
           </svg>
@@ -2835,26 +2808,17 @@
 
     function getDistinctVehicleHTML(kind) {
       if (kind === "icecream") {
-        /* Blue/White Ice Cream Truck with Pink Ice Cream Cone on Roof (Slower Speed) */
         return `
-          <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
-            <!-- Side mirrors -->
+          <svg class="cr-veh-svg" viewBox="0 0 72 108" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="70" width="5" height="9" rx="2" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
             <rect x="61" y="70" width="5" height="9" rx="2" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
-            <!-- Cargo body (white/light gray) -->
             <rect x="12" y="10" width="48" height="54" rx="8" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5"/>
-            <!-- Pink side stripe -->
             <rect x="13" y="24" width="6" height="32" rx="2" fill="#f472b6"/>
-            <!-- Pink Ice Cream Scoops -->
             <circle cx="36" cy="42" r="13" fill="#f472b6" stroke="#1e293b" stroke-width="2"/>
             <circle cx="36" cy="31" r="10.5" fill="#fb7185" stroke="#1e293b" stroke-width="2"/>
-            <!-- Waffle Cone -->
             <polygon points="24,45 48,45 36,62" fill="#d97706" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Cab front (blue) -->
             <path d="M12 64 Q36 60 60 64 L58 95 Q36 99 14 95 Z" fill="#0284c7" stroke="#1e293b" stroke-width="2.5"/>
-            <!-- Windshield -->
             <path d="M18 70 Q36 67 54 70 L52 80 Q36 78 20 80 Z" fill="#1e293b"/>
-            <!-- Headlights & grille -->
             <rect x="18" y="88" width="9" height="5" rx="1.5" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
             <rect x="45" y="88" width="9" height="5" rx="1.5" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
             <rect x="30" y="88" width="12" height="5" rx="1.5" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
@@ -2863,54 +2827,103 @@
       }
 
       if (kind === "greentruck") {
-        /* Green Cab Truck with White Trailer/Box (Faster Speed) */
         return `
-          <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
-            <!-- Side mirrors -->
+          <svg class="cr-veh-svg" viewBox="0 0 72 108" xmlns="http://www.w3.org/2000/svg">
             <rect x="6" y="70" width="5" height="9" rx="2" fill="#84cc16" stroke="#1e293b" stroke-width="2"/>
             <rect x="61" y="70" width="5" height="9" rx="2" fill="#84cc16" stroke="#1e293b" stroke-width="2"/>
-            <!-- White box trailer -->
             <rect x="13" y="10" width="46" height="52" rx="7" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
-            <!-- Green cab -->
             <path d="M12 62 Q36 58 60 62 L58 95 Q36 99 14 95 Z" fill="#84cc16" stroke="#1e293b" stroke-width="2.5"/>
-            <!-- Roof vents -->
             <rect x="20" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
             <rect x="27" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
             <rect x="34" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
             <rect x="41" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
             <rect x="48" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
-            <!-- Windshield -->
             <path d="M18 71 Q36 68 54 71 L52 80 Q36 78 20 80 Z" fill="#1e293b"/>
-            <!-- Headlights -->
             <rect x="17" y="88" width="10" height="5" rx="1.5" fill="#fef08a" stroke="#1e293b" stroke-width="1.2"/>
             <rect x="45" y="88" width="10" height="5" rx="1.5" fill="#fef08a" stroke="#1e293b" stroke-width="1.2"/>
           </svg>
         `;
       }
 
-      /* Classic Yellow Taxi (Medium Speed) */
+      if (kind === "police") {
+        return `
+          <svg class="cr-veh-svg" viewBox="0 0 72 108" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7" y="30" width="6" height="9" rx="2.5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="59" y="30" width="6" height="9" rx="2.5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="14" y="12" width="44" height="84" rx="12" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+            <rect x="15" y="14" width="42" height="14" rx="8" fill="#1e3a8a"/>
+            <rect x="15" y="79" width="42" height="15" rx="8" fill="#1e3a8a"/>
+            <path d="M19 28 Q36 23 53 28 L50 39 Q36 36 22 39 Z" fill="#1e293b"/>
+            <path d="M22 71 Q36 74 50 71 L53 81 Q36 84 19 81 Z" fill="#1e293b"/>
+            <rect x="22" y="41" width="28" height="28" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="23" y="51" width="13" height="7" rx="2" fill="#ef4444" class="siren-red"/>
+            <rect x="36" y="51" width="13" height="7" rx="2" fill="#3b82f6" class="siren-blue"/>
+            <text x="36" y="66" text-anchor="middle" font-size="6.5" font-weight="900" fill="#1e3a8a">POLICE</text>
+          </svg>
+        `;
+      }
+
+      if (kind === "firetruck") {
+        return `
+          <svg class="cr-veh-svg" viewBox="0 0 72 108" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="66" width="5" height="9" rx="2" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+            <rect x="61" y="66" width="5" height="9" rx="2" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+            <rect x="12" y="10" width="48" height="86" rx="8" fill="#dc2626" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="17" y="15" width="38" height="44" rx="4" fill="#991b1b" stroke="#fecaca" stroke-width="1.2"/>
+            <line x1="25" y1="16" x2="25" y2="58" stroke="#f8fafc" stroke-width="2"/>
+            <line x1="36" y1="16" x2="36" y2="58" stroke="#f8fafc" stroke-width="2"/>
+            <line x1="47" y1="16" x2="47" y2="58" stroke="#f8fafc" stroke-width="2"/>
+            <rect x="23" y="62" width="13" height="6" rx="2" fill="#ef4444" class="siren-red"/>
+            <rect x="36" y="62" width="13" height="6" rx="2" fill="#facc15" class="siren-blue"/>
+            <path d="M17 70 Q36 67 55 70 L53 80 Q36 78 19 80 Z" fill="#1e293b"/>
+            <rect x="17" y="88" width="10" height="5" rx="1.5" fill="#fef08a" stroke="#1e293b" stroke-width="1.2"/>
+            <rect x="45" y="88" width="10" height="5" rx="1.5" fill="#fef08a" stroke="#1e293b" stroke-width="1.2"/>
+          </svg>
+        `;
+      }
+
       return `
-        <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
-          <!-- Side mirrors -->
+        <svg class="cr-veh-svg" viewBox="0 0 72 108" xmlns="http://www.w3.org/2000/svg">
           <rect x="7" y="30" width="6" height="9" rx="2.5" fill="#eab308" stroke="#27272a" stroke-width="2"/>
           <rect x="59" y="30" width="6" height="9" rx="2.5" fill="#eab308" stroke="#27272a" stroke-width="2"/>
-          <!-- Main yellow taxi body -->
           <rect x="14" y="11" width="44" height="84" rx="13" fill="#facc15" stroke="#27272a" stroke-width="2.5"/>
-          <!-- Front windshield -->
           <path d="M19 25 Q36 20 53 25 L50 37 Q36 34 22 37 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
-          <!-- Rear window -->
           <path d="M22 76 Q36 79 50 76 L53 87 Q36 90 19 87 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
-          <!-- Roof panel & Taxi sign -->
           <rect x="22" y="40" width="28" height="33" rx="6" fill="#eab308" stroke="#27272a" stroke-width="1.8"/>
           <rect x="27" y="47" width="18" height="8" rx="2" fill="#f97316" stroke="#27272a" stroke-width="1.5"/>
-          <!-- Headlights -->
           <rect x="18" y="12" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
           <rect x="45" y="12" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
-          <!-- Tail lights -->
           <rect x="18" y="90" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
           <rect x="45" y="90" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
         </svg>
       `;
+    }
+
+    function updateSingleLaneVehicleDOM(laneIdx, vehicleKind, speedSecStr) {
+      const slot = document.getElementById(`cr-lane-car-${laneIdx}`);
+      if (!slot) return;
+      slot.style.setProperty("--cycle-dur", speedSecStr);
+      slot.innerHTML = getDistinctVehicleHTML(vehicleKind);
+    }
+
+    function startLaneVehicleRotations(totalLanes) {
+      stopLaneVehicleRotations();
+      const laneIndices = Array.from({ length: totalLanes }, (_, i) => i);
+      const laneVehicleIdx = laneIndices.map(i => i % VEHICLE_TYPES.length);
+      const laneSpeedIdx = laneIndices.map(i => i % laneSpeedRotations[i % laneSpeedRotations.length].length);
+
+      for (let i = 0; i < totalLanes; i++) {
+        const rotateIntervalMs = 2100 + (i % 3) * 450;
+        const timer = setInterval(() => {
+          laneVehicleIdx[i] = (laneVehicleIdx[i] + 1) % VEHICLE_TYPES.length;
+          const speedList = laneSpeedRotations[i % laneSpeedRotations.length];
+          laneSpeedIdx[i] = (laneSpeedIdx[i] + 1) % speedList.length;
+          const nextKind = VEHICLE_TYPES[laneVehicleIdx[i]];
+          const nextSpeed = speedList[laneSpeedIdx[i]];
+          updateSingleLaneVehicleDOM(i, nextKind, nextSpeed);
+        }, rotateIntervalMs);
+        laneVehicleTimers.push(timer);
+      }
     }
 
     function toggleCrDrawer() {
@@ -2937,12 +2950,12 @@
     function toggleCrInfo(tab) {
       const note = document.getElementById("cr-drawer-note");
       const texts = {
-        fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard / Hardcore ደረጃ ይጨምራል።",
-        rules: "📄 Game Rules: ታክሲዎች፣ የአይስክሬም መኪና እና የጭነት መኪኖች በተለያየ ፍጥነት ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
+        fair: "🛡️ Provably Fair: በእያንዳንዱ መስመር ታክሲ፣ የአይስክሬም መኪና፣ የጭነት፣ የፖሊስ እና የእሳት አደጋ መኪኖች በተለዋዋጭ ፍጥነት እየተቀያየሩ ያልፋሉ፤ ዶሮውን አይገጩም።",
+        rules: "📄 Game Rules: መኪኖቹ ዶሮውን አይገጩም። GO እያሉ multiplier ከፍ ማድረግ ወይም በፈለጉት ጊዜ CASH OUT ማድረግ ይችላሉ።",
         history: crHistory.length
           ? "🕒 My Bet History:\n" + crHistory.slice(-5).reverse().join("\n")
           : "🕒 My Bet History: ገና ምንም ዙር አልተጫወቱም።",
-        howto: "ⓘ How to Play: 1) ከ 10 ETB ጀምሮ የፈለጉትን መጠን ያስገቡ 2) Easy / Medium / Hard / Hardcore ይምረጡ 3) Play ይጫኑ 4) GO ወይም CASH OUT ይጫኑ።"
+        howto: "ⓘ How to Play: 1) ከ 10 ETB ጀምሮ መጠን ያስገቡ 2) Easy / Medium / Hard / Hardcore ይምረጡ 3) Play ይጫኑ 4) GO ወይም CASH OUT ይጫኑ።"
       };
       note.textContent = texts[tab] || "";
       note.classList.add("show");
@@ -3054,7 +3067,7 @@
 
       const sidewalkChicken = document.getElementById("cr-sidewalk-chicken");
       if (sidewalkChicken) {
-        const showOnSidewalk = (crStep === 0 && crCrashedLane === 0);
+        const showOnSidewalk = (crStep === 0);
         sidewalkChicken.innerHTML = showOnSidewalk ? getPopEyeChickenHTML() : "";
         sidewalkChicken.style.opacity = showOnSidewalk ? "1" : "0.18";
       }
@@ -3063,29 +3076,22 @@
       let html = "";
       mults.forEach((m, i) => {
         const laneNum = i + 1;
-        const isCrashedHere = crCrashedLane === laneNum;
-        const isChickenHere = crActive && crCrashedLane === 0 && (laneNum === crStep + 1);
+        const isChickenHere = crActive && (laneNum === crStep + 1);
+        const kind = VEHICLE_TYPES[i % VEHICLE_TYPES.length];
+        const speedList = laneSpeedRotations[i % laneSpeedRotations.length];
+        const spd = speedList[i % speedList.length];
+        const dly = `${((i * 0.27) % 1.2).toFixed(2)}s`;
 
-        let colCls = "cr-road-col";
-        if (isCrashedHere) colCls += " boom-col";
-
-        const tpl = laneVehicleSequence[i % laneVehicleSequence.length];
-        const carPausedCls = isCrashedHere ? " paused-car" : "";
         const carHtml = `
-          <div class="cr-traffic-car${carPausedCls}" style="--spd:${tpl.spd}; --dly:${tpl.dly};">
-            ${getDistinctVehicleHTML(tpl.kind)}
+          <div class="cr-traffic-car" id="cr-lane-car-${i}" style="--cycle-dur:${spd}; --dly:${dly};">
+            ${getDistinctVehicleHTML(kind)}
           </div>
         `;
 
-        let overlayHtml = "";
-        if (isCrashedHere) {
-          overlayHtml = `<div class="cr-hit-badge">💥 HIT!</div>${getPopEyeChickenHTML()}`;
-        } else if (isChickenHere) {
-          overlayHtml = getPopEyeChickenHTML();
-        }
+        const overlayHtml = isChickenHere ? getPopEyeChickenHTML() : "";
 
         html += `
-          <div class="${colCls}">
+          <div class="cr-road-col">
             ${carHtml}
             <div class="cr-manhole-disc">${m.toFixed(2)}x</div>
             ${overlayHtml}
@@ -3093,11 +3099,11 @@
         `;
       });
       lanesEl.innerHTML = html;
+      startLaneVehicleRotations(mults.length);
 
       const scroller = document.getElementById("cr-street-scroll");
       if (scroller) {
-        const focusLane = crCrashedLane > 0 ? crCrashedLane - 1 : crStep;
-        const targetScroll = focusLane >= 2 ? (focusLane - 1) * 116 : 0;
+        const targetScroll = crStep >= 2 ? (crStep - 1) * 116 : 0;
         scroller.scrollLeft = targetScroll;
       }
     }
@@ -3120,7 +3126,7 @@
       crActive = true;
       crStep = 0;
       crCrashedLane = 0;
-      document.getElementById("chicken-status").textContent = `🐔 ዙሩ ተጀምሯል (${crBet} ETB) — GO ይጫኑ!`;
+      document.getElementById("chicken-status").textContent = `🐔 ዙሩ ተጀምሯል (${crBet} ETB) — መኪኖቹ ዶሮውን አይገጩም፣ GO ይጫኑ!`;
       renderChickenUI();
     }
 
@@ -3132,22 +3138,11 @@
       const cfg = chickenConfigs[crDiff] || chickenConfigs.hard;
       const targetLane = crStep + 1;
 
-      const shouldCrash = targetLane > 1 && Math.random() < cfg.carCrashRisk;
-
-      if (shouldCrash) {
-        crCrashedLane = targetLane;
-        crActive = false;
-        crHistory.push(`-${crBet} ETB (${cfg.label}, Lane ${targetLane})`);
-        document.getElementById("chicken-status").textContent = `💥 በ ${cfg.mults[targetLane - 1].toFixed(2)}x መኪና ገጭቶታል — እንደገና ለመጫወት "Play" ይጫኑ።`;
-        renderChickenUI();
-        return;
-      }
-
       crStep = targetLane;
       const earnedMult = cfg.mults[crStep - 1];
       const payout = Number((crBet * earnedMult).toFixed(1));
       const cleanPayout = payout.toFixed(1).replace(/\.0$/, "");
-      document.getElementById("chicken-status").textContent = `✅ ${earnedMult.toFixed(2)}x ደርሷል · CASH OUT: ${cleanPayout} ETB ወይም GO ይቀጥሉ`;
+      document.getElementById("chicken-status").textContent = `✅ ${earnedMult.toFixed(2)}x ደርሷል (ደህንነቱ የተጠበቀ) · CASH OUT: ${cleanPayout} ETB ወይም GO ይቀጥሉ`;
       renderChickenUI();
 
       if (crStep === cfg.mults.length) {
@@ -3297,10 +3292,13 @@
 
       if (gameKey === "chicken") {
         renderChickenUI();
-      } else if (gameKey === "keno") {
-        renderKenoGrid();
-      } else if (gameKey === "aviator" && !aviatorFlying && aviatorMult === 1.0) {
-        resetAviator();
+      } else {
+        stopLaneVehicleRotations();
+        if (gameKey === "keno") {
+          renderKenoGrid();
+        } else if (gameKey === "aviator" && !aviatorFlying && aviatorMult === 1.0) {
+          resetAviator();
+        }
       }
     }
 
