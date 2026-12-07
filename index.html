@@ -596,7 +596,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD (EXACT PHOTO MATCH) --- */
+    /* --- CHICKEN ROAD (SLEEPY/PATIENT CHICKEN + YELLOW TAXI TRAFFIC) --- */
     .cr-shell {
       background: #1a1d24;
       border: 1px solid #2c313d;
@@ -719,7 +719,7 @@
     .cr-street-stage {
       display: flex;
       height: 305px;
-      background: #6c6c6c;
+      background: #7c7d7a;
       position: relative;
       overflow-x: auto;
       overflow-y: hidden;
@@ -755,11 +755,11 @@
     }
 
     .cr-sidewalk {
-      width: 96px;
-      min-width: 96px;
+      width: 98px;
+      min-width: 98px;
       background:
-        linear-gradient(90deg, #4d7c0f 0%, #4d7c0f 22px, #6b7280 22px, #6b7280 88px, #9ca3af 88px, #9ca3af 96px);
-      border-right: 3px solid #374151;
+        linear-gradient(90deg, #5ca32b 0%, #5ca32b 20px, #a5a8a3 20px, #a5a8a3 90px, #686a67 90px, #686a67 98px);
+      border-right: 2px solid #525451;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -768,53 +768,52 @@
     }
     .cr-lamp {
       position: absolute;
-      top: 18px;
-      right: 18px;
-      width: 8px;
-      height: 125px;
-      background: #64748b;
-      border-radius: 3px;
+      top: 20px;
+      left: 34px;
+      width: 14px;
+      height: 112px;
+      background: #7e827d;
+      border: 2px solid #4d504d;
+      border-radius: 4px;
     }
     .cr-lamp::before {
       content: "";
       position: absolute;
-      top: -8px;
+      bottom: -8px;
       left: -6px;
-      width: 20px;
-      height: 16px;
-      background: #94a3b8;
+      width: 24px;
+      height: 14px;
+      background: #8c908b;
+      border: 2px solid #4d504d;
       border-radius: 50%;
     }
     .cr-bush {
       position: absolute;
-      bottom: 8px;
-      left: 3px;
-      width: 34px;
-      height: 26px;
-      background: #3e9d2b;
-      border-radius: 12px 12px 6px 6px;
-      border: 2px solid #266a18;
+      bottom: 12px;
+      left: 4px;
+      width: 30px;
+      height: 24px;
+      background: #57a828;
+      border-radius: 10px 10px 4px 4px;
+      border: 2px solid #356e14;
     }
     .cr-chicken-avatar {
-      font-size: 42px;
-      line-height: 1;
       z-index: 4;
       position: relative;
-      margin-bottom: 50px;
-      margin-left: 18px;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45));
+      margin-bottom: 58px;
+      margin-left: 2px;
       transition: opacity 0.14s ease;
     }
     .cr-road-track {
       display: flex;
       flex: 1;
       min-width: max-content;
-      background: #6c6c6c;
+      background: #7c7d7a;
       position: relative;
     }
     .cr-road-col {
-      width: 104px;
-      min-width: 104px;
+      width: 116px;
+      min-width: 116px;
       height: 100%;
       border-right: 3px dashed rgba(248, 250, 252, 0.45);
       display: flex;
@@ -826,173 +825,109 @@
       overflow: hidden;
     }
     .cr-road-col.boom-col {
-      background: rgba(239, 68, 68, 0.22);
+      background: rgba(239, 68, 68, 0.24);
     }
 
-    /* Yellow-Blue Road Barricade on Cleared Lanes */
-    .cr-barrier {
-      position: absolute;
-      top: 44px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60px;
-      height: 15px;
-      background: repeating-linear-gradient(
-        -45deg,
-        #facc15,
-        #facc15 8px,
-        #2563eb 8px,
-        #2563eb 16px
-      );
-      border: 1.5px solid #111827;
-      border-radius: 4px;
-      z-index: 6;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.45);
-    }
-    .cr-barrier::before, .cr-barrier::after {
-      content: "";
-      position: absolute;
-      bottom: -8px;
-      width: 5px;
-      height: 8px;
-      background: #4b5563;
-    }
-    .cr-barrier::before { left: 7px; }
-    .cr-barrier::after { right: 7px; }
-
+    /* Top-Down Yellow Taxi & Traffic Cars (Matches Reference Screenshot) */
     .cr-traffic-car {
       position: absolute;
-      top: -78px;
+      top: -96px;
       left: 50%;
       transform: translateX(-50%);
-      width: 54px;
-      height: 82px;
-      border-radius: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 4px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-      border: 2px solid rgba(15, 23, 42, 0.65);
-      z-index: 3;
+      width: 68px;
+      height: 102px;
+      z-index: 5;
       pointer-events: none;
-      animation: highwayDriveDown var(--spd, 2.2s) linear var(--dly, 0s) infinite;
+      animation: highwayDriveDown var(--spd, 2.5s) linear var(--dly, 0s) infinite;
     }
     .cr-traffic-car.paused-car {
       display: none;
     }
-    .cr-traffic-car.yellow-cab { background: linear-gradient(180deg, #facc15, #eab308); color: #111827; }
-    .cr-traffic-car.ice-truck { background: linear-gradient(180deg, #f8fafc, #cbd5e1); color: #0284c7; }
-    .cr-traffic-car.green-bus { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #ffffff; }
-    .cr-traffic-car.blue-van { background: linear-gradient(180deg, #1e293b, #0f172a); color: #ffffff; }
-    .cr-car-roof {
-      font-size: 8px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #facc15;
-      padding: 2px 5px;
-      border-radius: 4px;
-    }
-    .cr-car-emoji {
-      font-size: 26px;
-      line-height: 1;
-    }
-    .cr-car-lights {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      padding: 0 4px;
-    }
-    .cr-car-lights span {
-      width: 8px;
-      height: 4px;
-      border-radius: 2px;
-      background: #fef08a;
-      box-shadow: 0 2px 6px #fef08a;
+    .cr-taxi-svg {
+      width: 68px;
+      height: 102px;
+      overflow: visible;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
     }
 
     @keyframes highwayDriveDown {
-      0% { transform: translate(-50%, -85px); }
-      100% { transform: translate(-50%, 390px); }
+      0% { transform: translate(-50%, -105px); }
+      100% { transform: translate(-50%, 385px); }
     }
 
     @keyframes chickenHop {
-      0% { transform: translate(-50%, -42%) scale(0.92); }
-      55% { transform: translate(-50%, -70%) scale(1.1); }
+      0% { transform: translate(-50%, -44%) scale(0.94); }
+      55% { transform: translate(-50%, -66%) scale(1.06); }
       100% { transform: translate(-50%, -56%) scale(1); }
     }
 
     @keyframes hitShake {
-      0% { transform: translate(-50%, -48%) rotate(-6deg) scale(0.95); }
-      40% { transform: translate(-50%, -42%) rotate(7deg) scale(1.06); }
+      0% { transform: translate(-50%, -48%) rotate(-5deg) scale(0.96); }
+      40% { transform: translate(-50%, -44%) rotate(6deg) scale(1.04); }
       100% { transform: translate(-50%, -46%) rotate(0deg) scale(1); }
     }
 
     .cr-manhole-disc {
-      width: 66px;
-      height: 66px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #5c5e64, #33353a 80%);
-      border: 2.5px solid #686b72;
-      box-shadow: 0 4px 0 #232529, inset 0 2px 4px rgba(255,255,255,0.16);
+      background: radial-gradient(circle at 50% 35%, #65676b, #383a3e 82%);
+      border: 2.5px solid #75787d;
+      box-shadow: 0 4px 0 #26282b, inset 0 2px 4px rgba(255,255,255,0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 1px 2px rgba(0,0,0,0.85);
       position: relative;
       z-index: 2;
-      margin-top: 34px;
+      margin-top: 32px;
     }
     .cr-road-col.boom-col .cr-manhole-disc {
       opacity: 0.45;
     }
-    .cr-col-chicken {
-      position: absolute;
-      top: 56%;
-      left: 50%;
-      transform: translate(-50%, -56%);
-      font-size: 42px;
-      line-height: 1;
-      z-index: 7;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55));
-      animation: chickenHop 0.2s ease-out;
-    }
 
-    /* Dizzy / Pop-Eyed Knocked-Out Chicken Only (No Car Over It) */
-    .cr-dizzy-chicken-wrap {
-      position: absolute;
-      top: 58%;
-      left: 50%;
-      transform: translate(-50%, -48%);
-      z-index: 11;
-      width: 84px;
-      height: 82px;
+    /* Sleepy / Calm Chicken SVG (Matches First Screenshot) */
+    .cr-calm-chicken-wrap {
+      position: relative;
+      z-index: 10;
+      width: 72px;
+      height: 68px;
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: hitShake 0.35s ease-out;
+      animation: chickenHop 0.22s ease-out;
     }
-    .cr-dizzy-feathers {
+    .cr-road-col .cr-calm-chicken-wrap {
       position: absolute;
-      top: -28px;
+      top: 62%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .cr-calm-svg {
+      width: 72px;
+      height: 68px;
+      overflow: visible;
+      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.52));
+    }
+
+    /* Hit / Crashed Chicken Overlay when struck by a car */
+    .cr-hit-badge {
+      position: absolute;
+      top: 18%;
       left: 50%;
       transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      font-size: 15px;
-      opacity: 0.92;
-      pointer-events: none;
-    }
-    .cr-dizzy-svg {
-      width: 82px;
-      height: 78px;
-      overflow: visible;
-      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
+      background: rgba(220, 38, 38, 0.92);
+      color: #ffffff;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      z-index: 12;
+      animation: hitShake 0.35s ease-out;
     }
 
     .cr-deck {
@@ -1879,7 +1814,7 @@
             <div class="cr-sidewalk">
               <div class="cr-lamp"></div>
               <div class="cr-bush"></div>
-              <div class="cr-chicken-avatar" id="cr-sidewalk-chicken">🐔</div>
+              <div class="cr-chicken-avatar" id="cr-sidewalk-chicken"></div>
             </div>
             <div class="cr-road-track" id="chicken-lanes"></div>
           </div>
@@ -2204,13 +2139,13 @@
     };
 
     const laneTrafficTemplates = [
-      { cls: "green-bus", tag: "FIRE", icon: "🚒", spd: "2.4s", dly: "0.0s" },
-      { cls: "yellow-cab", tag: "TAXI", icon: "🚕", spd: "2.2s", dly: "0.5s" },
-      { cls: "ice-truck", tag: "ICE", icon: "🍦", spd: "2.7s", dly: "0.2s" },
-      { cls: "blue-van", tag: "POLICE", icon: "🚓", spd: "2.0s", dly: "0.9s" }
+      { type: "taxi", spd: "2.3s", dly: "0.0s" },
+      { type: "taxi", spd: "2.6s", dly: "0.9s" },
+      { type: "sedan", spd: "2.1s", dly: "0.4s" },
+      { type: "taxi", spd: "2.4s", dly: "1.2s" }
     ];
 
-    const crAvatars = ["🐔", "🐤", "🐓", "🦊", "🐼"];
+    const crAvatars = ["🐔", "🐤", "🐓", "🦊", "😎"];
     let crAvatarIdx = 0;
     let crBet = 10;
     let crDiff = "hard";
@@ -2864,42 +2799,64 @@
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC (DIZZY POP-EYED CHICKEN ONLY, NO CAR OVER IT) --- */
-    function getDizzyChickenHTML() {
+    /* --- CHICKEN ROAD LOGIC (SLEEPY CHICKEN + TOP-DOWN YELLOW TAXI TRAFFIC) --- */
+    function getCalmChickenHTML() {
       return `
-        <div class="cr-dizzy-chicken-wrap">
-          <div class="cr-dizzy-feathers"><span>🪶</span><span>🪶</span></div>
-          <svg class="cr-dizzy-svg" viewBox="-26 -24 126 112" xmlns="http://www.w3.org/2000/svg">
-            <!-- Left popped-out yellow eye -->
-            <line x1="22" y1="24" x2="-12" y2="12" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="-14" cy="11" r="10" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="-16" cy="11" r="4" fill="#111827"/>
-
-            <!-- Right popped-out yellow eye -->
-            <line x1="46" y1="22" x2="78" y2="6" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="80" cy="5" r="10" fill="#fde047" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="82" cy="5" r="4" fill="#111827"/>
-
-            <!-- Chicken body -->
-            <ellipse cx="36" cy="44" rx="26" ry="24" fill="#ffffff" stroke="#1e293b" stroke-width="2.6"/>
-
-            <!-- Wing & dizzy swirl lines on body -->
-            <path d="M13 38 Q4 44 12 52" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M29 44 Q35 39 40 45 Q34 51 30 47" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M36 53 L41 58 M41 53 L36 58" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
-
-            <!-- Red comb & wattle -->
-            <path d="M29 20 Q34 11 40 19 Q45 11 49 21" fill="#ef4444" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M34 38 Q36 48 31 50 Q28 46 34 38 Z" fill="#ef4444" stroke="#1e293b" stroke-width="1.6"/>
-
+        <div class="cr-calm-chicken-wrap">
+          <svg class="cr-calm-svg" viewBox="0 0 80 76" xmlns="http://www.w3.org/2000/svg">
+            <!-- Tail feathers -->
+            <path d="M56 38 Q71 27 67 42 Q74 44 62 52" fill="#ffffff" stroke="#26292e" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Main white plump body -->
+            <ellipse cx="38" cy="44" rx="24" ry="20" fill="#ffffff" stroke="#26292e" stroke-width="2.5"/>
+            <!-- Wing -->
+            <path d="M41 37 Q54 37 52 50 Q42 52 38 45 Z" fill="#f3f4f6" stroke="#26292e" stroke-width="2"/>
+            <!-- Red comb on top of head -->
+            <path d="M22 23 Q23 13 30 19 Q34 11 40 19 Q45 14 45 24" fill="#ef4444" stroke="#26292e" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Closed sleepy/peaceful curved eyes -->
+            <path d="M18 31 Q22 35 26 31" fill="none" stroke="#26292e" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M32 30 Q36 34 40 30" fill="none" stroke="#26292e" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Cheek blush -->
+            <ellipse cx="16" cy="36" rx="3.2" ry="2" fill="#fda4af" opacity="0.75"/>
             <!-- Orange beak -->
-            <polygon points="28,28 44,28 36,39" fill="#f97316" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
-
+            <path d="M23 34 L34 33 L28 42 Z" fill="#f59e0b" stroke="#26292e" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Red wattle under beak -->
+            <ellipse cx="29" cy="44" rx="4.2" ry="5.5" fill="#ef4444" stroke="#26292e" stroke-width="1.8"/>
             <!-- Yellow feet -->
-            <path d="M24 67 L20 75 M20 75 L14 75 M20 75 L23 79" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M47 67 L52 75 M52 75 L58 75 M52 75 L49 79" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M28 63 L26 70 M26 70 L20 70 M26 70 L29 73" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 63 L48 70 M48 70 L54 70 M48 70 L45 73" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
           </svg>
         </div>
+      `;
+    }
+
+    function getTopDownTaxiHTML(type = "taxi") {
+      const bodyColor = type === "sedan" ? "#f97316" : "#facc15";
+      const roofColor = type === "sedan" ? "#ea580c" : "#eab308";
+      const signHtml = type === "taxi"
+        ? `<rect x="25" y="45" width="18" height="8" rx="2" fill="#f97316" stroke="#27272a" stroke-width="1.5"/>`
+        : ``;
+
+      return `
+        <svg class="cr-taxi-svg" viewBox="0 0 68 102" xmlns="http://www.w3.org/2000/svg">
+          <!-- Side mirrors -->
+          <rect x="6" y="28" width="6" height="9" rx="2.5" fill="${roofColor}" stroke="#27272a" stroke-width="2"/>
+          <rect x="56" y="28" width="6" height="9" rx="2.5" fill="${roofColor}" stroke="#27272a" stroke-width="2"/>
+          <!-- Main car body -->
+          <rect x="12" y="10" width="44" height="82" rx="13" fill="${bodyColor}" stroke="#27272a" stroke-width="2.5"/>
+          <!-- Front windshield -->
+          <path d="M17 24 Q34 19 51 24 L48 36 Q34 33 20 36 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
+          <!-- Rear window -->
+          <path d="M20 74 Q34 77 48 74 L51 85 Q34 88 17 85 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
+          <!-- Roof panel -->
+          <rect x="20" y="38" width="28" height="33" rx="6" fill="${roofColor}" stroke="#27272a" stroke-width="1.8"/>
+          ${signHtml}
+          <!-- Front headlights -->
+          <rect x="16" y="11" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
+          <rect x="43" y="11" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
+          <!-- Rear tail lights -->
+          <rect x="16" y="88" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
+          <rect x="43" y="88" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
+        </svg>
       `;
     }
 
@@ -2928,7 +2885,7 @@
       const note = document.getElementById("cr-drawer-note");
       const texts = {
         fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard / Hardcore ደረጃ ይጨምራል።",
-        rules: "📄 Game Rules: መኪኖች በመንገዱ ላይ ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
+        rules: "📄 Game Rules: ታክሲዎችና መኪኖች በመንገዱ ላይ ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
         history: crHistory.length
           ? "🕒 My Bet History:\n" + crHistory.slice(-5).reverse().join("\n")
           : "🕒 My Bet History: ገና ምንም ዙር አልተጫወቱም።",
@@ -3044,8 +3001,8 @@
 
       const sidewalkChicken = document.getElementById("cr-sidewalk-chicken");
       if (sidewalkChicken) {
-        sidewalkChicken.textContent = crAvatars[crAvatarIdx];
         const showOnSidewalk = (crStep === 0 && crCrashedLane === 0);
+        sidewalkChicken.innerHTML = showOnSidewalk ? getCalmChickenHTML() : "";
         sidewalkChicken.style.opacity = showOnSidewalk ? "1" : "0.18";
       }
 
@@ -3053,7 +3010,6 @@
       let html = "";
       mults.forEach((m, i) => {
         const laneNum = i + 1;
-        const isCleared = crActive && laneNum <= crStep;
         const isCrashedHere = crCrashedLane === laneNum;
         const isChickenHere = crActive && crCrashedLane === 0 && (laneNum === crStep + 1);
 
@@ -3061,26 +3017,22 @@
         if (isCrashedHere) colCls += " boom-col";
 
         const tpl = laneTrafficTemplates[i % laneTrafficTemplates.length];
-        const carPausedCls = (isCleared || isCrashedHere) ? " paused-car" : "";
-        const barrierHtml = isCleared ? `<div class="cr-barrier"></div>` : "";
+        const carPausedCls = isCrashedHere ? " paused-car" : "";
         const carHtml = `
-          <div class="cr-traffic-car ${tpl.cls}${carPausedCls}" style="--spd:${tpl.spd}; --dly:${tpl.dly};">
-            <div class="cr-car-roof">${tpl.tag}</div>
-            <div class="cr-car-emoji">${tpl.icon}</div>
-            <div class="cr-car-lights"><span></span><span></span></div>
+          <div class="cr-traffic-car${carPausedCls}" style="--spd:${tpl.spd}; --dly:${tpl.dly};">
+            ${getTopDownTaxiHTML(tpl.type)}
           </div>
         `;
 
         let overlayHtml = "";
         if (isCrashedHere) {
-          overlayHtml = getDizzyChickenHTML();
+          overlayHtml = `<div class="cr-hit-badge">🚕 HIT!</div>${getCalmChickenHTML()}`;
         } else if (isChickenHere) {
-          overlayHtml = `<div class="cr-col-chicken">${crAvatars[crAvatarIdx]}</div>`;
+          overlayHtml = getCalmChickenHTML();
         }
 
         html += `
           <div class="${colCls}">
-            ${barrierHtml}
             ${carHtml}
             <div class="cr-manhole-disc">${m.toFixed(2)}x</div>
             ${overlayHtml}
@@ -3092,7 +3044,7 @@
       const scroller = document.getElementById("cr-street-scroll");
       if (scroller) {
         const focusLane = crCrashedLane > 0 ? crCrashedLane - 1 : crStep;
-        const targetScroll = focusLane >= 2 ? (focusLane - 1) * 104 : 0;
+        const targetScroll = focusLane >= 2 ? (focusLane - 1) * 116 : 0;
         scroller.scrollLeft = targetScroll;
       }
     }
@@ -3126,15 +3078,14 @@
       }
       const cfg = chickenConfigs[crDiff] || chickenConfigs.hard;
       const targetLane = crStep + 1;
-      const tpl = laneTrafficTemplates[(targetLane - 1) % laneTrafficTemplates.length];
 
       const shouldCrash = targetLane > 1 && Math.random() < cfg.carCrashRisk;
 
       if (shouldCrash) {
         crCrashedLane = targetLane;
         crActive = false;
-        crHistory.push(`-${crBet} ETB (${cfg.label}, Lane ${targetLane} ${tpl.icon})`);
-        document.getElementById("chicken-status").textContent = `${tpl.icon} በ ${cfg.mults[targetLane - 1].toFixed(2)}x መኪና ገጭቶታል — እንደገና ለመጫወት "Play" ይጫኑ።`;
+        crHistory.push(`-${crBet} ETB (${cfg.label}, Lane ${targetLane} 🚕)`);
+        document.getElementById("chicken-status").textContent = `🚕 በ ${cfg.mults[targetLane - 1].toFixed(2)}x ታክሲ ገጭቶታል — እንደገና ለመጫወት "Play" ይጫኑ።`;
         renderChickenUI();
         return;
       }
