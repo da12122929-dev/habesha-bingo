@@ -596,7 +596,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD (ROTATING VEHICLES PER LANE + DYNAMIC SPEEDS + SAFE FOR CHICKEN) --- */
+    /* --- CHICKEN ROAD --- */
     .cr-shell {
       background: #1a1d24;
       border: 1px solid #2c313d;
@@ -2362,7 +2362,7 @@
           </div>
 
           <div class="av-bet-panels">
-            <!-- BET BOX 1 -->
+            <!-- BET BOX 1 (MIN 5 ETB) -->
             <div class="av-bet-card">
               <div class="av-mode-switch">
                 <div class="av-mode-pill">
@@ -2374,19 +2374,19 @@
                 <div>
                   <div class="av-stepper-box">
                     <button type="button" class="av-step-btn" onclick="stepAvAmt(1, -1)">−</button>
-                    <input type="number" id="av-amt-1" class="av-amt-input" min="1" step="1" value="4" oninput="onAvAmtInput(1, this.value)" />
+                    <input type="number" id="av-amt-1" class="av-amt-input" min="5" step="1" value="5" oninput="onAvAmtInput(1, this.value)" />
                     <button type="button" class="av-step-btn" onclick="stepAvAmt(1, 1)">+</button>
                   </div>
                   <div class="av-presets-4">
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 16)">16</button>
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 40)">40</button>
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 80)">80</button>
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 400)">400</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 5)">5</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 10)">10</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 50)">50</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(1, 100)">100</button>
                   </div>
                 </div>
                 <button type="button" class="av-main-bet-btn" id="av-btn-1" onclick="clickAvMainBtn(1)">
                   <span class="b-top" id="av-btn1-top">Bet</span>
-                  <span class="b-sub" id="av-btn1-sub">4.00 ETB</span>
+                  <span class="b-sub" id="av-btn1-sub">5.00 ETB</span>
                 </button>
               </div>
               <div class="av-auto-row" id="av-auto-row-1" style="display:none;">
@@ -2397,14 +2397,14 @@
                 <div class="av-auto-toggle-grp">
                   <span>Auto Cash Out</span>
                   <div class="av-aco-box">
-                    <input type="number" id="av-aco-1" class="av-aco-input" min="1.10" step="0.05" value="1.50" />
+                    <input type="number" id="av-aco-1" class="av-aco-input" min="1.05" step="0.05" value="1.50" />
                     <span>x</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- BET BOX 2 -->
+            <!-- BET BOX 2 (MIN 5 ETB) -->
             <div class="av-bet-card">
               <div class="av-mode-switch">
                 <div class="av-mode-pill">
@@ -2416,19 +2416,19 @@
                 <div>
                   <div class="av-stepper-box">
                     <button type="button" class="av-step-btn" onclick="stepAvAmt(2, -1)">−</button>
-                    <input type="number" id="av-amt-2" class="av-amt-input" min="1" step="1" value="4" oninput="onAvAmtInput(2, this.value)" />
+                    <input type="number" id="av-amt-2" class="av-amt-input" min="5" step="1" value="5" oninput="onAvAmtInput(2, this.value)" />
                     <button type="button" class="av-step-btn" onclick="stepAvAmt(2, 1)">+</button>
                   </div>
                   <div class="av-presets-4">
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 16)">16</button>
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 40)">40</button>
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 80)">80</button>
-                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 400)">400</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 5)">5</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 10)">10</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 50)">50</button>
+                    <button type="button" class="av-pre-btn" onclick="setAvAmt(2, 100)">100</button>
                   </div>
                 </div>
                 <button type="button" class="av-main-bet-btn" id="av-btn-2" onclick="clickAvMainBtn(2)">
                   <span class="b-top" id="av-btn2-top">Bet</span>
-                  <span class="b-sub" id="av-btn2-sub">4.00 ETB</span>
+                  <span class="b-sub" id="av-btn2-sub">5.00 ETB</span>
                 </button>
               </div>
               <div class="av-auto-row" id="av-auto-row-2" style="display:none;">
@@ -2439,7 +2439,7 @@
                 <div class="av-auto-toggle-grp">
                   <span>Auto Cash Out</span>
                   <div class="av-aco-box">
-                    <input type="number" id="av-aco-2" class="av-aco-input" min="1.10" step="0.05" value="2.00" />
+                    <input type="number" id="av-aco-2" class="av-aco-input" min="1.05" step="0.05" value="2.00" />
                     <span>x</span>
                   </div>
                 </div>
@@ -2583,6 +2583,7 @@
     const AUTO_DRAW_INTERVAL_MS = 2200;
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
+    const MIN_AVIATOR_BET_ETB = 5;
     const MAX_PLAYERS_PER_ROUND = 30;
     const WINNER_SHARE = 0.80;
     const ADMIN_SHARE = 0.20;
@@ -2732,7 +2733,7 @@
     let kenoPicked = new Set();
     let kenoDrawn = new Set();
 
-    /* Spribe-style Aviator state */
+    /* Spribe-style Aviator state (Min 5 ETB, No automatic win without Cash Out) */
     let avLoopTimer = null;
     let avPhase = "flying"; // "waiting" | "flying" | "flew_away"
     let avMult = 1.00;
@@ -2746,8 +2747,8 @@
     let avPrevRows = [];
 
     const avSlots = {
-      1: { mode: "bet", amt: 4, autoBet: false, aco: 1.50, queued: false, activeBet: 0, cashedMult: null },
-      2: { mode: "bet", amt: 4, autoBet: false, aco: 2.00, queued: false, activeBet: 0, cashedMult: null }
+      1: { mode: "bet", amt: 5, autoBet: false, aco: 1.50, queued: false, activeBet: 0, cashedMult: null },
+      2: { mode: "bet", amt: 5, autoBet: false, aco: 2.00, queued: false, activeBet: 0, cashedMult: null }
     };
 
     function setBalance(nextVal) {
@@ -3785,7 +3786,7 @@
     /* --- SPRIBE-STYLE AVIATOR DEMO LOGIC --- */
     function generateSimulatedAviatorTable(count = 14) {
       const names = ["a***k", "w***j", "p***w", "u***8", "9***a", "f***u", "9***1", "z***s", "u***7", "m***9", "s***t", "d***2"];
-      const stakePool = [4, 16, 40, 80, 100, 200, 400, 1200, 2602];
+      const stakePool = [5, 10, 20, 50, 80, 100, 200, 400, 1200];
       const list = [];
       for (let i = 0; i < count; i++) {
         const pName = names[i % names.length];
@@ -3800,7 +3801,7 @@
 
     function pickAviatorCrashPoint() {
       const r = Math.random();
-      if (r < 0.28) return Number((1.08 + Math.random() * 0.45).toFixed(2));
+      if (r < 0.30) return Number((1.05 + Math.random() * 0.45).toFixed(2));
       if (r < 0.72) return Number((1.55 + Math.random() * 1.90).toFixed(2));
       return Number((3.50 + Math.random() * 4.50).toFixed(2));
     }
@@ -3833,6 +3834,8 @@
         if (avPhase === "flying") {
           avMult = Number((avMult + 0.02 + (avMult - 1) * 0.015).toFixed(2));
 
+          // Only Auto Cash Out triggers payout automatically when enabled by user;
+          // otherwise player MUST click Cash Out before FLEW AWAY!
           [1, 2].forEach(slotId => {
             const s = avSlots[slotId];
             if (s.activeBet > 0 && s.cashedMult === null && s.mode === "auto" && avMult >= s.aco) {
@@ -3870,9 +3873,11 @@
               avLiveRows = generateSimulatedAviatorTable(14);
               [1, 2].forEach(slotId => {
                 const s = avSlots[slotId];
-                if (s.autoBet && s.activeBet === 0 && !s.queued && currentBal >= s.amt) {
-                  applyBalanceDelta(-s.amt);
-                  s.activeBet = s.amt;
+                const betAmount = Math.max(MIN_AVIATOR_BET_ETB, s.amt || MIN_AVIATOR_BET_ETB);
+                s.amt = betAmount;
+                if (s.autoBet && s.activeBet === 0 && !s.queued && currentBal >= betAmount) {
+                  applyBalanceDelta(-betAmount);
+                  s.activeBet = betAmount;
                   s.cashedMult = null;
                 }
               });
@@ -3893,9 +3898,10 @@
               s.cashedMult = null;
               if (s.queued) {
                 s.queued = false;
-                if (currentBal >= s.amt) {
-                  applyBalanceDelta(-s.amt);
-                  s.activeBet = s.amt;
+                const betAmount = Math.max(MIN_AVIATOR_BET_ETB, s.amt || MIN_AVIATOR_BET_ETB);
+                if (currentBal >= betAmount) {
+                  applyBalanceDelta(-betAmount);
+                  s.activeBet = betAmount;
                 }
               }
             });
@@ -3912,12 +3918,17 @@
 
     function onAvAmtInput(slotId, raw) {
       const val = parseFloat(raw);
-      avSlots[slotId].amt = (!isNaN(val) && val >= 1) ? Math.round(val) : 1;
+      if (!isNaN(val) && val >= MIN_AVIATOR_BET_ETB) {
+        avSlots[slotId].amt = Math.round(val);
+      } else {
+        avSlots[slotId].amt = MIN_AVIATOR_BET_ETB;
+      }
       renderAviatorUI();
     }
 
     function stepAvAmt(slotId, delta) {
-      const next = Math.max(1, (avSlots[slotId].amt || 4) + delta);
+      const current = Math.max(MIN_AVIATOR_BET_ETB, avSlots[slotId].amt || MIN_AVIATOR_BET_ETB);
+      const next = Math.max(MIN_AVIATOR_BET_ETB, current + delta);
       avSlots[slotId].amt = next;
       const inp = document.getElementById(`av-amt-${slotId}`);
       if (inp) inp.value = next;
@@ -3925,14 +3936,16 @@
     }
 
     function setAvAmt(slotId, val) {
-      avSlots[slotId].amt = val;
+      const safeVal = Math.max(MIN_AVIATOR_BET_ETB, Math.round(val));
+      avSlots[slotId].amt = safeVal;
       const inp = document.getElementById(`av-amt-${slotId}`);
-      if (inp) inp.value = val;
+      if (inp) inp.value = safeVal;
       renderAviatorUI();
     }
 
     function toggleAvAutoBet(slotId) {
       const s = avSlots[slotId];
+      s.amt = Math.max(MIN_AVIATOR_BET_ETB, s.amt || MIN_AVIATOR_BET_ETB);
       s.autoBet = !s.autoBet;
       if (s.autoBet && avPhase === "waiting" && s.activeBet === 0 && currentBal >= s.amt) {
         applyBalanceDelta(-s.amt);
@@ -3946,6 +3959,7 @@
       const s = avSlots[slotId];
       if (!s.activeBet || s.cashedMult !== null) return;
       const payout = Number((s.activeBet * atMult).toFixed(2));
+      const originalBet = s.activeBet;
       s.cashedMult = atMult;
       s.activeBet = 0;
       avTotalWinRound = Number((avTotalWinRound + payout).toFixed(2));
@@ -3956,7 +3970,7 @@
         : "You";
       avLiveRows.unshift({
         name: uname,
-        bet: Number((payout / atMult).toFixed(2)),
+        bet: originalBet,
         mult: atMult,
         win: payout,
         isUser: true
@@ -3966,6 +3980,19 @@
 
     function clickAvMainBtn(slotId) {
       const s = avSlots[slotId];
+      const amtInp = document.getElementById(`av-amt-${slotId}`);
+      if (amtInp) {
+        const enteredAmt = parseFloat(amtInp.value);
+        if (!isNaN(enteredAmt) && enteredAmt < MIN_AVIATOR_BET_ETB) {
+          alert(`⚠️ በ Aviator ዝቅተኛው መወራረጃ ${MIN_AVIATOR_BET_ETB} ETB ነው።`);
+          s.amt = MIN_AVIATOR_BET_ETB;
+          amtInp.value = String(MIN_AVIATOR_BET_ETB);
+          renderAviatorUI();
+          return;
+        }
+        s.amt = Math.max(MIN_AVIATOR_BET_ETB, Math.round(enteredAmt || MIN_AVIATOR_BET_ETB));
+      }
+
       const acoInp = document.getElementById(`av-aco-${slotId}`);
       if (acoInp) {
         const parsedAco = parseFloat(acoInp.value);
@@ -4146,6 +4173,7 @@
 
       [1, 2].forEach(slotId => {
         const s = avSlots[slotId];
+        s.amt = Math.max(MIN_AVIATOR_BET_ETB, s.amt || MIN_AVIATOR_BET_ETB);
         const isBetMode = s.mode === "bet";
         document.getElementById(`av-m${slotId}-bet`).classList.toggle("active", isBetMode);
         document.getElementById(`av-m${slotId}-auto`).classList.toggle("active", !isBetMode);
