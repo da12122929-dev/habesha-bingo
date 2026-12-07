@@ -2310,7 +2310,7 @@
       <div class="topbar">
         <div class="brand">HABESHA GAMES</div>
         <div class="wallet-box">
-          <div class="pill" id="lobby-bal">0 ETB</div>
+          <div class="pill" id="lobby-bal">150 ETB</div>
           <button class="icon-btn" type="button" title="Deposit & Withdraw" onclick="openWalletModal('deposit')">+</button>
           <button class="icon-btn" type="button" title="Registered Payment Accounts" onclick="openRegistrationEditor()">👤</button>
           <button class="icon-btn" type="button" onclick="refreshCurrentScreen()">↻</button>
@@ -2385,7 +2385,7 @@
           <button class="icon-btn" type="button" onclick="openWalletModal('deposit')">💳 Wallet</button>
           <div class="bal-card">
             <small>BALANCE</small>
-            <strong id="stake-bal">0 ETB</strong>
+            <strong id="stake-bal">150 ETB</strong>
           </div>
         </div>
       </div>
@@ -2401,7 +2401,7 @@
           <span class="ico">←</span><span class="val">Back</span>
         </div>
         <div class="top-cell" onclick="openWalletModal('deposit')">
-          <span class="ico">💳</span><span class="val" id="top-bal">0</span>
+          <span class="ico">💳</span><span class="val" id="top-bal">150</span>
         </div>
         <div class="top-cell">
           <span class="ico">🪙</span><span class="val" id="top-stake">10</span>
@@ -2493,7 +2493,7 @@
       <div class="mini-top">
         <button class="icon-btn" type="button" onclick="leaveMiniGame()">← Lobby</button>
         <div class="wallet-box">
-          <div class="pill" id="mini-bal">0 ETB</div>
+          <div class="pill" id="mini-bal">150 ETB</div>
           <button class="icon-btn" type="button" onclick="openWalletModal('deposit')">+</button>
           <button class="icon-btn" type="button" onclick="refreshCurrentScreen()">↻</button>
         </div>
@@ -2507,7 +2507,7 @@
               <button type="button" class="cr-back-btn" onclick="leaveMiniGame()">← Back</button>
               <div class="cr-logo-badge">CHICKEN <span class="cr-r-box">R</span> OAD</div>
               <div class="cr-hud-right">
-                <div class="cr-bal-pill"><span id="cr-hud-bal">0</span><span class="cr-etb-pill">ETB</span></div>
+                <div class="cr-bal-pill"><span id="cr-hud-bal">150</span><span class="cr-etb-pill">ETB</span></div>
                 <button type="button" class="cr-menu-btn" onclick="toggleCrDrawer()">☰</button>
               </div>
             </div>
@@ -2625,7 +2625,7 @@
                 <span class="kn-draw-id" id="kn-draw-label">DRAW #80458</span>
                 <span style="color:#94a3b8; margin-left:6px;" id="kn-picked-txt">Picked: 0/10</span>
               </div>
-              <span style="color:#4ade80; font-weight:800;" id="kn-bal-inline">0.00 ETB</span>
+              <span style="color:#4ade80; font-weight:800;" id="kn-bal-inline">150.00 ETB</span>
               <div class="kn-draw-balls" id="kn-last-balls"></div>
             </div>
 
@@ -2684,7 +2684,7 @@
           <div class="av-top-bar">
             <div class="av-brand">Aviator</div>
             <div class="av-bal-wrap">
-              <span class="av-bal-num" id="av-hud-bal">0.00</span>
+              <span class="av-bal-num" id="av-hud-bal">150.00</span>
               <span class="av-bal-unit">ETB</span>
               <button class="icon-btn" type="button" onclick="openWalletModal('deposit')">+</button>
             </div>
@@ -2859,7 +2859,7 @@
 
       <div class="wallet-bal-banner">
         <span>Habesha Games Balance:</span>
-        <strong id="wallet-modal-bal">0 ETB</strong>
+        <strong id="wallet-modal-bal">150 ETB</strong>
       </div>
 
       <div class="wallet-tabs">
@@ -2963,8 +2963,9 @@
     const MAX_PLAYERS_PER_ROUND = 30;
     const WINNER_SHARE = 0.80;
     const ADMIN_SHARE = 0.20;
+    const INITIAL_DEMO_BALANCE = 150;
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
-    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v5";
+    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v6";
 
     const RECEIVER_INFO = {
       name: "Daniel Gebreslase",
@@ -3022,7 +3023,7 @@
       if (saved !== null) {
         return saved;
       }
-      return 0;
+      return INITIAL_DEMO_BALANCE;
     }
 
     function savePersistedBalance(val) {
@@ -3852,8 +3853,8 @@
             <rect x="14" y="12" width="44" height="84" rx="12" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
             <rect x="15" y="14" width="42" height="14" rx="8" fill="#1e3a8a"/>
             <rect x="15" y="79" width="42" height="15" rx="8" fill="#1e3a8a"/>
-            <path d="M19 28 Q36 23 53 28 L50 39 Q36 36 22 39 Z" fill="#1e293b"/>
-            <path d="M22 71 Q36 74 50 71 L53 81 Q36 84 19 81 Z" fill="#1e293b"/>
+            <path d="M19 28 Q36 23 53 28 L50 39 Q36 36 22 39 Z" fill="#1e3a8a"/>
+            <path d="M22 71 Q36 74 50 71 L53 81 Q36 84 19 81 Z" fill="#1e3a8a"/>
             <rect x="22" y="41" width="28" height="28" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
             <rect x="23" y="51" width="13" height="7" rx="2" fill="#ef4444" class="siren-red"/>
             <rect x="36" y="51" width="13" height="7" rx="2" fill="#3b82f6" class="siren-blue"/>
