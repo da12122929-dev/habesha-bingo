@@ -60,9 +60,31 @@
       gap: 8px;
     }
 
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-lobby {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-lobby:hover {
+      border-color: var(--accent);
+    }
+
     .brand {
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       letter-spacing: 0.3px;
       white-space: nowrap;
     }
@@ -138,17 +160,17 @@
     }
 
     .tab {
-      padding: 11px;
+      padding: 12px;
       text-align: center;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--muted);
       cursor: pointer;
       border-bottom: 2px solid transparent;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .tab.active {
@@ -163,6 +185,7 @@
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 999px;
+      font-weight: 800;
     }
 
     .content {
@@ -173,10 +196,10 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
       margin-bottom: 12px;
     }
 
@@ -258,10 +281,11 @@
       background: var(--green);
       color: #fff;
       border: none;
-      padding: 11px 12px;
-      border-radius: 9px;
-      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 800;
       font-size: 13px;
+      letter-spacing: 0.3px;
       cursor: pointer;
     }
 
@@ -270,7 +294,7 @@
     }
 
     .btn-primary:disabled {
-      opacity: 0.45;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -312,7 +336,7 @@
     }
 
     .picked-nums {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
     }
 
@@ -395,7 +419,7 @@
     .summary-row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .summary-row:last-child {
@@ -404,7 +428,9 @@
 
     .summary-row .label {
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.3px;
     }
 
     .summary-row .val-win {
@@ -415,9 +441,9 @@
     .empty-slip {
       text-align: center;
       color: var(--muted);
-      padding: 26px 12px;
+      padding: 28px 14px;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .result-box {
@@ -619,7 +645,10 @@
   <div class="app">
     <!-- የላይኛው አሞሌ -->
     <div class="topbar">
-      <div class="brand">Habesha Games</div>
+      <div class="brand-group">
+        <button class="btn-lobby" onclick="switchGame('keno'); switchKenoTab('keno');">← Lobby</button>
+        <div class="brand">Habesha</div>
+      </div>
       <div class="top-right">
         <div class="balance-box">
           <span id="balanceText">0 ETB</span>
@@ -672,7 +701,7 @@
         <div class="toast" id="toastMsg"></div>
       </div>
 
-      <!-- የመደብ ስሊፕ ክፍል (ባዶ ሆኖ ይጀምራል) -->
+      <!-- የመደብ ስሊፕ ክፍል (በምስሉ መሰረት ባዶ ሆኖ ይጀምራል) -->
       <div class="content" id="viewSlip">
         <div id="betslipList"></div>
 
@@ -797,7 +826,7 @@
     let balance = 0;
     let currentGame = "keno";
 
-    /* ---------- KENO STATE ---------- */
+    /* ---------- KENO STATE (ባዶ Betslip ሆኖ ይጀምራል) ---------- */
     let selectedNumbers = [];
     let betslips = [];
     let lastDrawn = [];
@@ -1397,7 +1426,13 @@
 
     document.getElementById("resetViewBtn").onclick = () => {
       if (currentGame === "keno") {
-        resetDrawHighlights();
+        betslips = [];
+        selectedNumbers = [];
+        lastDrawn = [];
+        lastMatched.clear();
+        updateSlipBadge();
+        renderGrid();
+        renderBetslip();
       } else if (currentGame === "bingo") {
         generateBingoCard();
       } else if (currentGame === "chicken") {
