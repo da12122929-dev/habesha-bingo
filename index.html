@@ -2573,14 +2573,15 @@
             </div>
 
             <div class="kn-controls-bar">
-              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ QUICK PICK (3)</button>
-              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(5)">🎲 5 NUMBERS</button>
+              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(1)">🎯 1 ቁጥር (×5)</button>
+              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(2)">🎲 2 ቁጥር (×10)</button>
+              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ 3 ቁጥር (×10)</button>
               <button type="button" class="kn-tool-btn clear" onclick="resetKeno()">🗑️ CLEAR</button>
             </div>
 
             <div class="kn-payout-strip">
-              <span id="kn-payout-label">HIGHEST PAYOUT 35x FROM 1–3</span>
-              <span id="kn-est-win-preview">Min Stake: 5 ETB</span>
+              <span id="kn-payout-label">ማባዣ: 1 ቁጥር ×5 · 2+ ቁጥር ×10</span>
+              <span id="kn-est-win-preview">መደብ: 10–500 ETB</span>
             </div>
 
             <div class="kn-grid-80" id="keno-grid"></div>
@@ -2615,7 +2616,7 @@
           </div>
 
           <div class="kn-status-banner" id="keno-status">
-            ከ 1 እስከ 80 ቁጥሮች ይምረጡ (ለምሳሌ 15, 21, 33) እና "ADD TO BETSLIP" በማለት በ BETSLIP ውስጥ በእያንዳንዱ መደብ ላይ የራስዎን Stake ያስገቡ።
+            መጀመሪያ Betslip 0 ነው። ከ 1 እስከ 80 ቁጥሮች ይምረጡ (1 ቁጥር ×5፣ 2 ቁጥር ×10፣ 3–10 ቁጥሮች ×10) እና "ADD TO BETSLIP" ይጫኑ። መደብ ከ 10 እስከ 500 ETB ነው።
           </div>
         </div>
       </div>
@@ -2900,7 +2901,8 @@
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
     const MIN_AVIATOR_BET_ETB = 5;
-    const MIN_KENO_BET_ETB = 5;
+    const MIN_KENO_BET_ETB = 10;
+    const MAX_KENO_BET_ETB = 500;
     const MAX_PLAYERS_PER_ROUND = 30;
     const WINNER_SHARE = 0.80;
     const ADMIN_SHARE = 0.20;
@@ -3046,17 +3048,14 @@
     let crMusicOn = true;
     let crHistory = [];
 
-    /* Kiron-style Keno (1-80) & Betslip state */
+    /* Kiron-style Keno (1-80) & Betslip state (starts at 0 items) */
     let kenoPicked = new Set();
     let kenoDrawn = new Set();
     let kenoLastBalls = [15, 21, 33, 20, 40, 52, 7, 14, 28, 39, 44, 51, 58, 63, 68, 71, 74, 77, 79, 80];
     let kenoDrawCounter = 80458;
     let kenoViewTab = "board";
-    let kenoBetslip = [
-      { id: 1, numbers: [15, 21, 33], stake: 10 },
-      { id: 2, numbers: [20, 40, 52], stake: 10 }
-    ];
-    let nextKenoSlipId = 3;
+    let kenoBetslip = [];
+    let nextKenoSlipId = 1;
 
     /* Spribe-style Aviator state (Min 5 ETB, No automatic win without Cash Out) */
     let avLoopTimer = null;
@@ -3423,7 +3422,7 @@
         return;
       }
       if (amount > currentBal) {
-        showWalletFeedback(`❌ Insufficient balance. Required: ${amount} ETB (ባላንስዎ: ${Math.round(currentBal)} ETB)`, true);
+        showWalletFeedback(`❌ በቂ ባላንስ የለዎትም። የሚያስፈልገው: ${amount} ETB (ባላንስዎ: ${Math.round(currentBal)} ETB)`, true);
         return;
       }
       if (account.length < 5) {
@@ -3456,7 +3455,7 @@
       document.getElementById("wd-confirm-box").classList.remove("show");
 
       if (amount > currentBal) {
-        showWalletFeedback(`❌ Insufficient balance. Required: ${amount} ETB`, true);
+        showWalletFeedback(`❌ በቂ ባላንስ የለዎትም። የሚያስፈልገው: ${amount} ETB`, true);
         return;
       }
 
@@ -4543,31 +4542,41 @@
     }
 
     /* --- KIRON-STYLE KENO (1-80) & BETSLIP LOGIC --- */
+    function clampKenoStake(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return MIN_KENO_BET_ETB;
+      return Math.min(MAX_KENO_BET_ETB, Math.max(MIN_KENO_BET_ETB, Math.round(num)));
+    }
+
     function getKenoMultiplier(pickCount, hits) {
       if (pickCount <= 0 || hits <= 0) return 0;
-      if (pickCount <= 3) {
-        if (hits >= 3) return 35.0;
-        if (hits === 2) return 4.5;
-        return 1.2;
+      if (pickCount === 1) {
+        return hits >= 1 ? 5.0 : 0;
       }
-      if (pickCount <= 6) {
-        if (hits >= 5) return 80.0;
-        if (hits === 4) return 15.0;
-        if (hits === 3) return 4.0;
-        return 0;
+      if (pickCount === 2) {
+        if (hits >= 2) return 10.0;
+        return 2.5;
       }
-      if (hits >= 7) return 150.0;
-      if (hits === 6) return 35.0;
-      if (hits === 5) return 9.0;
-      if (hits === 4) return 2.5;
-      return 0;
+      // 3 to 10 picked numbers: top payout is x10
+      if (hits >= Math.min(pickCount, 3)) return 10.0;
+      if (hits === 2) return 3.0;
+      return 1.0;
     }
 
     function getMaxKenoMultiplierForCount(pickCount) {
-      if (pickCount <= 0) return 35;
-      if (pickCount <= 3) return 35;
-      if (pickCount <= 6) return 80;
-      return 150;
+      if (pickCount <= 0) return 5;
+      if (pickCount === 1) return 5;
+      return 10;
+    }
+
+    function getKenoEstimatedWin(numbersArr, stake) {
+      const safeStake = clampKenoStake(stake);
+      const count = numbersArr.length;
+      const maxM = getMaxKenoMultiplierForCount(count);
+      if (count >= 3) {
+        return Number((safeStake * count * maxM).toFixed(2));
+      }
+      return Number((safeStake * maxM).toFixed(2));
     }
 
     function setKenoViewTab(tab) {
@@ -4606,11 +4615,11 @@
       kenoBetslip.push({
         id: nextKenoSlipId++,
         numbers: nums,
-        stake: 10
+        stake: MIN_KENO_BET_ETB
       });
       kenoPicked.clear();
       document.getElementById("keno-status").textContent =
-        `✅ ቁጥሮች (${nums.join(", ")}) ወደ BETSLIP ገብተዋል። BETSLIP tab ላይ Stake ማስተካከል ይችላሉ።`;
+        `✅ ቁጥሮች (${nums.join(", ")}) ወደ BETSLIP ገብተዋል (መደብ: ${MIN_KENO_BET_ETB}–${MAX_KENO_BET_ETB} ETB)።`;
       renderKenoUI();
     }
 
@@ -4622,11 +4631,15 @@
     function updateKenoSlipStake(slipId, rawVal) {
       const item = kenoBetslip.find(x => x.id === slipId);
       if (!item) return;
-      const parsed = parseFloat(rawVal);
-      if (!isNaN(parsed) && parsed >= MIN_KENO_BET_ETB) {
-        item.stake = Math.round(parsed * 10) / 10;
-      } else {
+      if (rawVal === "" || rawVal === null) {
         item.stake = MIN_KENO_BET_ETB;
+      } else {
+        const parsed = parseFloat(rawVal);
+        if (!isNaN(parsed)) {
+          if (parsed > MAX_KENO_BET_ETB) item.stake = MAX_KENO_BET_ETB;
+          else if (parsed < MIN_KENO_BET_ETB) item.stake = MIN_KENO_BET_ETB;
+          else item.stake = Math.round(parsed);
+        }
       }
       renderKenoBetslip();
     }
@@ -4634,12 +4647,18 @@
     function stepKenoSlipStake(slipId, delta) {
       const item = kenoBetslip.find(x => x.id === slipId);
       if (!item) return;
-      item.stake = Math.max(MIN_KENO_BET_ETB, Math.round((item.stake + delta) * 10) / 10);
+      const next = (Number(item.stake) || MIN_KENO_BET_ETB) + delta;
+      item.stake = Math.min(MAX_KENO_BET_ETB, Math.max(MIN_KENO_BET_ETB, next));
       renderKenoBetslip();
     }
 
     function runKenoDrawForSlips(slipsToPlay) {
-      const totalStake = slipsToPlay.reduce((acc, s) => acc + Math.max(MIN_KENO_BET_ETB, Number(s.stake) || MIN_KENO_BET_ETB), 0);
+      const normalizedSlips = slipsToPlay.map(s => ({
+        ...s,
+        stake: clampKenoStake(s.stake)
+      }));
+      const totalStake = normalizedSlips.reduce((acc, s) => acc + s.stake, 0);
+
       if (currentBal < totalStake) {
         document.getElementById("keno-status").textContent =
           `❌ በቂ ባላንስ የለዎትም! የሚያስፈልገው: ${totalStake.toFixed(2)} ETB (ባላንስዎ: ${currentBal.toFixed(2)} ETB)`;
@@ -4661,10 +4680,12 @@
       kenoLastBalls = drawnArr;
 
       let totalWon = 0;
-      const slipSummaries = slipsToPlay.map(item => {
+      const slipSummaries = normalizedSlips.map(item => {
         const hits = item.numbers.filter(n => kenoDrawn.has(n)).length;
         const mult = getKenoMultiplier(item.numbers.length, hits);
-        const won = Number((item.stake * mult).toFixed(2));
+        const won = item.numbers.length >= 3 && mult === 10.0
+          ? Number((item.stake * item.numbers.length * mult).toFixed(2))
+          : Number((item.stake * mult).toFixed(2));
         totalWon = Number((totalWon + won).toFixed(2));
         return `[${item.numbers.join(",")}] → ${hits}/${item.numbers.length} hits (${mult}x) = +${won.toFixed(2)} ETB`;
       });
@@ -4691,7 +4712,7 @@
         return;
       }
       const nums = Array.from(kenoPicked).sort((a, b) => a - b);
-      runKenoDrawForSlips([{ id: 0, numbers: nums, stake: 10 }]);
+      runKenoDrawForSlips([{ id: 0, numbers: nums, stake: MIN_KENO_BET_ETB }]);
     }
 
     function placeKenoBetslip() {
@@ -4710,29 +4731,32 @@
         listEl.innerHTML = `<div style="text-align:center; padding:22px 10px; color:#94a3b8; font-size:12px;">Betslip ባዶ ነው። ከ KENO (1–80) tab ላይ ቁጥሮች ይምረጡና ADD TO BETSLIP ይጫኑ።</div>`;
       } else {
         listEl.innerHTML = kenoBetslip.map(item => {
+          const safeStake = clampKenoStake(item.stake);
           const maxM = getMaxKenoMultiplierForCount(item.numbers.length);
-          const estWin = (item.stake * maxM).toFixed(2);
+          const estWin = getKenoEstimatedWin(item.numbers, safeStake).toFixed(2);
           return `
             <div class="kn-slip-card">
               <div class="kn-slip-top">
                 <div>
                   <span class="kn-slip-nums">${item.numbers.join(", ")}</span>
-                  <span class="kn-slip-mult" style="margin-left:6px;">Up to ${maxM}x</span>
+                  <span class="kn-slip-mult" style="margin-left:6px;">×${maxM}</span>
                 </div>
                 <button type="button" class="kn-slip-rem" onclick="removeKenoSlipItem(${item.id})">✕</button>
               </div>
               <div class="kn-slip-stake-row">
                 <div class="kn-slip-stepper">
-                  <button type="button" class="kn-slip-step-btn" onclick="stepKenoSlipStake(${item.id}, -5)">−</button>
+                  <button type="button" class="kn-slip-step-btn" onclick="stepKenoSlipStake(${item.id}, -10)">−</button>
                   <input
                     type="number"
                     class="kn-slip-amt-input"
                     min="${MIN_KENO_BET_ETB}"
-                    step="1"
-                    value="${item.stake}"
+                    max="${MAX_KENO_BET_ETB}"
+                    step="10"
+                    value="${safeStake}"
+                    onchange="updateKenoSlipStake(${item.id}, this.value)"
                     oninput="updateKenoSlipStake(${item.id}, this.value)"
                   />
-                  <button type="button" class="kn-slip-step-btn" onclick="stepKenoSlipStake(${item.id}, 5)">+</button>
+                  <button type="button" class="kn-slip-step-btn" onclick="stepKenoSlipStake(${item.id}, 10)">+</button>
                 </div>
                 <div class="kn-slip-towin">To Win: ${estWin} ETB</div>
               </div>
@@ -4741,11 +4765,8 @@
         }).join("");
       }
 
-      const totalStake = kenoBetslip.reduce((acc, s) => acc + Math.max(MIN_KENO_BET_ETB, Number(s.stake) || MIN_KENO_BET_ETB), 0);
-      const totalToWin = kenoBetslip.reduce((acc, s) => {
-        const m = getMaxKenoMultiplierForCount(s.numbers.length);
-        return acc + (Math.max(MIN_KENO_BET_ETB, Number(s.stake) || MIN_KENO_BET_ETB) * m);
-      }, 0);
+      const totalStake = kenoBetslip.reduce((acc, s) => acc + clampKenoStake(s.stake), 0);
+      const totalToWin = kenoBetslip.reduce((acc, s) => acc + getKenoEstimatedWin(s.numbers, s.stake), 0);
 
       document.getElementById("kn-total-stake-txt").textContent = `${totalStake.toFixed(2)} ETB`;
       document.getElementById("kn-total-towin-txt").textContent = `${totalToWin.toFixed(2)} ETB`;
@@ -4758,10 +4779,11 @@
       if (knBalInline) knBalInline.textContent = `${Number(currentBal).toFixed(2)} ETB`;
 
       const maxM = getMaxKenoMultiplierForCount(kenoPicked.size);
-      document.getElementById("kn-payout-label").textContent = `HIGHEST PAYOUT ${maxM}x`;
+      document.getElementById("kn-payout-label").textContent =
+        kenoPicked.size > 0 ? `ማባዣ: ×${maxM} (${kenoPicked.size} ቁጥር)` : "ማባዣ: 1 ቁጥር ×5 · 2+ ቁጥር ×10";
       document.getElementById("kn-est-win-preview").textContent = kenoPicked.size > 0
-        ? `10 ETB → Up to ${(10 * maxM).toFixed(0)} ETB`
-        : "Min Stake: 5 ETB";
+        ? `10 ETB → ${getKenoEstimatedWin(Array.from(kenoPicked), 10).toFixed(0)} ETB`
+        : `መደብ: ${MIN_KENO_BET_ETB}–${MAX_KENO_BET_ETB} ETB`;
 
       const ballsBox = document.getElementById("kn-last-balls");
       ballsBox.innerHTML = kenoLastBalls.map(n => {
@@ -4821,6 +4843,11 @@
         stopLaneVehicleRotations();
         stopAviatorLoop();
         if (gameKey === "keno") {
+          kenoViewTab = "board";
+          document.getElementById("kn-tab-board").classList.add("active");
+          document.getElementById("kn-tab-slip").classList.remove("active");
+          document.getElementById("kn-board-view").style.display = "block";
+          document.getElementById("kn-slip-view").style.display = "none";
           renderKenoUI();
         }
       }
