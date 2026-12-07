@@ -2575,12 +2575,12 @@
             <div class="kn-controls-bar">
               <button type="button" class="kn-tool-btn" onclick="quickPickKeno(1)">🎯 1 ቁጥር (×5)</button>
               <button type="button" class="kn-tool-btn" onclick="quickPickKeno(2)">🎲 2 ቁጥር (×10)</button>
-              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ 3 ቁጥር (×10)</button>
+              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ 3 ቁጥር (×15)</button>
               <button type="button" class="kn-tool-btn clear" onclick="resetKeno()">🗑️ CLEAR</button>
             </div>
 
             <div class="kn-payout-strip">
-              <span id="kn-payout-label">ማባዣ: 1 ቁጥር ×5 · 2+ ቁጥር ×10</span>
+              <span id="kn-payout-label">ማባዣ: 1 ቁጥር ×5 … 10 ቁጥር ×50</span>
               <span id="kn-est-win-preview">መደብ: 10–500 ETB</span>
             </div>
 
@@ -2616,7 +2616,7 @@
           </div>
 
           <div class="kn-status-banner" id="keno-status">
-            መጀመሪያ Betslip 0 ነው። ከ 1 እስከ 80 ቁጥሮች ይምረጡ (1 ቁጥር ×5፣ 2 ቁጥር ×10፣ 3–10 ቁጥሮች ×10) እና "ADD TO BETSLIP" ይጫኑ። መደብ ከ 10 እስከ 500 ETB ነው።
+            መጀመሪያ Betslip 0 ነው። ከ 1 እስከ 80 ቁጥሮች ይምረጡ (1 ቁጥር ×5 … 10 ቁጥር ×50) እና "ADD TO BETSLIP" ይጫኑ። መደብ ከ 10 እስከ 500 ETB ነው።
           </div>
         </div>
       </div>
@@ -4548,34 +4548,30 @@
       return Math.min(MAX_KENO_BET_ETB, Math.max(MIN_KENO_BET_ETB, Math.round(num)));
     }
 
-    function getKenoMultiplier(pickCount, hits) {
-      if (pickCount <= 0 || hits <= 0) return 0;
-      if (pickCount === 1) {
-        return hits >= 1 ? 5.0 : 0;
-      }
-      if (pickCount === 2) {
-        if (hits >= 2) return 10.0;
-        return 2.5;
-      }
-      // 3 to 10 picked numbers: top payout is x10
-      if (hits >= Math.min(pickCount, 3)) return 10.0;
-      if (hits === 2) return 3.0;
-      return 1.0;
-    }
-
     function getMaxKenoMultiplierForCount(pickCount) {
       if (pickCount <= 0) return 5;
-      if (pickCount === 1) return 5;
-      return 10;
+      return Math.min(10, Math.max(1, pickCount)) * 5;
+    }
+
+    function getKenoMultiplier(pickCount, hits) {
+      if (pickCount <= 0 || hits <= 0) return 0;
+      const topMult = getMaxKenoMultiplierForCount(pickCount);
+      if (pickCount === 1) {
+        return hits >= 1 ? topMult : 0;
+      }
+      if (pickCount === 2) {
+        return hits >= 2 ? topMult : 2.5;
+      }
+      const winThreshold = Math.min(pickCount, 3);
+      if (hits >= winThreshold) return topMult;
+      if (hits === 2) return 3.0;
+      return 1.0;
     }
 
     function getKenoEstimatedWin(numbersArr, stake) {
       const safeStake = clampKenoStake(stake);
       const count = numbersArr.length;
       const maxM = getMaxKenoMultiplierForCount(count);
-      if (count >= 3) {
-        return Number((safeStake * count * maxM).toFixed(2));
-      }
       return Number((safeStake * maxM).toFixed(2));
     }
 
@@ -4683,9 +4679,7 @@
       const slipSummaries = normalizedSlips.map(item => {
         const hits = item.numbers.filter(n => kenoDrawn.has(n)).length;
         const mult = getKenoMultiplier(item.numbers.length, hits);
-        const won = item.numbers.length >= 3 && mult === 10.0
-          ? Number((item.stake * item.numbers.length * mult).toFixed(2))
-          : Number((item.stake * mult).toFixed(2));
+        const won = Number((item.stake * mult).toFixed(2));
         totalWon = Number((totalWon + won).toFixed(2));
         return `[${item.numbers.join(",")}] → ${hits}/${item.numbers.length} hits (${mult}x) = +${won.toFixed(2)} ETB`;
       });
@@ -4780,7 +4774,7 @@
 
       const maxM = getMaxKenoMultiplierForCount(kenoPicked.size);
       document.getElementById("kn-payout-label").textContent =
-        kenoPicked.size > 0 ? `ማባዣ: ×${maxM} (${kenoPicked.size} ቁጥር)` : "ማባዣ: 1 ቁጥር ×5 · 2+ ቁጥር ×10";
+        kenoPicked.size > 0 ? `ማባዣ: ×${maxM} (${kenoPicked.size} ቁጥር)` : "ማባዣ: 1 ቁጥር ×5 … 10 ቁጥር ×50";
       document.getElementById("kn-est-win-preview").textContent = kenoPicked.size > 0
         ? `10 ETB → ${getKenoEstimatedWin(Array.from(kenoPicked), 10).toFixed(0)} ETB`
         : `መደብ: ${MIN_KENO_BET_ETB}–${MAX_KENO_BET_ETB} ETB`;
