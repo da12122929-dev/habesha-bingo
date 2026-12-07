@@ -596,7 +596,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD (POP-EYED PANICKED CHICKEN + YELLOW TAXI TRAFFIC) --- */
+    /* --- CHICKEN ROAD (POP-EYED PANICKED CHICKEN + DISTINCT TRAFFIC VEHICLES) --- */
     .cr-shell {
       background: #1a1d24;
       border: 1px solid #2c313d;
@@ -828,14 +828,14 @@
       background: rgba(239, 68, 68, 0.24);
     }
 
-    /* Top-Down Yellow Taxi & Traffic Cars */
+    /* Distinct Traffic Vehicles: Yellow Taxi, Ice Cream Truck, Green Truck */
     .cr-traffic-car {
       position: absolute;
-      top: -96px;
+      top: -108px;
       left: 50%;
       transform: translateX(-50%);
-      width: 68px;
-      height: 102px;
+      width: 72px;
+      height: 106px;
       z-index: 5;
       pointer-events: none;
       animation: highwayDriveDown var(--spd, 2.5s) linear var(--dly, 0s) infinite;
@@ -843,16 +843,16 @@
     .cr-traffic-car.paused-car {
       display: none;
     }
-    .cr-taxi-svg {
-      width: 68px;
-      height: 102px;
+    .cr-veh-svg {
+      width: 72px;
+      height: 106px;
       overflow: visible;
-      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.52));
     }
 
     @keyframes highwayDriveDown {
-      0% { transform: translate(-50%, -105px); }
-      100% { transform: translate(-50%, 385px); }
+      0% { transform: translate(-50%, -112px); }
+      100% { transform: translate(-50%, 390px); }
     }
 
     @keyframes chickenHop {
@@ -889,7 +889,7 @@
       opacity: 0.45;
     }
 
-    /* Pop-Eyed Panicked Chicken (Matches Second Photo 1000001699_2.jpg) */
+    /* Pop-Eyed Panicked Chicken */
     .cr-popeye-chicken-wrap {
       position: relative;
       z-index: 10;
@@ -2138,11 +2138,12 @@
       }
     };
 
-    const laneTrafficTemplates = [
-      { type: "taxi", spd: "2.3s", dly: "0.0s" },
-      { type: "taxi", spd: "2.6s", dly: "0.9s" },
-      { type: "sedan", spd: "2.1s", dly: "0.4s" },
-      { type: "taxi", spd: "2.4s", dly: "1.2s" }
+    /* Different vehicle type per lane so each lane/car looks distinct */
+    const laneVehicleSequence = [
+      { kind: "taxi", spd: "2.3s", dly: "0.0s" },
+      { kind: "icecream", spd: "2.6s", dly: "0.7s" },
+      { kind: "greentruck", spd: "2.2s", dly: "0.3s" },
+      { kind: "taxi", spd: "2.5s", dly: "1.1s" }
     ];
 
     const crAvatars = ["🐔", "🐤", "🐓", "🦊", "😎"];
@@ -2799,7 +2800,7 @@
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC (POP-EYED PANICKED CHICKEN + TOP-DOWN YELLOW TAXI TRAFFIC) --- */
+    /* --- CHICKEN ROAD LOGIC (POP-EYED CHICKEN + DISTINCT TRAFFIC VEHICLES) --- */
     function getPopEyeChickenHTML() {
       return `
         <div class="cr-popeye-chicken-wrap">
@@ -2832,33 +2833,82 @@
       `;
     }
 
-    function getTopDownTaxiHTML(type = "taxi") {
-      const bodyColor = type === "sedan" ? "#f97316" : "#facc15";
-      const roofColor = type === "sedan" ? "#ea580c" : "#eab308";
-      const signHtml = type === "taxi"
-        ? `<rect x="25" y="45" width="18" height="8" rx="2" fill="#f97316" stroke="#27272a" stroke-width="1.5"/>`
-        : ``;
+    function getDistinctVehicleHTML(kind) {
+      if (kind === "icecream") {
+        /* Blue/White Ice Cream Truck with Pink Ice Cream Cone on Roof (Matches 1000001704.jpg) */
+        return `
+          <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
+            <!-- Side mirrors -->
+            <rect x="6" y="70" width="5" height="9" rx="2" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+            <rect x="61" y="70" width="5" height="9" rx="2" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+            <!-- Cargo body (white/light gray) -->
+            <rect x="12" y="10" width="48" height="54" rx="8" fill="#f1f5f9" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Pink side stripe -->
+            <rect x="13" y="24" width="6" height="32" rx="2" fill="#f472b6"/>
+            <!-- Pink Ice Cream Scoops -->
+            <circle cx="36" cy="42" r="13" fill="#f472b6" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="36" cy="31" r="10.5" fill="#fb7185" stroke="#1e293b" stroke-width="2"/>
+            <!-- Waffle Cone -->
+            <polygon points="24,45 48,45 36,62" fill="#d97706" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Cab front (blue) -->
+            <path d="M12 64 Q36 60 60 64 L58 95 Q36 99 14 95 Z" fill="#0284c7" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Windshield -->
+            <path d="M18 70 Q36 67 54 70 L52 80 Q36 78 20 80 Z" fill="#1e293b"/>
+            <!-- Headlights & grille -->
+            <rect x="18" y="88" width="9" height="5" rx="1.5" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
+            <rect x="45" y="88" width="9" height="5" rx="1.5" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
+            <rect x="30" y="88" width="12" height="5" rx="1.5" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
+          </svg>
+        `;
+      }
 
+      if (kind === "greentruck") {
+        /* Green Cab Truck with White Trailer/Box (Matches 1000001703.jpg) */
+        return `
+          <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
+            <!-- Side mirrors -->
+            <rect x="6" y="70" width="5" height="9" rx="2" fill="#84cc16" stroke="#1e293b" stroke-width="2"/>
+            <rect x="61" y="70" width="5" height="9" rx="2" fill="#84cc16" stroke="#1e293b" stroke-width="2"/>
+            <!-- White box trailer -->
+            <rect x="13" y="10" width="46" height="52" rx="7" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Green cab -->
+            <path d="M12 62 Q36 58 60 62 L58 95 Q36 99 14 95 Z" fill="#84cc16" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Roof vents -->
+            <rect x="20" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
+            <rect x="27" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
+            <rect x="34" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
+            <rect x="41" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
+            <rect x="48" y="64" width="4" height="5" rx="1" fill="#4d7c0f"/>
+            <!-- Windshield -->
+            <path d="M18 71 Q36 68 54 71 L52 80 Q36 78 20 80 Z" fill="#1e293b"/>
+            <!-- Headlights -->
+            <rect x="17" y="88" width="10" height="5" rx="1.5" fill="#fef08a" stroke="#1e293b" stroke-width="1.2"/>
+            <rect x="45" y="88" width="10" height="5" rx="1.5" fill="#fef08a" stroke="#1e293b" stroke-width="1.2"/>
+          </svg>
+        `;
+      }
+
+      /* Classic Yellow Taxi */
       return `
-        <svg class="cr-taxi-svg" viewBox="0 0 68 102" xmlns="http://www.w3.org/2000/svg">
+        <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
           <!-- Side mirrors -->
-          <rect x="6" y="28" width="6" height="9" rx="2.5" fill="${roofColor}" stroke="#27272a" stroke-width="2"/>
-          <rect x="56" y="28" width="6" height="9" rx="2.5" fill="${roofColor}" stroke="#27272a" stroke-width="2"/>
-          <!-- Main car body -->
-          <rect x="12" y="10" width="44" height="82" rx="13" fill="${bodyColor}" stroke="#27272a" stroke-width="2.5"/>
+          <rect x="7" y="30" width="6" height="9" rx="2.5" fill="#eab308" stroke="#27272a" stroke-width="2"/>
+          <rect x="59" y="30" width="6" height="9" rx="2.5" fill="#eab308" stroke="#27272a" stroke-width="2"/>
+          <!-- Main yellow taxi body -->
+          <rect x="14" y="11" width="44" height="84" rx="13" fill="#facc15" stroke="#27272a" stroke-width="2.5"/>
           <!-- Front windshield -->
-          <path d="M17 24 Q34 19 51 24 L48 36 Q34 33 20 36 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
+          <path d="M19 25 Q36 20 53 25 L50 37 Q36 34 22 37 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
           <!-- Rear window -->
-          <path d="M20 74 Q34 77 48 74 L51 85 Q34 88 17 85 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
-          <!-- Roof panel -->
-          <rect x="20" y="38" width="28" height="33" rx="6" fill="${roofColor}" stroke="#27272a" stroke-width="1.8"/>
-          ${signHtml}
-          <!-- Front headlights -->
-          <rect x="16" y="11" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
-          <rect x="43" y="11" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
-          <!-- Rear tail lights -->
-          <rect x="16" y="88" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
-          <rect x="43" y="88" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
+          <path d="M22 76 Q36 79 50 76 L53 87 Q36 90 19 87 Z" fill="#334155" stroke="#27272a" stroke-width="2"/>
+          <!-- Roof panel & Taxi sign -->
+          <rect x="22" y="40" width="28" height="33" rx="6" fill="#eab308" stroke="#27272a" stroke-width="1.8"/>
+          <rect x="27" y="47" width="18" height="8" rx="2" fill="#f97316" stroke="#27272a" stroke-width="1.5"/>
+          <!-- Headlights -->
+          <rect x="18" y="12" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
+          <rect x="45" y="12" width="9" height="4" rx="1.5" fill="#fef9c3" stroke="#27272a" stroke-width="1.2"/>
+          <!-- Tail lights -->
+          <rect x="18" y="90" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
+          <rect x="45" y="90" width="9" height="3.5" rx="1.2" fill="#ef4444"/>
         </svg>
       `;
     }
@@ -2888,7 +2938,7 @@
       const note = document.getElementById("cr-drawer-note");
       const texts = {
         fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard / Hardcore ደረጃ ይጨምራል።",
-        rules: "📄 Game Rules: ታክሲዎችና መኪኖች በመንገዱ ላይ ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
+        rules: "📄 Game Rules: ታክሲዎች፣ የአይስክሬም መኪና እና የጭነት መኪኖች በመንገዱ ላይ ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
         history: crHistory.length
           ? "🕒 My Bet History:\n" + crHistory.slice(-5).reverse().join("\n")
           : "🕒 My Bet History: ገና ምንም ዙር አልተጫወቱም።",
@@ -3019,17 +3069,17 @@
         let colCls = "cr-road-col";
         if (isCrashedHere) colCls += " boom-col";
 
-        const tpl = laneTrafficTemplates[i % laneTrafficTemplates.length];
+        const tpl = laneVehicleSequence[i % laneVehicleSequence.length];
         const carPausedCls = isCrashedHere ? " paused-car" : "";
         const carHtml = `
           <div class="cr-traffic-car${carPausedCls}" style="--spd:${tpl.spd}; --dly:${tpl.dly};">
-            ${getTopDownTaxiHTML(tpl.type)}
+            ${getDistinctVehicleHTML(tpl.kind)}
           </div>
         `;
 
         let overlayHtml = "";
         if (isCrashedHere) {
-          overlayHtml = `<div class="cr-hit-badge">🚕 HIT!</div>${getPopEyeChickenHTML()}`;
+          overlayHtml = `<div class="cr-hit-badge">💥 HIT!</div>${getPopEyeChickenHTML()}`;
         } else if (isChickenHere) {
           overlayHtml = getPopEyeChickenHTML();
         }
@@ -3087,8 +3137,8 @@
       if (shouldCrash) {
         crCrashedLane = targetLane;
         crActive = false;
-        crHistory.push(`-${crBet} ETB (${cfg.label}, Lane ${targetLane} 🚕)`);
-        document.getElementById("chicken-status").textContent = `🚕 በ ${cfg.mults[targetLane - 1].toFixed(2)}x ታክሲ ገጭቶታል — እንደገና ለመጫወት "Play" ይጫኑ።`;
+        crHistory.push(`-${crBet} ETB (${cfg.label}, Lane ${targetLane})`);
+        document.getElementById("chicken-status").textContent = `💥 በ ${cfg.mults[targetLane - 1].toFixed(2)}x መኪና ገጭቶታል — እንደገና ለመጫወት "Play" ይጫኑ።`;
         renderChickenUI();
         return;
       }
