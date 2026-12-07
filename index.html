@@ -596,7 +596,7 @@
       position: relative;
     }
 
-    /* --- CHICKEN ROAD (POP-EYED PANICKED CHICKEN + DISTINCT TRAFFIC VEHICLES) --- */
+    /* --- CHICKEN ROAD (POP-EYED PANICKED CHICKEN + DISTINCT SPEEDS & VEHICLES) --- */
     .cr-shell {
       background: #1a1d24;
       border: 1px solid #2c313d;
@@ -828,7 +828,7 @@
       background: rgba(239, 68, 68, 0.24);
     }
 
-    /* Distinct Traffic Vehicles: Yellow Taxi, Ice Cream Truck, Green Truck */
+    /* Distinct Speeds & Traffic Vehicles: Yellow Taxi (Medium), Ice Cream Truck (Slow), Green Truck (Fast) */
     .cr-traffic-car {
       position: absolute;
       top: -108px;
@@ -838,7 +838,7 @@
       height: 106px;
       z-index: 5;
       pointer-events: none;
-      animation: highwayDriveDown var(--spd, 2.5s) linear var(--dly, 0s) infinite;
+      animation: highwayDriveDown var(--spd, 2.3s) linear var(--dly, 0s) infinite;
     }
     .cr-traffic-car.paused-car {
       display: none;
@@ -2138,12 +2138,12 @@
       }
     };
 
-    /* Different vehicle type per lane so each lane/car looks distinct */
+    /* Different vehicle type + different speed per lane: Taxi (Medium), Ice Cream Truck (Slow), Green Truck (Fast) */
     const laneVehicleSequence = [
       { kind: "taxi", spd: "2.3s", dly: "0.0s" },
-      { kind: "icecream", spd: "2.6s", dly: "0.7s" },
-      { kind: "greentruck", spd: "2.2s", dly: "0.3s" },
-      { kind: "taxi", spd: "2.5s", dly: "1.1s" }
+      { kind: "icecream", spd: "2.75s", dly: "0.6s" },
+      { kind: "greentruck", spd: "1.85s", dly: "0.2s" },
+      { kind: "taxi", spd: "2.25s", dly: "0.9s" }
     ];
 
     const crAvatars = ["🐔", "🐤", "🐓", "🦊", "😎"];
@@ -2800,7 +2800,7 @@
       showScreen("screen-lobby");
     }
 
-    /* --- CHICKEN ROAD LOGIC (POP-EYED CHICKEN + DISTINCT TRAFFIC VEHICLES) --- */
+    /* --- CHICKEN ROAD LOGIC (POP-EYED CHICKEN + DISTINCT SPEEDS & VEHICLES) --- */
     function getPopEyeChickenHTML() {
       return `
         <div class="cr-popeye-chicken-wrap">
@@ -2835,7 +2835,7 @@
 
     function getDistinctVehicleHTML(kind) {
       if (kind === "icecream") {
-        /* Blue/White Ice Cream Truck with Pink Ice Cream Cone on Roof (Matches 1000001704.jpg) */
+        /* Blue/White Ice Cream Truck with Pink Ice Cream Cone on Roof (Slower Speed) */
         return `
           <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
             <!-- Side mirrors -->
@@ -2863,7 +2863,7 @@
       }
 
       if (kind === "greentruck") {
-        /* Green Cab Truck with White Trailer/Box (Matches 1000001703.jpg) */
+        /* Green Cab Truck with White Trailer/Box (Faster Speed) */
         return `
           <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
             <!-- Side mirrors -->
@@ -2888,7 +2888,7 @@
         `;
       }
 
-      /* Classic Yellow Taxi */
+      /* Classic Yellow Taxi (Medium Speed) */
       return `
         <svg class="cr-veh-svg" viewBox="0 0 72 106" xmlns="http://www.w3.org/2000/svg">
           <!-- Side mirrors -->
@@ -2938,7 +2938,7 @@
       const note = document.getElementById("cr-drawer-note");
       const texts = {
         fair: "🛡️ Provably Fair: እያንዳንዱ መስመር በዘፈቀደ (Random) ይወሰናል፤ Multiplier በመረጡት Easy / Medium / Hard / Hardcore ደረጃ ይጨምራል።",
-        rules: "📄 Game Rules: ታክሲዎች፣ የአይስክሬም መኪና እና የጭነት መኪኖች በመንገዱ ላይ ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
+        rules: "📄 Game Rules: ታክሲዎች፣ የአይስክሬም መኪና እና የጭነት መኪኖች በተለያየ ፍጥነት ከላይ ወደ ታች ይነዳሉ። ዶሮው በመኪና ከተገጨ ብቻ ዙሩ ይቆማል። ከግጭት በፊት CASH OUT ያድርጉ።",
         history: crHistory.length
           ? "🕒 My Bet History:\n" + crHistory.slice(-5).reverse().join("\n")
           : "🕒 My Bet History: ገና ምንም ዙር አልተጫወቱም።",
