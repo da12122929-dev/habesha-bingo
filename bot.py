@@ -32,10 +32,12 @@ SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/habesha_win").strip()
 DB_PATH = os.getenv("DB_PATH", "habesha_games.db")
 
 WEBAPP_BASE_URL = os.getenv("WEBAPP_URL", "https://da12122929-dev.github.io/habesha-bingo/")
-WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261203")
+WEBAPP_VERSION = os.getenv("WEBAPP_VERSION", "20261208")
 PAYMENT_SERVER_URL = os.getenv("PAYMENT_SERVER_URL", "").strip().rstrip("/")
 
 GROUP_URL = os.getenv("GROUP_URL", "https://t.me/HabeshaBingoGroup").strip()
+
+INITIAL_BALANCE = float(os.getenv("INITIAL_BALANCE", "150.0"))
 
 STAKES = [10, 20, 50, 100]
 BASE_WIN = {10: 18, 20: 36, 50: 90, 100: 180}
@@ -70,12 +72,12 @@ def get_db() -> sqlite3.Connection:
 def init_db() -> None:
     with get_db() as conn:
         conn.execute(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS users (
                 user_id INTEGER PRIMARY KEY,
                 username TEXT,
                 first_name TEXT,
-                balance REAL DEFAULT 0.0
+                balance REAL DEFAULT {INITIAL_BALANCE}
             )
             """
         )
@@ -113,6 +115,12 @@ def init_db() -> None:
             conn.execute("ALTER TABLE withdrawals ADD COLUMN fee REAL DEFAULT 0.0")
         if "net_amount" not in cols:
             conn.execute("ALTER TABLE withdrawals ADD COLUMN net_amount REAL DEFAULT 0.0")
+
+        # Set existing 0 balance users to INITIAL_BALANCE for demo testing
+        conn.execute(
+            "UPDATE users SET balance = ? WHERE balance IS NULL OR balance <= 0",
+            (INITIAL_BALANCE,),
+        )
         conn.commit()
 
 
@@ -121,11 +129,11 @@ def ensure_user(user_id: int, username: str = "", first_name: str = "") -> float
         row = conn.execute("SELECT balance FROM users WHERE user_id = ?", (user_id,)).fetchone()
         if row is None:
             conn.execute(
-                "INSERT INTO users (user_id, username, first_name, balance) VALUES (?, ?, ?, 0.0)",
-                (user_id, username or "", first_name or ""),
+                "INSERT INTO users (user_id, username, first_name, balance) VALUES (?, ?, ?, ?)",
+                (user_id, username or "", first_name or "", INITIAL_BALANCE),
             )
             conn.commit()
-            return 0.0
+            return INITIAL_BALANCE
         conn.execute(
             "UPDATE users SET username = ?, first_name = ? WHERE user_id = ?",
             (username or "", first_name or "", user_id),
@@ -146,7 +154,7 @@ def change_balance(user_id: int, delta: float) -> float:
     ensure_user(user_id)
     with get_db() as conn:
         conn.execute(
-            "UPDATE users SET balance = ROUND(balance + ?, 2) WHERE user_id = ?",
+            "UPDATE users SET balance = MAX(0.0, ROUND(balance + ?, 2)) WHERE user_id = ?",
             (delta, user_id),
         )
         conn.commit()
