@@ -342,9 +342,6 @@
       color: #042812;
       border-color: #6ee7b7;
     }
-    .card-num-btn.locked {
-      cursor: not-allowed;
-    }
     .card-num-btn.full-cap:not(.picked) {
       opacity: 0.55;
       cursor: not-allowed;
@@ -1630,7 +1627,7 @@
     }
     .av-mult-badge.hit { color: #22c55e; background: rgba(34, 197, 94, 0.15); }
 
-    /* --- FAST KENO SHELL & MODES (WAITING / PICKER / DRAWING) --- */
+    /* --- FAST KENO SHELL & SEPARATE MODES (PICKER MODE vs LIVE DRAW MODE) --- */
     .kn-shell {
       background: #0c0f14;
       border: 1px solid #222936;
@@ -1643,7 +1640,7 @@
       padding: 8px;
     }
 
-    /* TOP STATUS / WAITING BAR (27, 45, 47, 50, 78 · Bet 10 · Waiting) */
+    /* TOP STATUS BAR (past/live balls + Bet + Waiting/Drawing/Finished) */
     .kn-waiting-top-bar {
       background: #151b26;
       border: 1px solid #283346;
@@ -1696,7 +1693,7 @@
       padding: 3px 8px;
     }
 
-    /* LIVE DRAW STAGE (SHOWN WHEN PLAY IS CLICKED) */
+    /* LIVE DRAW STAGE (ONLY SHOWN IN DRAW MODE) */
     .kn-draw-zone {
       background: radial-gradient(circle at 50% 42%, #172330 0%, #0b0e13 75%);
       border: 1px solid #263142;
@@ -1819,7 +1816,7 @@
       color: #ffffff;
     }
 
-    /* MIDDLE SECTION: CARDS & TABS */
+    /* CARDS & TABS SECTION (ONLY SHOWN IN DRAW MODE) */
     .kn-sub-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1918,7 +1915,38 @@
     .kn-pt-status { color: #f59e0b; }
     .kn-pt-status.won { color: #4ade80; }
 
-    /* DEDICATED NUMBER PICKER AREA (1-80) */
+    .kn-draw-footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .kn-back-picker-btn {
+      background: #232b3b;
+      color: #f8fafc;
+      border: 1px solid #3c4860;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .kn-replay-same-btn {
+      background: linear-gradient(180deg, #28d15e, #15803d);
+      color: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .kn-replay-same-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* NUMBER PICKER AREA (ONLY SHOWN IN PICKER MODE) */
     .kn-picker-zone {
       background: #111620;
       border: 1.5px solid #2b364b;
@@ -2031,16 +2059,6 @@
       background: #16a34a;
       border-color: #86efac;
       color: #ffffff;
-    }
-    .kn-num-btn.drawn-hit {
-      background: #22c55e;
-      border-color: #fef08a;
-      color: #052e16;
-    }
-    .kn-num-btn.drawn-miss {
-      background: #334155;
-      border-color: #64748b;
-      color: #e2e8f0;
     }
 
     .kn-play-dock {
@@ -2790,10 +2808,10 @@
         </div>
       </div>
 
-      <!-- FAST KENO PANEL (0/10 PICKER + WAITING/PAST NUMBERS -> PLAY -> 20/20 DRAW + YOU BOX) -->
+      <!-- FAST KENO PANEL (SEPARATE PICKER VIEW vs SEPARATE LIVE DRAW VIEW) -->
       <div class="mini-box" id="panel-keno" style="display:none; padding:0; border:none; background:transparent;">
         <div class="kn-shell">
-          <!-- TOP STATUS BAR: shows recent/past numbers + Bet + Waiting -->
+          <!-- TOP STATUS BAR -->
           <div class="kn-waiting-top-bar">
             <div class="kn-waiting-balls" id="kn-top-balls"></div>
             <div class="kn-waiting-meta">
@@ -2802,37 +2820,7 @@
             </div>
           </div>
 
-          <!-- LIVE DRAW STAGE (ONLY SHOWN WHEN PLAY IS CLICKED) -->
-          <div class="kn-draw-zone" id="kn-draw-zone" style="display:none;">
-            <div class="kn-atlas-bar">
-              <span class="kn-zone-tag">⚡ FAST KENO LIVE DRAW</span>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <div class="kn-bal-pill" id="kn-hud-bal">150.00 ETB</div>
-                <div class="kn-id-pill" id="kn-round-id-pill">ID 101857399 <span class="kn-id-check">✓</span></div>
-              </div>
-            </div>
-
-            <div class="kn-draw-stage">
-              <div class="kn-draw-counter-top" id="kn-draw-counter">0/20</div>
-              <div class="kn-hero-ball-wrap">
-                <div class="kn-hero-ball" id="kn-hero-ball">--</div>
-              </div>
-              <div class="kn-called-row" id="kn-called-row"></div>
-            </div>
-          </div>
-
-          <!-- MIDDLE TABS & CARDS (SHOWN WHEN PLAYING / AFTER PLAY) -->
-          <div id="kn-cards-section" style="display:none;">
-            <div class="kn-sub-nav">
-              <button type="button" class="kn-sub-btn active" id="kn-sub-all" onclick="setKenoSubTab('all')">ALL CARDS <span id="kn-all-cnt">(1)</span></button>
-              <button type="button" class="kn-sub-btn" id="kn-sub-my" onclick="setKenoSubTab('my')">MY CARDS <span id="kn-my-cnt">(1)</span></button>
-              <button type="button" class="kn-sub-btn" id="kn-sub-top" onclick="setKenoSubTab('top')">TOP</button>
-              <button type="button" class="kn-sub-btn" id="kn-sub-hist" onclick="setKenoSubTab('history')">HISTORY</button>
-            </div>
-            <div class="kn-live-cards-feed" id="kn-cards-feed"></div>
-          </div>
-
-          <!-- NUMBER PICKER ZONE (DEFAULT 0/10 EMPTY STATE) -->
+          <!-- VIEW A: NUMBER PICKER ZONE (SHOWN WHEN NOT IN DRAW MODE) -->
           <div class="kn-picker-zone" id="kn-picker-zone">
             <div class="kn-picker-zone-head">
               <span class="kn-picker-zone-title" id="kn-picker-title">ቁጥሮች ይምረጡ (0/10)</span>
@@ -2856,7 +2844,7 @@
               </div>
 
               <div class="kn-payout-strip">
-                <span id="kn-payout-info">ማክስ 10 ቁጥሮች · Hits × Payout</span>
+                <span id="kn-payout-info">0/10 · 1–10 ቁጥሮች ይምረጡ</span>
                 <span id="kn-hit-counter">Hits: 0</span>
               </div>
 
@@ -2899,6 +2887,42 @@
 
             <div id="kn-slip-view" style="display:none;">
               <div class="kn-slip-wrap" id="kn-slip-list"></div>
+            </div>
+          </div>
+
+          <!-- VIEW B: SEPARATE LIVE DRAW & CARDS MODE (SHOWN ONLY AFTER PLAY IS CLICKED) -->
+          <div id="kn-live-mode-wrap" style="display:none;">
+            <div class="kn-draw-zone" id="kn-draw-zone">
+              <div class="kn-atlas-bar">
+                <span class="kn-zone-tag">⚡ FAST KENO LIVE DRAW</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <div class="kn-bal-pill" id="kn-hud-bal">150.00 ETB</div>
+                  <div class="kn-id-pill" id="kn-round-id-pill">ID 101857399 <span class="kn-id-check">✓</span></div>
+                </div>
+              </div>
+
+              <div class="kn-draw-stage">
+                <div class="kn-draw-counter-top" id="kn-draw-counter">0/20</div>
+                <div class="kn-hero-ball-wrap">
+                  <div class="kn-hero-ball" id="kn-hero-ball">--</div>
+                </div>
+                <div class="kn-called-row" id="kn-called-row"></div>
+              </div>
+            </div>
+
+            <div id="kn-cards-section" style="margin-top:10px;">
+              <div class="kn-sub-nav">
+                <button type="button" class="kn-sub-btn active" id="kn-sub-all" onclick="setKenoSubTab('all')">ALL CARDS <span id="kn-all-cnt">(1)</span></button>
+                <button type="button" class="kn-sub-btn" id="kn-sub-my" onclick="setKenoSubTab('my')">MY CARDS <span id="kn-my-cnt">(1)</span></button>
+                <button type="button" class="kn-sub-btn" id="kn-sub-top" onclick="setKenoSubTab('top')">TOP</button>
+                <button type="button" class="kn-sub-btn" id="kn-sub-hist" onclick="setKenoSubTab('history')">HISTORY</button>
+              </div>
+              <div class="kn-live-cards-feed" id="kn-cards-feed"></div>
+            </div>
+
+            <div class="kn-draw-footer-actions">
+              <button type="button" class="kn-back-picker-btn" onclick="backToKenoPicker()">← Pick Numbers</button>
+              <button type="button" class="kn-replay-same-btn" id="kn-replay-same-btn" onclick="replaySameKenoSelection()">↻ Play Again</button>
             </div>
           </div>
 
@@ -3400,25 +3424,6 @@
       if (avHudBal) avHudBal.textContent = currentBal.toFixed(2);
       const knHudBal = document.getElementById("kn-hud-bal");
       if (knHudBal) knHudBal.textContent = `${currentBal.toFixed(2)} ETB`;
-    }
-
-    function stopAllTimers() {
-      stopPreCountdown();
-      if (callTimer) {
-        clearInterval(callTimer);
-        callTimer = null;
-      }
-      if (avRoundTimer) {
-        clearTimeout(avRoundTimer);
-        avRoundTimer = null;
-      }
-      if (kenoDrawInterval) {
-        clearInterval(kenoDrawInterval);
-        kenoDrawInterval = null;
-      }
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
     }
 
     async function syncBalanceWithServer(delta, reason, extraPayload = {}) {
@@ -4415,7 +4420,10 @@
       document.getElementById("panel-keno").style.display = type === "keno" ? "block" : "none";
       document.getElementById("panel-aviator").style.display = type === "aviator" ? "block" : "none";
       if (type === "chicken") renderChickenTrack();
-      if (type === "keno") renderKenoUI();
+      if (type === "keno") {
+        kenoLiveMode = false;
+        renderKenoUI();
+      }
       if (type === "aviator") startAviatorEngine();
       showScreen("screen-minigame");
       updateAllBalanceUI();
@@ -4426,6 +4434,8 @@
         clearInterval(kenoDrawInterval);
         kenoDrawInterval = null;
       }
+      kenoIsDrawing = false;
+      kenoLiveMode = false;
       showScreen("screen-lobby");
     }
 
@@ -4818,7 +4828,7 @@
     }
 
     /* =========================================================================
-       FAST KENO — 0/10 PICKER + WAITING/PAST NUMBERS -> PLAY -> 20/20 DRAW + YOU BOX
+       FAST KENO — SEPARATE PICKER VIEW & SEPARATE LIVE DRAW VIEW
        ========================================================================= */
     let kenoPicked = [];
     let kenoBet = 10;
@@ -4828,7 +4838,7 @@
     let kenoRoundId = 101857399;
     let kenoDrawInterval = null;
     let kenoIsDrawing = false;
-    let kenoHasPlayed = false;
+    let kenoLiveMode = false; // false = Picker view only, true = Live Draw + Cards view only
     let kenoDrawnSequence = [];
     let kenoRevealedCount = 0;
     let kenoLastTopNumbers = [27, 45, 47, 50, 78];
@@ -4870,7 +4880,6 @@
         kenoLastRoundBet = kenoBet;
         syncKenoQuickBtns();
         renderKenoTopWaitingBar();
-        renderKenoCardsFeed();
       }
     }
 
@@ -4881,7 +4890,6 @@
       if (inp) inp.value = String(kenoBet);
       syncKenoQuickBtns();
       renderKenoTopWaitingBar();
-      renderKenoCardsFeed();
     }
 
     function stepKenoBet(delta) {
@@ -4915,13 +4923,35 @@
       renderKenoCardsFeed();
     }
 
+    function backToKenoPicker() {
+      if (kenoIsDrawing) {
+        alert("ኳሶች እየወጡ ነው — እስኪያልቅ ትንሽ ይጠብቁ።");
+        return;
+      }
+      kenoLiveMode = false;
+      kenoPicked = [];
+      kenoRevealedCount = 0;
+      renderKenoUI();
+      document.getElementById("keno-status").textContent =
+        "0/10 ቁጥሮች ተመርጠዋል። ከ 1 እስከ 10 ቁጥሮች ይምረጡና PLAY ይጫኑ።";
+    }
+
+    function replaySameKenoSelection() {
+      if (kenoIsDrawing) return;
+      if (kenoPicked.length === 0) {
+        backToKenoPicker();
+        return;
+      }
+      playKenoNow();
+    }
+
     function renderKenoTopWaitingBar() {
       const ballsBox = document.getElementById("kn-top-balls");
       const betEl = document.getElementById("kn-top-bet");
       const stateEl = document.getElementById("kn-top-state");
       if (!ballsBox || !betEl || !stateEl) return;
 
-      const shownNums = kenoHasPlayed && kenoRevealedCount > 0
+      const shownNums = kenoLiveMode && kenoRevealedCount > 0
         ? kenoDrawnSequence.slice(0, kenoRevealedCount).slice(-5)
         : kenoLastTopNumbers;
 
@@ -4929,12 +4959,12 @@
         .map((n) => `<span class="kn-wait-ball">${n}</span>`)
         .join("");
 
-      const activeBet = kenoHasPlayed ? kenoLastRoundBet : kenoBet;
+      const activeBet = kenoLiveMode ? kenoLastRoundBet : kenoBet;
       betEl.textContent = `Bet ${activeBet}`;
 
       if (kenoIsDrawing) {
         stateEl.textContent = `Drawing ${kenoRevealedCount}/20`;
-      } else if (kenoHasPlayed) {
+      } else if (kenoLiveMode) {
         stateEl.textContent = "Finished";
       } else {
         stateEl.textContent = "Waiting";
@@ -4945,59 +4975,60 @@
       syncKenoQuickBtns();
       renderKenoTopWaitingBar();
 
+      const pickerZone = document.getElementById("kn-picker-zone");
+      const liveModeWrap = document.getElementById("kn-live-mode-wrap");
+      const replayBtn = document.getElementById("kn-replay-same-btn");
+
+      // STRICT SEPARATION: Picker zone vs Live Draw zone
+      if (pickerZone) pickerZone.style.display = kenoLiveMode ? "none" : "block";
+      if (liveModeWrap) liveModeWrap.style.display = kenoLiveMode ? "block" : "none";
+      if (replayBtn) replayBtn.disabled = kenoIsDrawing || kenoPicked.length === 0;
+
+      const sortedPicked = [...kenoPicked].sort((a, b) => a - b);
       const pickerTitle = document.getElementById("kn-picker-title");
       const selPreview = document.getElementById("kn-selected-preview");
       const payoutInfo = document.getElementById("kn-payout-info");
       const hitCounter = document.getElementById("kn-hit-counter");
       const grid = document.getElementById("keno-grid");
-      if (!grid) return;
 
-      const sortedPicked = [...kenoPicked].sort((a, b) => a - b);
       if (pickerTitle) pickerTitle.textContent = `ቁጥሮች ይምረጡ (${sortedPicked.length}/10)`;
       if (selPreview) {
         selPreview.textContent = sortedPicked.length ? `የተመረጡ: ${sortedPicked.join(", ")}` : "የተመረጡ: የለም";
       }
 
-      const drawZone = document.getElementById("kn-draw-zone");
-      const cardsSec = document.getElementById("kn-cards-section");
-      if (drawZone) drawZone.style.display = kenoHasPlayed ? "block" : "none";
-      if (cardsSec) cardsSec.style.display = kenoHasPlayed ? "block" : "none";
-
       const revealedSet = new Set(kenoDrawnSequence.slice(0, kenoRevealedCount));
       const hitsCount = sortedPicked.filter((n) => revealedSet.has(n)).length;
-      const liveMult = getKenoPayoutMult(sortedPicked.length, hitsCount);
 
       if (payoutInfo) {
         if (sortedPicked.length === 0) {
           payoutInfo.textContent = "0/10 · 1–10 ቁጥሮች ይምረጡ";
-        } else if (kenoHasPlayed && liveMult > 0) {
-          payoutInfo.textContent = `${sortedPicked.length} Picks · ${hitsCount} Hits = ${liveMult}x`;
         } else {
           payoutInfo.textContent = `${sortedPicked.length} Picks · Max ${getKenoMaxMult(sortedPicked.length)}x`;
         }
       }
       if (hitCounter) hitCounter.textContent = `Hits: ${hitsCount}`;
 
-      grid.innerHTML = "";
-      for (let n = 1; n <= 80; n++) {
-        const btn = document.createElement("div");
-        btn.className = "kn-num-btn";
-        btn.textContent = String(n);
-        const isPicked = kenoPicked.includes(n);
-        const isDrawn = kenoHasPlayed && revealedSet.has(n);
-
-        if (isPicked && isDrawn) btn.classList.add("drawn-hit");
-        else if (isPicked) btn.classList.add("picked");
-        else if (isDrawn) btn.classList.add("drawn-miss");
-
-        btn.onclick = () => toggleKenoNumber(n);
-        grid.appendChild(btn);
+      if (grid && !kenoLiveMode) {
+        grid.innerHTML = "";
+        for (let n = 1; n <= 80; n++) {
+          const btn = document.createElement("div");
+          btn.className = "kn-num-btn";
+          btn.textContent = String(n);
+          if (kenoPicked.includes(n)) btn.classList.add("picked");
+          btn.onclick = () => toggleKenoNumber(n);
+          grid.appendChild(btn);
+        }
       }
 
-      document.getElementById("kn-slip-count").textContent = String(kenoSlipItems.length);
-      renderKenoDrawZone();
-      renderKenoCardsFeed();
-      if (kenoTopTab === "slip") renderKenoBetslip();
+      const slipBadge = document.getElementById("kn-slip-count");
+      if (slipBadge) slipBadge.textContent = String(kenoSlipItems.length);
+
+      if (kenoLiveMode) {
+        renderKenoDrawZone();
+        renderKenoCardsFeed();
+      } else if (kenoTopTab === "slip") {
+        renderKenoBetslip();
+      }
     }
 
     function toggleKenoNumber(num) {
@@ -5119,6 +5150,7 @@
       if (kenoSlipItems.length === 0) return;
       const totalStake = kenoSlipItems.reduce((acc, x) => acc + x.stake, 0);
       const tickets = kenoSlipItems.map((x) => ({ numbers: [...x.numbers], stake: x.stake }));
+      kenoPicked = [...tickets[0].numbers];
       kenoSlipItems = [];
       setKenoTopTab("numbers");
       executeKenoRoundWithTickets(tickets, totalStake);
@@ -5148,7 +5180,7 @@
       syncBalanceWithServer(-totalStake, "keno_bet", { ticketsCount: tickets.length, totalStake });
 
       kenoRoundId += 1;
-      kenoHasPlayed = true;
+      kenoLiveMode = true; // Switch strictly to Live Draw + Cards view
       kenoIsDrawing = true;
       kenoRevealedCount = 0;
 
@@ -5168,7 +5200,10 @@
         stake: totalStake
       };
 
-      const botSample = [...kenoDrawnSequence].slice(0, 8).sort((a, b) => a - b);
+      // Realistic bot card with ~1-3 hits (instead of unrealistic 8/8 max win)
+      const botHits = [...kenoDrawnSequence].slice(0, 2);
+      const botMissPool = pool.slice(20, 26);
+      const botSample = [...botHits, ...botMissPool].sort((a, b) => a - b);
       const botCard = {
         id: "bot-" + kenoRoundId,
         player: "Player_482",
@@ -5343,7 +5378,7 @@
         if (totalWin > 0) {
           statusEl.textContent = `🏆 20/20 ተጠናቋል! ${bestHits} Hits (${bestMult}x) → +${totalWin.toFixed(2)} ETB አሸንፈዋል!`;
         } else {
-          statusEl.textContent = `20/20 ተጠናቋል (${bestHits} Hits) — ${totalStake.toFixed(2)} ETB። እንደገና ቁጥር መርጠው PLAY ይበሉ።`;
+          statusEl.textContent = `20/20 ተጠናቋል (${bestHits} Hits) — ${totalStake.toFixed(2)} ETB። "Pick Numbers" ወይም "Play Again" ይጫኑ።`;
         }
       }
     }
@@ -5420,36 +5455,39 @@
       if (fillEl) fillEl.setAttribute("d", "");
 
       renderAviatorUI();
-      const tickMs = 100;
-      const stepWait = () => {
+
+      const tickMs = 90;
+      const timerFn = () => {
         if (currentScreenId !== "screen-minigame" || currentMiniGame !== "aviator") return;
         avWaitMsLeft -= tickMs;
         const pct = Math.max(0, Math.min(100, (avWaitMsLeft / 3600) * 100));
-        const bar = document.getElementById("av-wait-bar-fill");
-        if (bar) bar.style.width = `${pct}%`;
+        const barFill = document.getElementById("av-wait-bar-fill");
+        const waitSub = document.getElementById("av-wait-sub");
+        if (barFill) barFill.style.width = `${pct}%`;
+        if (waitSub) waitSub.textContent = `WAITING FOR NEXT ROUND (${Math.max(0.1, avWaitMsLeft / 1000).toFixed(1)}s)`;
 
         if (avWaitMsLeft <= 0) {
-          enterAviatorFlightPhase();
+          enterAviatorFlyingPhase();
         } else {
-          avRoundTimer = setTimeout(stepWait, tickMs);
+          avRoundTimer = setTimeout(timerFn, tickMs);
         }
       };
-      avRoundTimer = setTimeout(stepWait, tickMs);
+      avRoundTimer = setTimeout(timerFn, tickMs);
     }
 
-    function pickAviatorCrashPoint() {
+    function computeAviatorCrashPoint() {
       const r = Math.random();
-      if (r < 0.24) return Number((1.05 + Math.random() * 0.45).toFixed(2));
-      if (r < 0.68) return Number((1.5 + Math.random() * 2.5).toFixed(2));
-      if (r < 0.92) return Number((4.0 + Math.random() * 6.0).toFixed(2));
-      return Number((10.0 + Math.random() * 15.0).toFixed(2));
+      if (r < 0.24) return +(1.1 + Math.random() * 0.75).toFixed(2);
+      if (r < 0.72) return +(1.85 + Math.random() * 2.2).toFixed(2);
+      if (r < 0.93) return +(4.1 + Math.random() * 5.5).toFixed(2);
+      return +(10.0 + Math.random() * 14.0).toFixed(2);
     }
 
-    function enterAviatorFlightPhase() {
+    function enterAviatorFlyingPhase() {
       avPhase = "flying";
-      avMult = 1.0;
-      avCrashAt = pickAviatorCrashPoint();
       avRoundNumber += 1;
+      avMult = 1.0;
+      avCrashAt = computeAviatorCrashPoint();
 
       [1, 2].forEach((s) => {
         const st = avSlots[s];
@@ -5458,11 +5496,11 @@
           if (currentBal >= st.amount) {
             currentBal -= st.amount;
             st.activeBet = st.amount;
-            syncBalanceWithServer(-st.amount, "aviator_bet", { slot: s, bet: st.amount, round: avRoundNumber });
+            syncBalanceWithServer(-st.amount, "aviator_bet", { slot: s, amount: st.amount, round: avRoundNumber });
             avLiveRows.unshift({
               id: `me-${avRoundNumber}-${s}`,
-              player: getTelegramDisplayName(),
-              bet: st.activeBet,
+              player: "You",
+              bet: st.amount,
               mult: null,
               win: 0,
               isMe: true,
@@ -5472,124 +5510,135 @@
         }
       });
 
-      updateAllBalanceUI();
-
       const rays = document.getElementById("av-rays");
       const plane = document.getElementById("av-plane-box");
       const readout = document.getElementById("av-live-readout");
       const waitCard = document.getElementById("av-wait-card");
       const statusTag = document.getElementById("av-status-tag");
       const multText = document.getElementById("av-mult-text");
+
       if (rays) rays.classList.add("spin");
       if (plane) plane.style.display = "block";
       if (readout) readout.style.display = "block";
       if (waitCard) waitCard.style.display = "none";
       if (statusTag) {
         statusTag.textContent = "ROUND LIVE";
-        statusTag.classList.add("live");
+        statusTag.className = "av-status-tag live";
       }
-      if (multText) multText.classList.remove("flew");
+      if (multText) {
+        multText.textContent = "1.00x";
+        multText.classList.remove("flew");
+      }
 
-      const startTs = performance.now();
-      const stepFlight = () => {
+      updateAllBalanceUI();
+      renderAviatorUI();
+
+      const startTs = Date.now();
+      const flyStep = () => {
         if (currentScreenId !== "screen-minigame" || currentMiniGame !== "aviator") return;
-        const elapsedSec = (performance.now() - startTs) / 1000;
-        avMult = Number((1 + Math.pow(elapsedSec, 1.38) * 0.36).toFixed(2));
-        if (avMult < 1.0) avMult = 1.0;
+        const elapsedSec = (Date.now() - startTs) / 1000;
+        const nextMult = +(1 + 0.14 * elapsedSec + 0.065 * Math.pow(elapsedSec, 1.75)).toFixed(2);
 
-        avLiveRows.forEach((row) => {
-          if (!row.isMe && row.mult === null && avMult >= row.targetCash) {
-            row.mult = row.targetCash;
-            row.win = Number((row.bet * row.mult).toFixed(2));
-            avRoundTotalWin = Number((avRoundTotalWin + row.win).toFixed(2));
-          }
-        });
+        if (nextMult >= avCrashAt) {
+          avMult = avCrashAt;
+          updateAviatorCurveAndPlane(Math.min(1, elapsedSec / 5.5));
+          enterAviatorCrashedPhase();
+          return;
+        }
+
+        avMult = nextMult;
+        updateAviatorCurveAndPlane(Math.min(1, elapsedSec / 5.5));
 
         [1, 2].forEach((s) => {
           const st = avSlots[s];
-          if (st.activeBet > 0 && !st.cashedOut && st.autoCashoutOn) {
-            const targetX = Math.max(1.05, Number(st.autoCashoutAt) || 2.0);
-            if (avMult >= targetX) {
-              executeAviatorCashout(s, avMult);
-            }
+          const acoInput = document.getElementById(`av-aco-val-${s}`);
+          const acoTarget = acoInput ? Math.max(1.1, Number(acoInput.value) || 2.0) : 2.0;
+          st.autoCashoutAt = acoTarget;
+          if (st.activeBet > 0 && !st.cashedOut && st.autoCashoutOn && avMult >= acoTarget) {
+            performAviatorCashout(s, acoTarget);
           }
         });
 
-        updateAviatorCurveAndPlane(Math.min(1, elapsedSec / 5.5));
-        renderAviatorUI();
+        avLiveRows.forEach((row) => {
+          if (!row.isMe && row.mult === null && avMult >= row.targetCash) {
+            row.mult = +row.targetCash.toFixed(2);
+            row.win = +(row.bet * row.mult).toFixed(2);
+            avRoundTotalWin += row.win;
+          }
+        });
 
-        if (avMult >= avCrashAt) {
-          avMult = avCrashAt;
-          enterAviatorCrashedPhase();
-        } else {
-          avRoundTimer = setTimeout(stepFlight, 75);
-        }
+        renderAviatorUI();
+        avRoundTimer = setTimeout(flyStep, 70);
       };
-      avRoundTimer = setTimeout(stepFlight, 75);
+
+      avRoundTimer = setTimeout(flyStep, 70);
     }
 
     function updateAviatorCurveAndPlane(progress) {
       const p = Math.max(0, Math.min(1, progress));
-      const plane = document.getElementById("av-plane-box");
+      const xStart = 24;
+      const yStart = 192;
+      const xEnd = 24 + p * 315;
+      const yEnd = 192 - Math.pow(p, 0.78) * 145;
+      const cx = (xStart + xEnd) * 0.55;
+      const cy = yStart;
+
       const lineEl = document.getElementById("av-curve-line");
       const fillEl = document.getElementById("av-curve-fill");
+      const planeEl = document.getElementById("av-plane-box");
 
-      const startX = 16;
-      const startY = 24;
-      const endX = 250;
-      const endY = 148;
-      const curX = startX + (endX - startX) * p;
-      const curY = startY + (endY - startY) * Math.pow(p, 0.85);
-      const tiltDeg = -(8 + p * 22);
-
-      if (plane) {
-        plane.style.transform = `translate(${curX - startX}px, ${-(curY - startY)}px) rotate(${tiltDeg}deg)`;
+      if (lineEl) {
+        lineEl.setAttribute("d", `M ${xStart} ${yStart} Q ${cx} ${cy} ${xEnd.toFixed(1)} ${yEnd.toFixed(1)}`);
       }
-
-      const svgStartX = 18;
-      const svgStartY = 196;
-      const svgEndX = 24 + (370 - 24) * p;
-      const svgEndY = 196 - (152 * Math.pow(p, 0.88));
-      const ctrlX = (svgStartX + svgEndX) * 0.55;
-      const ctrlY = svgStartY - (svgStartY - svgEndY) * 0.22;
-
-      const pathD = `M ${svgStartX} ${svgStartY} Q ${ctrlX} ${ctrlY} ${svgEndX} ${svgEndY}`;
-      const fillD = `${pathD} L ${svgEndX} ${svgStartY} L ${svgStartX} ${svgStartY} Z`;
-      if (lineEl) lineEl.setAttribute("d", pathD);
-      if (fillEl) fillEl.setAttribute("d", fillD);
+      if (fillEl) {
+        fillEl.setAttribute(
+          "d",
+          `M ${xStart} ${yStart} Q ${cx} ${cy} ${xEnd.toFixed(1)} ${yEnd.toFixed(1)} L ${xEnd.toFixed(1)} ${yStart} Z`
+        );
+      }
+      if (planeEl) {
+        const dx = (xEnd - xStart) * 0.72;
+        const dy = (yEnd - yStart) * 0.72;
+        const angle = -Math.min(28, p * 26);
+        planeEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`;
+      }
     }
 
     function enterAviatorCrashedPhase() {
       avPhase = "crashed";
-      const rays = document.getElementById("av-rays");
-      const statusTag = document.getElementById("av-status-tag");
-      const multText = document.getElementById("av-mult-text");
-      if (rays) rays.classList.remove("spin");
-      if (statusTag) {
-        statusTag.textContent = "FLEW AWAY!";
-        statusTag.classList.remove("live");
-      }
-      if (multText) {
-        multText.textContent = `${avCrashAt.toFixed(2)}x`;
-        multText.classList.add("flew");
-      }
+      avHistory.unshift(avCrashAt);
+      if (avHistory.length > 18) avHistory.pop();
 
       [1, 2].forEach((s) => {
         const st = avSlots[s];
         if (st.activeBet > 0 && !st.cashedOut) {
           avMyHistoryRows.unshift({
             round: avRoundNumber,
+            player: "You",
             bet: st.activeBet,
-            mult: 0,
+            mult: null,
             win: 0,
-            won: false
+            status: "LOST"
           });
-          st.activeBet = 0;
         }
+        st.activeBet = 0;
+        st.cashedOut = false;
+        st.winAmt = 0;
       });
 
-      avHistory.unshift(avCrashAt);
-      if (avHistory.length > 18) avHistory.pop();
+      const rays = document.getElementById("av-rays");
+      const statusTag = document.getElementById("av-status-tag");
+      const multText = document.getElementById("av-mult-text");
+      if (rays) rays.classList.remove("spin");
+      if (statusTag) {
+        statusTag.textContent = "FLEW AWAY!";
+        statusTag.className = "av-status-tag";
+      }
+      if (multText) {
+        multText.textContent = `${avCrashAt.toFixed(2)}x`;
+        multText.classList.add("flew");
+      }
+
       renderAviatorHistory();
       renderAviatorUI();
 
@@ -5597,53 +5646,53 @@
         if (currentScreenId === "screen-minigame" && currentMiniGame === "aviator") {
           enterAviatorWaitingPhase();
         }
-      }, 1900);
+      }, 2200);
     }
 
-    function setAvMode(slot, mode) {
+    function performAviatorCashout(slot, cashMult = avMult) {
       const st = avSlots[slot];
-      if (!st) return;
-      st.mode = mode;
-      document.getElementById(`av-m${slot}-bet`).classList.toggle("active", mode === "bet");
-      document.getElementById(`av-m${slot}-auto`).classList.toggle("active", mode === "auto");
-      if (mode === "auto" && avPhase === "waiting" && !st.queued && currentBal >= st.amount) {
-        st.queued = true;
+      if (!st || st.activeBet <= 0 || st.cashedOut) return;
+      const multUsed = Math.max(1.01, +Number(cashMult).toFixed(2));
+      const winAmt = +(st.activeBet * multUsed).toFixed(2);
+
+      st.cashedOut = true;
+      st.winAmt = winAmt;
+      currentBal += winAmt;
+      avRoundTotalWin += winAmt;
+      syncBalanceWithServer(winAmt, "aviator_cashout", { slot, mult: multUsed, winAmt, round: avRoundNumber });
+
+      const row = avLiveRows.find((r) => r.isMe && r.slot === slot);
+      if (row) {
+        row.mult = multUsed;
+        row.win = winAmt;
       }
+
+      avMyHistoryRows.unshift({
+        round: avRoundNumber,
+        player: "You",
+        bet: st.activeBet,
+        mult: multUsed,
+        win: winAmt,
+        status: "WIN"
+      });
+
+      showAvCashoutBanner(multUsed, winAmt);
+      updateAllBalanceUI();
       renderAviatorUI();
     }
 
-    function onAvAmtInput(slot) {
-      const st = avSlots[slot];
-      const inp = document.getElementById(`av-amt-${slot}`);
-      if (!st || !inp) return;
-      const v = Number(inp.value);
-      if (Number.isFinite(v) && v >= 1) {
-        st.amount = Math.min(10000, Math.round(v * 100) / 100);
-        renderAviatorUI();
-      }
+    function showAvCashoutBanner(mult, winAmt) {
+      const banner = document.getElementById("av-cashout-banner");
+      const mEl = document.getElementById("av-co-mult-txt");
+      const wEl = document.getElementById("av-co-win-txt");
+      if (mEl) mEl.textContent = `${Number(mult).toFixed(2)}x`;
+      if (wEl) wEl.textContent = Number(winAmt).toFixed(2);
+      if (banner) banner.classList.add("show");
     }
 
-    function setAvAmt(slot, amt) {
-      const st = avSlots[slot];
-      if (!st || st.activeBet > 0) return;
-      st.amount = Math.max(1, Math.min(10000, Number(amt) || 10));
-      const inp = document.getElementById(`av-amt-${slot}`);
-      if (inp) inp.value = String(st.amount);
-      renderAviatorUI();
-    }
-
-    function stepAvAmt(slot, delta) {
-      const st = avSlots[slot];
-      if (!st || st.activeBet > 0) return;
-      setAvAmt(slot, Math.max(1, st.amount + delta));
-    }
-
-    function toggleAvAutoCashout(slot) {
-      const st = avSlots[slot];
-      if (!st) return;
-      st.autoCashoutOn = !st.autoCashoutOn;
-      const sw = document.getElementById(`av-aco-sw-${slot}`);
-      if (sw) sw.classList.toggle("on", st.autoCashoutOn);
+    function hideAvCashoutBanner() {
+      const banner = document.getElementById("av-cashout-banner");
+      if (banner) banner.classList.remove("show");
     }
 
     function clickAvMainBtn(slot) {
@@ -5652,7 +5701,7 @@
       if (!st) return;
 
       if (avPhase === "flying" && st.activeBet > 0 && !st.cashedOut) {
-        executeAviatorCashout(slot, avMult);
+        performAviatorCashout(slot, avMult);
         return;
       }
 
@@ -5671,79 +5720,76 @@
       }
 
       if (avPhase === "waiting") {
+        currentBal -= st.amount;
+        st.activeBet = st.amount;
+        syncBalanceWithServer(-st.amount, "aviator_bet", { slot, amount: st.amount, round: avRoundNumber });
+        avLiveRows.unshift({
+          id: `me-${avRoundNumber}-${slot}`,
+          player: "You",
+          bet: st.amount,
+          mult: null,
+          win: 0,
+          isMe: true,
+          slot
+        });
+        updateAllBalanceUI();
+        renderAviatorUI();
+      } else {
         st.queued = true;
         renderAviatorUI();
-        return;
       }
-
-      currentBal -= st.amount;
-      st.activeBet = st.amount;
-      syncBalanceWithServer(-st.amount, "aviator_bet_live", { slot, bet: st.amount, round: avRoundNumber });
-      avLiveRows.unshift({
-        id: `me-${avRoundNumber}-${slot}-${Date.now()}`,
-        player: getTelegramDisplayName(),
-        bet: st.activeBet,
-        mult: null,
-        win: 0,
-        isMe: true,
-        slot
-      });
-      updateAllBalanceUI();
-      renderAviatorUI();
     }
 
-    function executeAviatorCashout(slot, multAtCash) {
+    function setAvMode(slot, mode) {
       const st = avSlots[slot];
-      if (!st || st.activeBet <= 0 || st.cashedOut) return;
-      const mult = Math.max(1.01, Number(multAtCash) || avMult);
-      const winAmt = Number((st.activeBet * mult).toFixed(2));
-      st.cashedOut = true;
-      st.winAmt = winAmt;
-
-      currentBal += winAmt;
-      avRoundTotalWin = Number((avRoundTotalWin + winAmt).toFixed(2));
-      syncBalanceWithServer(winAmt, "aviator_cashout", { slot, mult, winAmt, round: avRoundNumber });
-
-      const meRow = avLiveRows.find((r) => r.isMe && r.slot === slot && r.mult === null);
-      if (meRow) {
-        meRow.mult = mult;
-        meRow.win = winAmt;
-      }
-
-      avMyHistoryRows.unshift({
-        round: avRoundNumber,
-        bet: st.activeBet,
-        mult,
-        win: winAmt,
-        won: true
-      });
-
-      showAvCashoutBanner(mult, winAmt);
-      updateAllBalanceUI();
+      if (!st) return;
+      st.mode = mode;
+      if (mode !== "auto") st.queued = false;
+      const betBtn = document.getElementById(`av-m${slot}-bet`);
+      const autoBtn = document.getElementById(`av-m${slot}-auto`);
+      if (betBtn) betBtn.classList.toggle("active", mode === "bet");
+      if (autoBtn) autoBtn.classList.toggle("active", mode === "auto");
       renderAviatorUI();
     }
 
-    function showAvCashoutBanner(mult, winAmt) {
-      const banner = document.getElementById("av-cashout-banner");
-      const mEl = document.getElementById("av-co-mult-txt");
-      const wEl = document.getElementById("av-co-win-txt");
-      if (mEl) mEl.textContent = `${mult.toFixed(2)}x`;
-      if (wEl) wEl.textContent = winAmt.toFixed(2);
-      if (banner) {
-        banner.classList.add("show");
-        setTimeout(() => banner.classList.remove("show"), 3200);
+    function toggleAvAutoCashout(slot) {
+      const st = avSlots[slot];
+      if (!st) return;
+      st.autoCashoutOn = !st.autoCashoutOn;
+      const sw = document.getElementById(`av-aco-sw-${slot}`);
+      if (sw) sw.classList.toggle("on", st.autoCashoutOn);
+    }
+
+    function onAvAmtInput(slot) {
+      const st = avSlots[slot];
+      const inp = document.getElementById(`av-amt-${slot}`);
+      if (!st || !inp) return;
+      const v = Number(inp.value);
+      if (Number.isFinite(v) && v >= 1) {
+        st.amount = Math.min(10000, Math.round(v * 100) / 100);
+        renderAviatorSlotButtons(slot);
       }
     }
 
-    function hideAvCashoutBanner() {
-      const banner = document.getElementById("av-cashout-banner");
-      if (banner) banner.classList.remove("show");
+    function setAvAmt(slot, amt) {
+      const st = avSlots[slot];
+      if (!st) return;
+      st.amount = Math.max(1, Math.min(10000, Number(amt) || 10));
+      const inp = document.getElementById(`av-amt-${slot}`);
+      if (inp) inp.value = String(st.amount);
+      renderAviatorSlotButtons(slot);
+    }
+
+    function stepAvAmt(slot, delta) {
+      const st = avSlots[slot];
+      if (!st) return;
+      setAvAmt(slot, Math.max(1, st.amount + delta));
     }
 
     function setAvBoardTab(tab) {
       avBoardTab = tab;
       ["all", "my", "top"].forEach((t) => {
-        const btn = document.getElementById("av-btab-" + t);
+        const btn = document.getElementById(`av-btab-${t}`);
         if (btn) btn.classList.toggle("active", t === tab);
       });
       renderAviatorBoard();
@@ -5753,113 +5799,120 @@
       const strip = document.getElementById("av-hist-strip");
       if (!strip) return;
       strip.innerHTML = avHistory
-        .map((x) => {
-          const val = Number(x);
+        .map((m) => {
+          const val = Number(m);
           const cls = val < 2 ? "low" : val < 6 ? "mid" : "high";
           return `<span class="av-hist-chip ${cls}">${val.toFixed(2)}x</span>`;
         })
         .join("");
     }
 
-    function renderAviatorUI() {
-      const multEl = document.getElementById("av-mult-text");
-      if (multEl && avPhase === "flying") {
-        multEl.textContent = `${avMult.toFixed(2)}x`;
-      }
+    function renderAviatorSlotButtons(slot) {
+      const st = avSlots[slot];
+      const btn = document.getElementById(`av-btn-${slot}`);
+      const topEl = document.getElementById(`av-b${slot}-top`);
+      const subEl = document.getElementById(`av-b${slot}-sub`);
+      if (!st || !btn || !topEl || !subEl) return;
 
-      [1, 2].forEach((s) => {
-        const st = avSlots[s];
-        const btn = document.getElementById(`av-btn-${s}`);
-        const topEl = document.getElementById(`av-b${s}-top`);
-        const subEl = document.getElementById(`av-b${s}-sub`);
-        if (!btn || !topEl || !subEl) return;
+      btn.classList.remove("cancel-state", "cash-state");
+      btn.disabled = false;
 
-        btn.classList.remove("cancel-state", "cash-state");
-        btn.disabled = false;
-
-        if (avPhase === "flying" && st.activeBet > 0 && !st.cashedOut) {
-          btn.classList.add("cash-state");
-          topEl.textContent = "Cash Out";
-          subEl.textContent = `${(st.activeBet * avMult).toFixed(2)} ETB`;
-        } else if (st.cashedOut) {
-          btn.disabled = true;
-          topEl.textContent = "Cashed Out";
-          subEl.textContent = `+${st.winAmt.toFixed(2)} ETB`;
-        } else if (st.queued) {
-          btn.classList.add("cancel-state");
-          topEl.textContent = "Cancel";
-          subEl.textContent = `${st.amount.toFixed(2)} ETB`;
-        } else {
-          topEl.textContent = "Bet";
-          subEl.textContent = `${st.amount.toFixed(2)} ETB`;
-        }
-      });
-
-      renderAviatorBoard();
-    }
-
-    function renderAviatorBoard() {
-      const rowsBox = document.getElementById("av-tbl-rows");
-      const cntEl = document.getElementById("av-round-bets-cnt");
-      const winEl = document.getElementById("av-round-total-win");
-      if (!rowsBox) return;
-
-      if (cntEl) cntEl.textContent = String(avLiveRows.length);
-      if (winEl) winEl.textContent = `${avRoundTotalWin.toFixed(2)} ETB`;
-
-      if (avBoardTab === "my") {
-        if (avMyHistoryRows.length === 0) {
-          rowsBox.innerHTML = `<div style="text-align:center; padding:12px; color:#9ca3af; font-size:11px;">No finished bets yet.</div>`;
-          return;
-        }
-        rowsBox.innerHTML = avMyHistoryRows
-          .slice(0, 15)
-          .map(
-            (r) => `
-            <div class="av-tbl-row ${r.won ? "cashed" : ""}">
-              <span>Round #${r.round}</span>
-              <span>${r.bet.toFixed(2)}</span>
-              <span><span class="av-mult-badge ${r.won ? "hit" : ""}">${r.won ? r.mult.toFixed(2) + "x" : "0.00x"}</span></span>
-              <span style="text-align:right; color:${r.won ? "#22c55e" : "#9ca3af"}; font-weight:800;">${r.won ? r.win.toFixed(2) : "0.00"}</span>
-            </div>
-          `
-          )
-          .join("");
+      if (avPhase === "flying" && st.activeBet > 0 && !st.cashedOut) {
+        btn.classList.add("cash-state");
+        topEl.textContent = "CASH OUT";
+        subEl.textContent = `${(st.activeBet * avMult).toFixed(2)} ETB`;
         return;
       }
 
-      let list = [...avLiveRows];
-      if (avBoardTab === "top") {
-        list.sort((a, b) => (b.win || b.bet) - (a.win || a.bet));
+      if (st.queued) {
+        btn.classList.add("cancel-state");
+        topEl.textContent = "CANCEL";
+        subEl.textContent = "Waiting for next round";
+        return;
       }
 
-      rowsBox.innerHTML = list
-        .slice(0, 15)
+      if (st.activeBet > 0) {
+        btn.disabled = true;
+        topEl.textContent = st.cashedOut ? "CASHED OUT" : "IN ROUND";
+        subEl.textContent = st.cashedOut ? `+${st.winAmt.toFixed(2)} ETB` : `${st.activeBet.toFixed(2)} ETB`;
+        return;
+      }
+
+      topEl.textContent = "Bet";
+      subEl.textContent = `${st.amount.toFixed(2)} ETB`;
+    }
+
+    function renderAviatorBoard() {
+      const cntEl = document.getElementById("av-round-bets-cnt");
+      const totWinEl = document.getElementById("av-round-total-win");
+      const rowsBox = document.getElementById("av-tbl-rows");
+      if (!rowsBox) return;
+
+      if (cntEl) cntEl.textContent = String(avLiveRows.length);
+      if (totWinEl) totWinEl.textContent = `${avRoundTotalWin.toFixed(2)} ETB`;
+
+      let rows = [];
+      if (avBoardTab === "all") {
+        rows = avLiveRows;
+      } else if (avBoardTab === "my") {
+        const activeMine = avLiveRows.filter((r) => r.isMe).map((r) => ({
+          round: avRoundNumber,
+          player: "You",
+          bet: r.bet,
+          mult: r.mult,
+          win: r.win,
+          status: r.mult ? "WIN" : (avPhase === "crashed" ? "LOST" : "LIVE")
+        }));
+        rows = [...activeMine, ...avMyHistoryRows];
+      } else {
+        rows = [...avLiveRows].sort((a, b) => (b.win || 0) - (a.win || 0));
+      }
+
+      if (rows.length === 0) {
+        rowsBox.innerHTML = `<div style="text-align:center; padding:12px; color:#9ca3af; font-size:11px;">No bets to display yet.</div>`;
+        return;
+      }
+
+      rowsBox.innerHTML = rows
+        .slice(0, 14)
         .map((r) => {
-          const isCashed = r.mult !== null && r.mult > 0;
+          const isHit = Number(r.win) > 0;
+          const multTxt = r.mult ? `${Number(r.mult).toFixed(2)}x` : "-";
+          const winTxt = isHit ? `+${Number(r.win).toFixed(2)}` : (r.status === "LOST" || avPhase === "crashed" ? "0.00" : "-");
           return `
-            <div class="av-tbl-row ${isCashed ? "cashed" : ""}">
-              <span style="color:${r.isMe ? "#4ade80" : "#e2e8f0"}; font-weight:${r.isMe ? "800" : "400"};">${r.player}</span>
+            <div class="av-tbl-row ${isHit ? "cashed" : ""}">
+              <span>${r.player}${r.round ? ` #${r.round}` : ""}</span>
               <span>${Number(r.bet).toFixed(2)}</span>
-              <span>${isCashed ? `<span class="av-mult-badge hit">${Number(r.mult).toFixed(2)}x</span>` : `<span style="color:#64748b;">-</span>`}</span>
-              <span style="text-align:right; color:${isCashed ? "#22c55e" : "#94a3b8"}; font-weight:800;">${isCashed ? Number(r.win).toFixed(2) : "0.00"}</span>
+              <span><span class="av-mult-badge ${isHit ? "hit" : ""}">${multTxt}</span></span>
+              <span style="text-align:right; color:${isHit ? "#22c55e" : "#cbd5e1"}; font-weight:800;">${winTxt}</span>
             </div>
           `;
         })
         .join("");
     }
 
-    renderStakes();
-    render150Cards();
-    renderPrePreview();
-    updatePreControls();
+    function renderAviatorUI() {
+      const multText = document.getElementById("av-mult-text");
+      if (multText && avPhase === "flying") {
+        multText.textContent = `${avMult.toFixed(2)}x`;
+      }
+      renderAviatorSlotButtons(1);
+      renderAviatorSlotButtons(2);
+      renderAviatorBoard();
+    }
+
+    if (registeredPayment) {
+      const tbInput = document.getElementById("reg-telebirr-input");
+      const cbeInput = document.getElementById("reg-cbe-input");
+      if (tbInput && registeredPayment.telebirr) tbInput.value = registeredPayment.telebirr;
+      if (cbeInput && registeredPayment.cbe) cbeInput.value = registeredPayment.cbe;
+    }
+
     updateAllBalanceUI();
     fetchServerBalanceIfAvailable();
-    if (isUserRegistered()) {
-      showScreen("screen-lobby");
-    } else {
-      showScreen("screen-register");
-    }
+    renderStakes();
+    renderChickenTrack();
+    renderKenoUI();
   </script>
 </body>
 </html>
