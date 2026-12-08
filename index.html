@@ -160,28 +160,25 @@
       cursor: pointer;
     }
     .bingo-hero-wrap {
-      max-width: 440px;
+      max-width: 360px;
       margin: 0 auto;
       padding: 20px 16px;
     }
     .game-card { cursor: pointer; }
-    .thumb {
+    .thumb-logo-box {
       width: 100%;
-      aspect-ratio: 1.35 / 1;
-      border-radius: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 20px;
-      text-align: center;
-      padding: 14px;
-      border: 2px solid rgba(255,255,255,0.12);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      background: #131722;
     }
-    .bingo { background: linear-gradient(135deg, #ec4899, #7c3aed); }
-    .emoji { font-size: 44px; margin-bottom: 8px; }
+    .thumb-logo-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
     .meta {
       margin-top: 8px;
       font-size: 13px;
@@ -956,8 +953,119 @@
 
       <div class="bingo-hero-wrap">
         <div class="game-card" onclick="openBingoStakes()">
-          <div class="thumb bingo"><div class="emoji">🔴</div>BINGO</div>
-          <div class="meta"><span>👤 24</span><span>Habesha Bingo</span></div>
+          <div class="thumb-logo-box">
+            <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bgOuterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6" />
+                  <stop offset="55%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+                <linearGradient id="innerPanelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="55%" stop-color="#7c7cf0" />
+                  <stop offset="100%" stop-color="#e879f9" />
+                </linearGradient>
+                <radialGradient id="blueBallGrad" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#7dd3fc" />
+                  <stop offset="48%" stop-color="#0284c7" />
+                  <stop offset="100%" stop-color="#172554" />
+                </radialGradient>
+                <radialGradient id="pinkBallGrad" cx="35%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#f9a8d4" />
+                  <stop offset="48%" stop-color="#db2777" />
+                  <stop offset="100%" stop-color="#500724" />
+                </radialGradient>
+                <linearGradient id="bingoTextGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047" />
+                  <stop offset="50%" stop-color="#fb923c" />
+                  <stop offset="100%" stop-color="#ea580c" />
+                </linearGradient>
+              </defs>
+
+              <!-- Outer gradient background -->
+              <rect width="400" height="400" fill="url(#bgOuterGrad)" />
+
+              <!-- Inner rounded card -->
+              <rect x="34" y="34" width="332" height="332" rx="44" fill="url(#innerPanelGrad)" stroke="#ffffff" stroke-opacity="0.72" stroke-width="5" />
+              <rect x="40" y="40" width="320" height="320" rx="40" fill="none" stroke="#1e293b" stroke-opacity="0.25" stroke-width="2" />
+
+              <!-- Top Blue "B" Bingo Ball -->
+              <circle cx="200" cy="116" r="46" fill="#ffffff" />
+              <circle cx="200" cy="116" r="41" fill="url(#blueBallGrad)" stroke="#1e293b" stroke-width="2.5" />
+              <circle cx="200" cy="116" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+              <text x="200" y="123" text-anchor="middle" font-size="21" font-weight="900" fill="#1e3a8a">B</text>
+
+              <!-- Bottom Pink Star Bingo Ball -->
+              <circle cx="200" cy="282" r="48" fill="#ffffff" />
+              <circle cx="200" cy="282" r="43" fill="url(#pinkBallGrad)" stroke="#1e293b" stroke-width="2.5" />
+              <circle cx="200" cy="282" r="21" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+              <polygon
+                points="200,266 204.6,275.5 215,277 207.5,284.3 209.3,294.7 200,289.8 190.7,294.7 192.5,284.3 185,277 195.4,275.5"
+                fill="#ec4899"
+                stroke="#9d174d"
+                stroke-width="1.2"
+              />
+
+              <!-- Left Star -->
+              <g transform="translate(96, 114) rotate(-14)">
+                <polygon
+                  points="0,-28 8.5,-9.5 29,-6.8 14,7.6 17.8,28 0,18 -17.8,28 -14,7.6 -29,-6.8 -8.5,-9.5"
+                  fill="#facc15"
+                  stroke="#3b1d0e"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Right Star -->
+              <g transform="translate(304, 114) rotate(14)">
+                <polygon
+                  points="0,-28 8.5,-9.5 29,-6.8 14,7.6 17.8,28 0,18 -17.8,28 -14,7.6 -29,-6.8 -8.5,-9.5"
+                  fill="#facc15"
+                  stroke="#3b1d0e"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Center BINGO Banner Text -->
+              <text
+                x="200"
+                y="224"
+                text-anchor="middle"
+                font-size="68"
+                font-weight="900"
+                letter-spacing="2"
+                fill="#3b1208"
+                stroke="#3b1208"
+                stroke-width="14"
+                stroke-linejoin="round"
+              >BINGO</text>
+              <text
+                x="200"
+                y="221"
+                text-anchor="middle"
+                font-size="68"
+                font-weight="900"
+                letter-spacing="2"
+                fill="#ffffff"
+                stroke="#ffffff"
+                stroke-width="7"
+                stroke-linejoin="round"
+              >BINGO</text>
+              <text
+                x="200"
+                y="221"
+                text-anchor="middle"
+                font-size="68"
+                font-weight="900"
+                letter-spacing="2"
+                fill="url(#bingoTextGrad)"
+              >BINGO</text>
+            </svg>
+          </div>
+          <div class="meta"><span>👤 24</span><span>Bingo</span></div>
         </div>
         <button class="bingo-enter-btn" type="button" onclick="openBingoStakes()">▶ ወደ Bingo ጨዋታ ግባ</button>
       </div>
