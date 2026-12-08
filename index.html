@@ -1302,7 +1302,7 @@
     const MIN_PLAYERS_TO_START = 2;
     const STAKES_LIST = [10, 20, 50, 100];
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
-    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v6";
+    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v7";
     const STORAGE_KEY_LIVE_SESSION = "habesha_games_live_session_v1";
 
     const RECEIVER_INFO = {
@@ -1342,53 +1342,69 @@
           "habesha_games_saved_balance_v2",
           "habesha_games_saved_balance_v3",
           "habesha_games_saved_balance_v4",
-          "habesha_games_saved_balance_v5"
+          "habesha_games_saved_balance_v5",
+          "habesha_games_saved_balance_v6"
         ].forEach(k => localStorage.removeItem(k));
       } catch (e) {}
     }
 
-    function readSavedBalanceFromStorage() {
+    function readSavedBalanceStateFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_BALANCE);
         if (raw !== null) {
+          if (raw.trim().startsWith("{")) {
+            const obj = JSON.parse(raw);
+            if (obj && typeof obj.balance === "number" && !isNaN(obj.balance) && obj.balance >= 0) {
+              return {
+                balance: obj.balance,
+                reserved: Math.max(0, Number(obj.reserved) || 0)
+              };
+            }
+          }
           const parsed = parseFloat(raw);
           if (!isNaN(parsed) && parsed >= 0) {
-            return parsed;
+            return { balance: parsed, reserved: 0 };
           }
         }
       } catch (e) {}
       return null;
     }
 
-    function loadPersistedBalance() {
+    function savePersistedBalance(val, reservedVal = null) {
+      try {
+        const safeVal = Math.max(0, Number(val) || 0);
+        const safeRes = reservedVal === null
+          ? Math.max(0, Number(typeof reservedStakeAmount !== "undefined" ? reservedStakeAmount : 0) || 0)
+          : Math.max(0, Number(reservedVal) || 0);
+        localStorage.setItem(STORAGE_KEY_BALANCE, JSON.stringify({
+          balance: safeVal,
+          reserved: safeRes
+        }));
+      } catch (e) {}
+    }
+
+    function loadPersistedBalanceState() {
       clearOldBalanceStorageKeys();
+      const saved = readSavedBalanceStateFromStorage();
+      if (saved !== null) {
+        return saved;
+      }
       const qBalRaw = params.get("bal");
       if (qBalRaw !== null && qBalRaw.trim() !== "") {
         const qBal = parseFloat(qBalRaw);
         if (!isNaN(qBal) && qBal >= 0) {
-          savePersistedBalance(qBal);
-          return qBal;
+          savePersistedBalance(qBal, 0);
+          return { balance: qBal, reserved: 0 };
         }
       }
-      const saved = readSavedBalanceFromStorage();
-      if (saved !== null) {
-        return saved;
-      }
-      return 0;
+      savePersistedBalance(0, 0);
+      return { balance: 0, reserved: 0 };
     }
 
-    function savePersistedBalance(val) {
-      try {
-        const safeVal = Math.max(0, Number(val) || 0);
-        localStorage.setItem(STORAGE_KEY_BALANCE, String(safeVal));
-      } catch (e) {}
-    }
-
-    let currentBal = loadPersistedBalance();
-    savePersistedBalance(currentBal);
-
+    const initialBalState = loadPersistedBalanceState();
+    let currentBal = initialBalState.balance;
     let currentStake = 10;
-    let reservedStakeAmount = 0;
+    let reservedStakeAmount = initialBalState.reserved;
     let serverPlayersByStake = {};
     let serverBingoPlayersCount = null;
     let serverSimultaneousWinnersCount = null;
@@ -1466,6 +1482,7 @@
           currentStake = st;
         }
         reservedStakeAmount = 0;
+        savePersistedBalance(currentBal, 0);
         waitingForSecondPlayer = false;
         selectedCards = data.selectedCards.slice(0, MAX_CARDS);
         cardMatrices = {};
@@ -1617,15 +1634,18 @@
       } catch (e) {}
     }
 
-    function setBalance(nextVal) {
+    function setBalance(nextVal, nextReserved = null) {
       currentBal = Math.max(0, Number(nextVal) || 0);
-      savePersistedBalance(currentBal);
+      if (nextReserved !== null) {
+        reservedStakeAmount = Math.max(0, Number(nextReserved) || 0);
+      }
+      savePersistedBalance(currentBal, reservedStakeAmount);
       refreshTopHud();
     }
 
     function applyBalanceDelta(delta) {
       if (!delta) return;
-      setBalance(currentBal + delta);
+      setBalance(currentBal + delta, reservedStakeAmount);
       syncGameBalanceDelta(delta);
     }
 
@@ -1636,7 +1656,7 @@
         const res = await fetch(`${PAYMENT_SERVER_URL}/api/balance/${uid}`);
         const data = await res.json();
         if (data && data.ok && typeof data.balance === "number") {
-          setBalance(data.balance);
+          setBalance(data.balance, reservedStakeAmount);
         }
       } catch (e) {}
     }
@@ -1652,7 +1672,7 @@
         });
         const data = await res.json();
         if (data && data.ok && typeof data.balance === "number") {
-          setBalance(data.balance);
+          setBalance(data.balance, reservedStakeAmount);
         }
       } catch (e) {}
     }
@@ -2021,9 +2041,9 @@
             return;
           }
           if (typeof data.balance === "number") {
-            setBalance(data.balance);
+            setBalance(data.balance, reservedStakeAmount);
           } else {
-            setBalance(currentBal - amount);
+            setBalance(currentBal - amount, reservedStakeAmount);
           }
           document.getElementById("wallet-modal-bal").textContent = `${Math.round(getDisplayedBalance())} ETB`;
           showWalletFeedback(
@@ -2266,6 +2286,7 @@
           return;
         }
         reservedStakeAmount = needed;
+        savePersistedBalance(currentBal, reservedStakeAmount);
         refreshTopHud();
       }
 
@@ -2334,6 +2355,7 @@
       cardMatrices[num] = buildMatrix(num);
       markedByCard[num] = new Set(["FREE"]);
       reservedStakeAmount = currentStake * selectedCards.length;
+      savePersistedBalance(currentBal, reservedStakeAmount);
       return true;
     }
 
@@ -2344,6 +2366,7 @@
       delete cardMatrices[num];
       delete markedByCard[num];
       reservedStakeAmount = currentStake * selectedCards.length;
+      savePersistedBalance(currentBal, reservedStakeAmount);
     }
 
     function onCardGridClick(num) {
@@ -2629,6 +2652,7 @@
 
       waitingForSecondPlayer = false;
       reservedStakeAmount = totalStakeCost;
+      savePersistedBalance(currentBal, reservedStakeAmount);
       stopBingoTimers();
       countdownActive = true;
       pickCountdownSec = PICK_COUNTDOWN_SEC;
@@ -2678,6 +2702,7 @@
       isLive = false;
       waitingForSecondPlayer = false;
       reservedStakeAmount = 0;
+      savePersistedBalance(currentBal, 0);
       clearLiveGameSession();
       countdownActive = false;
       pickCountdownSec = PICK_COUNTDOWN_SEC;
@@ -2779,6 +2804,7 @@
     }
 
     window.addEventListener("beforeunload", () => {
+      savePersistedBalance(currentBal, isLive ? 0 : reservedStakeAmount);
       if (isLive) {
         saveLiveGameSession();
       }
