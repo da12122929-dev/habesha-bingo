@@ -2863,7 +2863,7 @@
           </div>
 
           <div class="kn-status-banner" id="keno-status">
-            0/10 ቁጥሮች ተመርጠዋል። ከ 1 እስከ 10 ቁጥሮች ይምረጡና <strong>PLAY</strong> ይጫኑ — 20/20 ኳሶች ቀስ እያሉ ይወጣሉ።
+            0/10 ቁጥሮች ተመርጠዋል። ከ 1 እስከ 10 ቁጥሮች ይምረጡና <strong>PLAY</strong> ይጫኑ — 20/20 ኳሶች በየ 1.30 ሰከንድ ቀስ እያሉ ይወጣሉ።
           </div>
         </div>
       </div>
@@ -4765,7 +4765,7 @@
 
     /* =========================================================================
        FAST KENO — CLEAN DRAW (NO TOP BAR, NO BOT CARD, NO PLAY AGAIN)
-       + STEP-BY-STEP BALL REVEAL
+       + STEP-BY-STEP BALL REVEAL (1.30s PER BALL)
        ========================================================================= */
     let kenoPicked = [];
     let kenoBet = 10;
@@ -4867,7 +4867,7 @@
       kenoRevealedCount = 0;
       renderKenoUI();
       document.getElementById("keno-status").textContent =
-        "0/10 ቁጥሮች ተመርጠዋል። ከ 1 እስከ 10 ቁጥሮች ይምረጡና PLAY ይጫኑ።";
+        "0/10 ቁጥሮች ተመርጠዋል። ከ 1 እስከ 10 ቁጥሮች ይምረጡና PLAY ይጫኑ — 20/20 ኳሶች በየ 1.30 ሰከንድ ቀስ እያሉ ይወጣሉ።";
     }
 
     function renderKenoUI() {
@@ -5099,12 +5099,12 @@
       }));
 
       document.getElementById("kn-round-id-pill").innerHTML = `ID ${kenoRoundId} <span class="kn-id-check">✓</span>`;
-      document.getElementById("keno-status").textContent = `ዙር #${kenoRoundId} ጀምሯል — ቁጥሮቹ ቀስ እያሉ እየወጡ ነው...`;
+      document.getElementById("keno-status").textContent = `ዙር #${kenoRoundId} ጀምሯል — ቁጥሮቹ በየ 1.30 ሰከንድ ቀስ እያሉ እየወጡ ነው...`;
 
       renderKenoUI();
       if (kenoDrawInterval) clearInterval(kenoDrawInterval);
 
-      // Step-by-step reveal every 750ms so numbers come out gradually one by one
+      // Step-by-step reveal every 1300ms (1.30 seconds)
       kenoDrawInterval = setInterval(() => {
         kenoRevealedCount += 1;
         renderKenoUI();
@@ -5115,7 +5115,7 @@
           kenoIsDrawing = false;
           finalizeKenoRound(tickets, totalStake);
         }
-      }, 750);
+      }, 1300);
     }
 
     function renderKenoDrawZone() {
@@ -5465,57 +5465,33 @@
     }
 
     function updateAviatorCurveAndPlane(progress01) {
-      const multText = document.getElementById("av-mult-text");
-      if (multText) multText.textContent = `${avMult.toFixed(2)}x`;
-
       const p = Math.max(0.02, Math.min(1, progress01));
-      const startX = 24;
-      const startY = 194;
-      const endX = 24 + p * 310;
-      const endY = 194 - Math.pow(p, 0.82) * 138;
-      const ctrlX = (startX + endX) * 0.55;
-      const ctrlY = startY;
-
-      const linePath = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
-      const fillPath = `${linePath} L ${endX} ${startY} L ${startX} ${startY} Z`;
+      const endX = 24 + p * 315;
+      const endY = 192 - Math.pow(p, 0.85) * 145;
+      const cpX = 24 + p * 175;
+      const cpY = 192;
 
       const lineEl = document.getElementById("av-curve-line");
       const fillEl = document.getElementById("av-curve-fill");
-      if (lineEl) lineEl.setAttribute("d", linePath);
-      if (fillEl) fillEl.setAttribute("d", fillPath);
+      const planeEl = document.getElementById("av-plane-box");
 
-      const plane = document.getElementById("av-plane-box");
-      if (plane) {
-        const moveX = p * 235;
-        const moveY = -Math.pow(p, 0.82) * 116;
-        const angleDeg = -10 - p * 18;
-        plane.style.transform = `translate(${moveX}px, ${moveY}px) rotate(${angleDeg}deg)`;
+      if (lineEl) lineEl.setAttribute("d", `M 16 196 Q ${cpX} ${cpY} ${endX} ${endY}`);
+      if (fillEl) fillEl.setAttribute("d", `M 16 196 Q ${cpX} ${cpY} ${endX} ${endY} L ${endX} 198 L 16 198 Z`);
+
+      if (planeEl) {
+        const tx = p * 275;
+        const ty = -Math.pow(p, 0.85) * 142;
+        const rot = -8 - p * 22;
+        planeEl.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg)`;
       }
     }
 
     function enterAviatorCrashedPhase() {
       avPhase = "crashed";
-      avHistory.unshift(avMult);
-      if (avHistory.length > 18) avHistory.pop();
-      renderAviatorHistory();
-
-      [1, 2].forEach((s) => {
-        const st = avSlots[s];
-        if (st.activeBet > 0 && !st.cashedOut) {
-          avMyHistoryRows.unshift({
-            round: avRoundNumber,
-            bet: st.activeBet,
-            mult: null,
-            win: 0,
-            crashPoint: avMult
-          });
-        }
-        st.activeBet = 0;
-      });
-
       const rays = document.getElementById("av-rays");
       const statusTag = document.getElementById("av-status-tag");
       const multText = document.getElementById("av-mult-text");
+
       if (rays) rays.classList.remove("spin");
       if (statusTag) {
         statusTag.textContent = "FLEW AWAY!";
@@ -5526,85 +5502,55 @@
         multText.classList.add("flew");
       }
 
+      [1, 2].forEach((s) => {
+        const st = avSlots[s];
+        if (st.activeBet > 0 && !st.cashedOut) {
+          avMyHistoryRows.unshift({
+            round: avRoundNumber,
+            bet: st.activeBet,
+            mult: null,
+            win: 0,
+            cashed: false
+          });
+        }
+      });
+
+      avHistory.unshift(avMult);
+      if (avHistory.length > 18) avHistory.pop();
+      renderAviatorHistory();
       renderAviatorUI();
+
       avRoundTimer = setTimeout(() => {
         if (currentScreenId === "screen-minigame" && currentMiniGame === "aviator") {
           enterAviatorWaitingPhase();
         }
-      }, 2400);
+      }, 2100);
     }
 
-    function clickAvMainBtn(slotIdx) {
-      if (!ensureRegisteredOrRedirect()) return;
-      const st = avSlots[slotIdx];
-      if (!st) return;
-
-      if (avPhase === "flying" && st.activeBet > 0 && !st.cashedOut) {
-        performAviatorCashout(slotIdx, avMult);
-        return;
-      }
-
-      if (st.queued) {
-        st.queued = false;
-        renderAviatorUI();
-        return;
-      }
-
-      if (avPhase === "waiting" && st.activeBet === 0) {
-        if (currentBal < st.amount) {
-          alert("ሂሳብ በቂ አይደለም።");
-          openWalletModal("deposit");
-          return;
-        }
-        currentBal -= st.amount;
-        st.activeBet = st.amount;
-        syncBalanceWithServer(-st.amount, "aviator_bet", { slot: slotIdx, amount: st.amount, round: avRoundNumber + 1 });
-        avLiveRows.unshift({
-          id: `me-${avRoundNumber + 1}-${slotIdx}`,
-          player: "You",
-          bet: st.amount,
-          mult: null,
-          win: 0,
-          isMe: true,
-          slot: slotIdx
-        });
-        updateAllBalanceUI();
-        renderAviatorUI();
-        return;
-      }
-
-      if (st.mode === "auto") {
-        st.queued = true;
-        renderAviatorUI();
-      } else {
-        st.queued = !st.queued;
-        renderAviatorUI();
-      }
-    }
-
-    function performAviatorCashout(slotIdx, cashMult) {
-      const st = avSlots[slotIdx];
+    function performAviatorCashout(slot, atMult) {
+      const st = avSlots[slot];
       if (!st || st.activeBet <= 0 || st.cashedOut) return;
-      const finalMult = +Number(cashMult).toFixed(2);
+      const finalMult = +(atMult || avMult).toFixed(2);
       const payout = +(st.activeBet * finalMult).toFixed(2);
-
       st.cashedOut = true;
       st.winAmt = payout;
       currentBal += payout;
       avRoundTotalWin += payout;
-      syncBalanceWithServer(payout, "aviator_cashout", { slot: slotIdx, mult: finalMult, payout });
 
-      const row = avLiveRows.find((r) => r.isMe && r.slot === slotIdx && r.mult === null);
-      if (row) {
-        row.mult = finalMult;
-        row.win = payout;
+      syncBalanceWithServer(payout, "aviator_cashout", { slot, mult: finalMult, payout, round: avRoundNumber });
+
+      const myRow = avLiveRows.find((r) => r.isMe && r.slot === slot);
+      if (myRow) {
+        myRow.mult = finalMult;
+        myRow.win = payout;
       }
 
       avMyHistoryRows.unshift({
         round: avRoundNumber,
         bet: st.activeBet,
         mult: finalMult,
-        win: payout
+        win: payout,
+        cashed: true
       });
 
       showAvCashoutBanner(finalMult, payout);
@@ -5612,12 +5558,12 @@
       renderAviatorUI();
     }
 
-    function showAvCashoutBanner(mult, winAmt) {
+    function showAvCashoutBanner(mult, win) {
       const banner = document.getElementById("av-cashout-banner");
-      const mEl = document.getElementById("av-co-mult-txt");
-      const wEl = document.getElementById("av-co-win-txt");
-      if (mEl) mEl.textContent = `${Number(mult).toFixed(2)}x`;
-      if (wEl) wEl.textContent = `${Number(winAmt).toFixed(2)}`;
+      const mTxt = document.getElementById("av-co-mult-txt");
+      const wTxt = document.getElementById("av-co-win-txt");
+      if (mTxt) mTxt.textContent = `${Number(mult).toFixed(2)}x`;
+      if (wTxt) wTxt.textContent = Number(win).toFixed(2);
       if (banner) {
         banner.classList.add("show");
         setTimeout(() => banner.classList.remove("show"), 3200);
@@ -5629,37 +5575,37 @@
       if (banner) banner.classList.remove("show");
     }
 
-    function setAvMode(slotIdx, mode) {
-      const st = avSlots[slotIdx];
-      if (!st) return;
+    function setAvMode(slot, mode) {
+      const st = avSlots[slot];
       st.mode = mode;
-      document.getElementById(`av-m${slotIdx}-bet`).classList.toggle("active", mode === "bet");
-      document.getElementById(`av-m${slotIdx}-auto`).classList.toggle("active", mode === "auto");
-      if (mode === "auto" && avPhase === "waiting" && st.activeBet === 0 && currentBal >= st.amount) {
+      document.getElementById(`av-m${slot}-bet`).classList.toggle("active", mode === "bet");
+      document.getElementById(`av-m${slot}-auto`).classList.toggle("active", mode === "auto");
+      if (mode === "auto" && avPhase === "waiting" && st.activeBet === 0 && !st.queued && currentBal >= st.amount) {
         st.queued = true;
       }
       renderAviatorUI();
     }
 
-    function setAvAmt(slotIdx, amt) {
-      const st = avSlots[slotIdx];
-      if (!st || st.activeBet > 0) return;
+    function setAvAmt(slot, amt) {
+      const st = avSlots[slot];
+      if (st.activeBet > 0) return;
       st.amount = Math.max(1, Number(amt) || 10);
-      const inp = document.getElementById(`av-amt-${slotIdx}`);
+      const inp = document.getElementById(`av-amt-${slot}`);
       if (inp) inp.value = String(st.amount);
       renderAviatorUI();
     }
 
-    function stepAvAmt(slotIdx, delta) {
-      const st = avSlots[slotIdx];
-      if (!st || st.activeBet > 0) return;
-      setAvAmt(slotIdx, Math.max(1, st.amount + delta));
+    function stepAvAmt(slot, delta) {
+      const st = avSlots[slot];
+      if (st.activeBet > 0) return;
+      setAvAmt(slot, Math.max(1, st.amount + delta));
     }
 
-    function onAvAmtInput(slotIdx) {
-      const st = avSlots[slotIdx];
-      const inp = document.getElementById(`av-amt-${slotIdx}`);
-      if (!st || !inp || st.activeBet > 0) return;
+    function onAvAmtInput(slot) {
+      const st = avSlots[slot];
+      if (st.activeBet > 0) return;
+      const inp = document.getElementById(`av-amt-${slot}`);
+      if (!inp) return;
       const v = Number(inp.value);
       if (Number.isFinite(v) && v >= 1) {
         st.amount = Math.round(v * 100) / 100;
@@ -5667,12 +5613,54 @@
       }
     }
 
-    function toggleAvAutoCashout(slotIdx) {
-      const st = avSlots[slotIdx];
-      if (!st) return;
+    function toggleAvAutoCashout(slot) {
+      const st = avSlots[slot];
       st.autoCashoutOn = !st.autoCashoutOn;
-      const sw = document.getElementById(`av-aco-sw-${slotIdx}`);
+      const sw = document.getElementById(`av-aco-sw-${slot}`);
       if (sw) sw.classList.toggle("on", st.autoCashoutOn);
+    }
+
+    function clickAvMainBtn(slot) {
+      if (!ensureRegisteredOrRedirect()) return;
+      const st = avSlots[slot];
+
+      if (avPhase === "flying" && st.activeBet > 0 && !st.cashedOut) {
+        performAviatorCashout(slot, avMult);
+        return;
+      }
+
+      if (st.queued) {
+        st.queued = false;
+        renderAviatorUI();
+        return;
+      }
+
+      if (st.activeBet === 0) {
+        if (currentBal < st.amount) {
+          alert("ሂሳብ በቂ አይደለም።");
+          openWalletModal("deposit");
+          return;
+        }
+        if (avPhase === "waiting") {
+          currentBal -= st.amount;
+          st.activeBet = st.amount;
+          syncBalanceWithServer(-st.amount, "aviator_bet", { slot, amount: st.amount, round: avRoundNumber + 1 });
+          avLiveRows.unshift({
+            id: `me-${avRoundNumber + 1}-${slot}`,
+            player: "You",
+            bet: st.amount,
+            mult: null,
+            win: 0,
+            isMe: true,
+            slot
+          });
+          updateAllBalanceUI();
+          renderAviatorUI();
+        } else {
+          st.queued = true;
+          renderAviatorUI();
+        }
+      }
     }
 
     function setAvBoardTab(tab) {
@@ -5688,15 +5676,19 @@
       const strip = document.getElementById("av-hist-strip");
       if (!strip) return;
       strip.innerHTML = avHistory
-        .map((x) => {
-          const val = Number(x);
-          const cls = val < 2 ? "low" : val < 10 ? "mid" : "high";
-          return `<span class="av-hist-chip ${cls}">${val.toFixed(2)}x</span>`;
+        .map((m) => {
+          const cls = m < 2 ? "low" : m < 10 ? "mid" : "high";
+          return `<span class="av-hist-chip ${cls}">${Number(m).toFixed(2)}x</span>`;
         })
         .join("");
     }
 
     function renderAviatorUI() {
+      const multText = document.getElementById("av-mult-text");
+      if (multText && avPhase === "flying") {
+        multText.textContent = `${avMult.toFixed(2)}x`;
+      }
+
       [1, 2].forEach((s) => {
         const st = avSlots[s];
         const btn = document.getElementById(`av-btn-${s}`);
@@ -5711,19 +5703,19 @@
           btn.classList.add("cash-state");
           topEl.textContent = "CASH OUT";
           subEl.textContent = `${(st.activeBet * avMult).toFixed(2)} ETB`;
-        } else if (st.activeBet > 0 && avPhase === "waiting") {
-          btn.classList.add("cancel-state");
-          topEl.textContent = "BET PLACED";
-          subEl.textContent = `${st.activeBet.toFixed(2)} ETB`;
-        } else if (st.queued) {
+        } else if (st.queued || (avPhase === "waiting" && st.activeBet > 0)) {
           btn.classList.add("cancel-state");
           topEl.textContent = "CANCEL";
-          subEl.textContent = `Next (${st.amount.toFixed(2)} ETB)`;
+          subEl.textContent = `${st.amount.toFixed(2)} ETB`;
+        } else if (avPhase === "flying" && st.activeBet > 0 && st.cashedOut) {
+          topEl.textContent = "BET";
+          subEl.textContent = `${st.amount.toFixed(2)} ETB`;
         } else {
-          topEl.textContent = st.mode === "auto" ? "Auto Bet" : "Bet";
+          topEl.textContent = "BET";
           subEl.textContent = `${st.amount.toFixed(2)} ETB`;
         }
       });
+
       renderAviatorBoard();
     }
 
@@ -5736,55 +5728,35 @@
       if (cntEl) cntEl.textContent = String(avLiveRows.length);
       if (winEl) winEl.textContent = `${avRoundTotalWin.toFixed(2)} ETB`;
 
+      let list = [...avLiveRows];
       if (avBoardTab === "my") {
-        const activeMine = avLiveRows
-          .filter((r) => r.isMe)
-          .map((r) => ({
-            player: "You (Live)",
-            bet: r.bet,
-            mult: r.mult,
-            win: r.win
-          }));
-        const pastMine = avMyHistoryRows.map((h) => ({
-          player: `#${h.round}`,
+        list = avMyHistoryRows.map((h, i) => ({
+          id: `hist-${i}`,
+          player: `R#${h.round}`,
           bet: h.bet,
           mult: h.mult,
-          win: h.win
+          win: h.win,
+          isMe: true
         }));
-        const combined = [...activeMine, ...pastMine];
-        if (combined.length === 0) {
-          rowsBox.innerHTML = `<div style="text-align:center; padding:12px; color:#9ca3af; font-size:11px;">No bets placed yet.</div>`;
-          return;
-        }
-        rowsBox.innerHTML = combined
-          .slice(0, 12)
-          .map((r) => `
-            <div class="av-tbl-row ${r.win > 0 ? "cashed" : ""}">
-              <span>${r.player}</span>
-              <span>${r.bet.toFixed(2)}</span>
-              <span>${r.mult ? `<span class="av-mult-badge hit">${r.mult.toFixed(2)}x</span>` : `<span class="av-mult-badge">--</span>`}</span>
-              <span style="text-align:right; color:${r.win > 0 ? "#22c55e" : "#9ca3af"}; font-weight:800;">${r.win > 0 ? r.win.toFixed(2) : "0.00"}</span>
-            </div>
-          `)
-          .join("");
-        return;
+      } else if (avBoardTab === "top") {
+        list.sort((a, b) => (b.win || 0) - (a.win || 0));
       }
 
-      let list = [...avLiveRows];
-      if (avBoardTab === "top") {
-        list.sort((a, b) => (b.win || b.bet * (b.mult || 1)) - (a.win || a.bet * (a.mult || 1)));
+      if (list.length === 0) {
+        rowsBox.innerHTML = `<div style="text-align:center; padding:12px; color:#9ca3af; font-size:11px;">No bets in this view yet.</div>`;
+        return;
       }
 
       rowsBox.innerHTML = list
         .slice(0, 12)
         .map((r) => {
-          const isHit = r.mult !== null && r.win > 0;
+          const isCashed = r.mult !== null && r.mult !== undefined && r.win > 0;
           return `
-            <div class="av-tbl-row ${isHit ? "cashed" : ""}">
-              <span>${r.player}</span>
-              <span>${r.bet.toFixed(2)}</span>
-              <span>${r.mult !== null ? `<span class="av-mult-badge ${isHit ? "hit" : ""}">${r.mult.toFixed(2)}x</span>` : `<span class="av-mult-badge">--</span>`}</span>
-              <span style="text-align:right; color:${isHit ? "#22c55e" : "#cbd5e1"}; font-weight:${isHit ? "800" : "600"};">${isHit ? r.win.toFixed(2) : ""}</span>
+            <div class="av-tbl-row ${isCashed ? "cashed" : ""}">
+              <span style="font-weight:800; color:${r.isMe ? "#4ade80" : "#e5e7eb"};">${r.player}</span>
+              <span>${Number(r.bet).toFixed(2)}</span>
+              <span>${isCashed ? `<span class="av-mult-badge hit">${Number(r.mult).toFixed(2)}x</span>` : `<span class="av-mult-badge">-</span>`}</span>
+              <span style="text-align:right; font-weight:800; color:${isCashed ? "#22c55e" : "#9ca3af"};">${isCashed ? Number(r.win).toFixed(2) : ""}</span>
             </div>
           `;
         })
@@ -5792,18 +5764,10 @@
     }
 
     updateAllBalanceUI();
+    renderStakes();
+    renderKenoUI();
     fetchServerBalanceIfAvailable();
-    if (registeredPayment && registeredPayment.telebirr) {
-      const wdAcc = document.getElementById("w-wd-account");
-      const depSender = document.getElementById("w-dep-sender-phone");
-      if (wdAcc && !wdAcc.value) wdAcc.value = registeredPayment.telebirr;
-      if (depSender && !depSender.value) depSender.value = registeredPayment.telebirr;
-    }
-    if (isUserRegistered()) {
-      showScreen("screen-lobby");
-    } else {
-      showScreen("screen-register");
-    }
+    showScreen(isUserRegistered() ? "screen-lobby" : "screen-register");
   </script>
 </body>
 </html>
