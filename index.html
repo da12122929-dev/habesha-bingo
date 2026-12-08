@@ -1630,56 +1630,56 @@
     }
     .av-mult-badge.hit { color: #22c55e; background: rgba(34, 197, 94, 0.15); }
 
-    /* --- ATLASV FAST KENO (1-80) LIVE DRAW & BETSLIP --- */
+    /* --- SEPARATE DRAW ZONE & SEPARATE NUMBER PICKER ZONE FOR FAST KENO --- */
     .kn-shell {
-      background: #0d1013;
-      border: 1px solid #222830;
+      background: #0c0f14;
+      border: 1px solid #222936;
       border-radius: 14px;
       overflow: hidden;
       color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    /* ZONE 1: DEDICATED BALL DRAW OUTPUT AREA ONLY */
+    .kn-draw-zone {
+      background: radial-gradient(circle at 50% 42%, #172330 0%, #0b0e13 75%);
+      border: 1px solid #263142;
+      border-radius: 12px;
+      overflow: hidden;
     }
     .kn-atlas-bar {
-      background: #14181d;
-      padding: 8px 10px;
+      background: #131820;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #22272e;
+      border-bottom: 1px solid #212936;
       gap: 6px;
     }
-    .kn-brand-block {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.05;
-    }
-    .kn-brand-title {
-      font-family: "Trebuchet MS", sans-serif;
-      font-style: italic;
-      font-size: 15px;
+    .kn-zone-tag {
+      font-size: 10px;
       font-weight: 900;
       color: #38bdf8;
-      letter-spacing: 0.4px;
-    }
-    .kn-brand-sub {
-      font-size: 8px;
-      font-weight: 800;
-      color: #94a3b8;
       letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
     .kn-bal-pill {
-      background: #1b2027;
-      border: 1px solid #2b323d;
+      background: #1b222c;
+      border: 1px solid #2c3544;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 3px 9px;
+      font-size: 11px;
       font-weight: 900;
       color: #ffffff;
     }
     .kn-id-pill {
-      background: #1b2027;
-      border: 1px solid #2b323d;
+      background: #1b222c;
+      border: 1px solid #2c3544;
       border-radius: 999px;
-      padding: 4px 9px;
+      padding: 3px 8px;
       font-size: 10px;
       font-weight: 800;
       color: #cbd5e1;
@@ -1690,8 +1690,8 @@
     .kn-id-check {
       background: #10b981;
       color: #052e16;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       font-size: 9px;
       font-weight: 900;
@@ -1699,13 +1699,10 @@
       align-items: center;
       justify-content: center;
     }
-
     .kn-draw-stage {
       position: relative;
-      background: radial-gradient(circle at 50% 42%, #18232d 0%, #0b0e12 72%);
       padding: 10px 10px 12px;
-      border-bottom: 1px solid #222831;
-      min-height: 138px;
+      min-height: 134px;
     }
     .kn-draw-counter-top {
       position: absolute;
@@ -1769,20 +1766,23 @@
       color: #ffffff;
     }
 
+    /* MIDDLE SECTION: CARDS & TABS */
     .kn-sub-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      background: #14181e;
-      border-bottom: 1px solid #232933;
+      background: #141820;
+      border: 1px solid #232a38;
+      border-radius: 10px 10px 0 0;
       font-size: 10px;
       font-weight: 900;
+      overflow: hidden;
     }
     .kn-sub-btn {
       background: transparent;
       color: #94a3b8;
       border: none;
       border-bottom: 2px solid transparent;
-      padding: 9px 4px;
+      padding: 8px 4px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -1792,7 +1792,7 @@
     .kn-sub-btn.active {
       color: #ffffff;
       border-bottom-color: #22c55e;
-      background: rgba(34, 197, 94, 0.08);
+      background: rgba(34, 197, 94, 0.09);
     }
 
     .kn-live-cards-feed {
@@ -1800,13 +1800,17 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      background: #0c0f13;
-      max-height: 290px;
+      background: #0d1117;
+      border-left: 1px solid #232a38;
+      border-right: 1px solid #232a38;
+      border-bottom: 1px solid #232a38;
+      border-radius: 0 0 10px 10px;
+      max-height: 250px;
       overflow-y: auto;
     }
     .kn-player-ticket-card {
-      background: #171b21;
-      border: 1px solid #262c36;
+      background: #171c24;
+      border: 1px solid #272f3d;
       border-radius: 10px;
       padding: 8px 9px;
     }
@@ -1832,8 +1836,8 @@
     .kn-pt-cell {
       height: 26px;
       border-radius: 5px;
-      background: #282e38;
-      border: 1px solid #363e4b;
+      background: #282f3c;
+      border: 1px solid #384152;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1847,8 +1851,8 @@
       color: #ffffff;
     }
     .kn-pt-cell.empty-slot {
-      background: #1d222a;
-      border-color: #272d37;
+      background: #1d232d;
+      border-color: #28303e;
       color: transparent;
     }
     .kn-pt-foot {
@@ -1861,18 +1865,39 @@
     .kn-pt-status { color: #f59e0b; }
     .kn-pt-status.won { color: #4ade80; }
 
+    /* ZONE 2: DEDICATED NUMBER PICKER AREA ONLY (SEPARATED FROM DRAW AREA) */
+    .kn-picker-zone {
+      background: #111620;
+      border: 1.5px solid #2b364b;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .kn-picker-zone-head {
+      background: #19202e;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #283246;
+    }
+    .kn-picker-zone-title {
+      font-size: 11px;
+      font-weight: 900;
+      color: #86efac;
+      letter-spacing: 0.4px;
+    }
     .kn-top-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #181d27;
-      border-bottom: 1px solid #272f3e;
+      background: #161c28;
+      border-bottom: 1px solid #273145;
     }
     .kn-top-tab {
       background: transparent;
       color: #cbd5e1;
       border: none;
       border-bottom: 3px solid transparent;
-      padding: 10px 8px;
+      padding: 9px 8px;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
@@ -1882,7 +1907,7 @@
       gap: 6px;
     }
     .kn-top-tab.active {
-      background: #1e2533;
+      background: #1e2636;
       color: #ffffff;
       border-bottom-color: #22c55e;
     }
@@ -1895,19 +1920,19 @@
       font-weight: 900;
     }
     .kn-controls-bar {
-      background: #171c26;
+      background: #151b26;
       padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       flex-wrap: wrap;
-      border-bottom: 1px solid #252d3c;
+      border-bottom: 1px solid #242e40;
     }
     .kn-tool-btn {
-      background: #262f40;
+      background: #242d3e;
       color: #f1f5f9;
-      border: 1px solid #39455c;
+      border: 1px solid #374359;
       border-radius: 7px;
       padding: 6px 9px;
       font-size: 11px;
@@ -1920,7 +1945,7 @@
       border-color: #7f1d1d;
     }
     .kn-payout-strip {
-      background: #131822;
+      background: #121721;
       padding: 7px 10px;
       display: flex;
       align-items: center;
@@ -1928,18 +1953,18 @@
       font-size: 11px;
       font-weight: 900;
       color: #86efac;
-      border-bottom: 1px solid #222a38;
+      border-bottom: 1px solid #222b3b;
     }
     .kn-grid-80 {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
       gap: 4px;
       padding: 8px;
-      background: #0e1218;
+      background: #0d1118;
     }
     .kn-num-btn {
-      background: #222936;
-      border: 1px solid #333e52;
+      background: #222937;
+      border: 1px solid #343f54;
       border-radius: 6px;
       padding: 8px 0;
       text-align: center;
@@ -1965,11 +1990,10 @@
       color: #e2e8f0;
     }
 
-    /* Direct Stake + PLAY Bar right after picking numbers */
     .kn-play-dock {
       padding: 10px;
-      background: #161b24;
-      border-top: 1px solid #252d3c;
+      background: #161c28;
+      border-top: 1px solid #252f42;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1979,8 +2003,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: #0f131a;
-      border: 1px solid #2c3547;
+      background: #0e131b;
+      border: 1px solid #2c3649;
       border-radius: 10px;
       padding: 6px 8px;
     }
@@ -2151,11 +2175,10 @@
       margin-top: 6px;
     }
     .kn-status-banner {
-      margin: 8px 10px 10px;
       padding: 9px 10px;
       border-radius: 9px;
-      background: #172030;
-      border: 1px solid #2c3b57;
+      background: #151c29;
+      border: 1px solid #27344c;
       font-size: 12px;
       line-height: 1.45;
       color: #e2e8f0;
@@ -2716,117 +2739,128 @@
         </div>
       </div>
 
-      <!-- ATLASV FAST KENO (1-80) LIVE DRAW & BETSLIP PANEL -->
+      <!-- FAST KENO: SEPARATE DRAW ZONE & SEPARATE NUMBER PICKER ZONE -->
       <div class="mini-box" id="panel-keno" style="display:none; padding:0; border:none; background:transparent;">
         <div class="kn-shell">
-          <div class="kn-atlas-bar">
-            <div class="kn-brand-block">
-              <span class="kn-brand-title">FAST KENO</span>
-              <span class="kn-brand-sub">ATLASV · LIVE DRAW</span>
+
+          <!-- 1) DEDICATED DRAW OUTPUT AREA (ቁጥሮቹ የሚወጡበት ቦታ ብቻ) -->
+          <div class="kn-draw-zone">
+            <div class="kn-atlas-bar">
+              <span class="kn-zone-tag">🎱 የሚወጡ ቁጥሮች ቦታ</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="kn-bal-pill" id="kn-bal-inline">150.00 ETB</span>
+                <span class="kn-id-pill" id="kn-draw-label">ID: 80458 <span class="kn-id-check">✓</span></span>
+              </div>
             </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span class="kn-bal-pill" id="kn-bal-inline">150.00 ETB</span>
-              <span class="kn-id-pill" id="kn-draw-label">ID: 80458 <span class="kn-id-check">✓</span></span>
+
+            <div class="kn-draw-stage">
+              <div class="kn-draw-counter-top" id="kn-draw-progress">00 / 20</div>
+              <div class="kn-hero-ball-wrap">
+                <div class="kn-hero-ball" id="kn-hero-ball">--</div>
+              </div>
+              <div class="kn-called-row" id="kn-last-balls"></div>
             </div>
           </div>
 
-          <div class="kn-draw-stage">
-            <div class="kn-draw-counter-top" id="kn-draw-progress">00 / 20</div>
-            <div class="kn-hero-ball-wrap">
-              <div class="kn-hero-ball" id="kn-hero-ball">--</div>
+          <!-- 2) CARDS & TABS -->
+          <div>
+            <div class="kn-sub-nav">
+              <button type="button" class="kn-sub-btn active" id="kn-sub-game" onclick="setKenoSubTab('game')">▶ GAME</button>
+              <button type="button" class="kn-sub-btn" id="kn-sub-history" onclick="setKenoSubTab('history')">↺ HISTORY</button>
+              <button type="button" class="kn-sub-btn" id="kn-sub-results" onclick="setKenoSubTab('results')">✓ RESULTS</button>
+              <button type="button" class="kn-sub-btn" id="kn-sub-stats" onclick="setKenoSubTab('stats')">📊 STATS</button>
             </div>
-            <div class="kn-called-row" id="kn-last-balls"></div>
+            <div class="kn-live-cards-feed" id="kn-live-cards-feed"></div>
           </div>
 
-          <div class="kn-sub-nav">
-            <button type="button" class="kn-sub-btn active" id="kn-sub-game" onclick="setKenoSubTab('game')">▶ GAME</button>
-            <button type="button" class="kn-sub-btn" id="kn-sub-history" onclick="setKenoSubTab('history')">↺ HISTORY</button>
-            <button type="button" class="kn-sub-btn" id="kn-sub-results" onclick="setKenoSubTab('results')">✓ RESULTS</button>
-            <button type="button" class="kn-sub-btn" id="kn-sub-stats" onclick="setKenoSubTab('stats')">📊 STATS</button>
-          </div>
-
-          <div class="kn-live-cards-feed" id="kn-live-cards-feed"></div>
-
-          <div class="kn-top-tabs">
-            <button type="button" class="kn-top-tab active" id="kn-tab-board" onclick="setKenoViewTab('board')">
-              🔢 ቁጥር መምረጫ (1–80) <span id="kn-picked-txt" style="color:#86efac;">0/10</span>
-            </button>
-            <button type="button" class="kn-top-tab" id="kn-tab-slip" onclick="setKenoViewTab('slip')">
-              🧾 BETSLIP <span class="kn-slip-badge" id="kn-slip-count">0</span>
-            </button>
-          </div>
-
-          <div id="kn-board-view">
-            <div class="kn-controls-bar">
-              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(1)">🎯 1 (×5)</button>
-              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ 3 (×15)</button>
-              <button type="button" class="kn-tool-btn" onclick="quickPickKeno(5)">🎲 5 (×25)</button>
-              <button type="button" class="kn-tool-btn clear" onclick="resetKeno()">🗑️ CLEAR</button>
+          <!-- 3) DEDICATED NUMBER PICKER AREA (ቁጥር መምረጫ ቦታ ብቻ) -->
+          <div class="kn-picker-zone">
+            <div class="kn-picker-zone-head">
+              <span class="kn-picker-zone-title">🔢 ቁጥር መምረጫ ቦታ (1–80)</span>
+              <span id="kn-picked-txt" style="font-size:11px; font-weight:900; color:#86efac;">0/10</span>
             </div>
 
-            <div class="kn-payout-strip">
-              <span id="kn-payout-label">ማባዣ: 1 ቁጥር ×5 … 10 ቁጥር ×50</span>
-              <span id="kn-est-win-preview">To Win: 0 ETB</span>
+            <div class="kn-top-tabs">
+              <button type="button" class="kn-top-tab active" id="kn-tab-board" onclick="setKenoViewTab('board')">
+                ቁጥሮች (1–80)
+              </button>
+              <button type="button" class="kn-top-tab" id="kn-tab-slip" onclick="setKenoViewTab('slip')">
+                🧾 BETSLIP <span class="kn-slip-badge" id="kn-slip-count">0</span>
+              </button>
             </div>
 
-            <div class="kn-grid-80" id="keno-grid"></div>
+            <div id="kn-board-view">
+              <div class="kn-controls-bar">
+                <button type="button" class="kn-tool-btn" onclick="quickPickKeno(1)">🎯 1 (×5)</button>
+                <button type="button" class="kn-tool-btn" onclick="quickPickKeno(3)">⚡ 3 (×15)</button>
+                <button type="button" class="kn-tool-btn" onclick="quickPickKeno(5)">🎲 5 (×25)</button>
+                <button type="button" class="kn-tool-btn clear" onclick="resetKeno()">🗑️ CLEAR</button>
+              </div>
 
-            <div class="kn-play-dock">
-              <div class="kn-stake-control-row">
-                <div class="kn-stake-stepper">
-                  <button type="button" class="kn-step-btn" onclick="stepDirectKenoStake(-10)">−</button>
-                  <input
-                    type="number"
-                    id="kn-direct-stake"
-                    class="kn-direct-amt-input"
-                    min="10"
-                    max="500"
-                    step="10"
-                    value="10"
-                    oninput="onDirectKenoStakeInput(this.value)"
-                  />
-                  <button type="button" class="kn-step-btn" onclick="stepDirectKenoStake(10)">+</button>
-                  <span style="font-size:11px; font-weight:800; color:#94a3b8;">ETB</span>
+              <div class="kn-payout-strip">
+                <span id="kn-payout-label">ማባዣ: 1 ቁጥር ×5 … 10 ቁጥር ×50</span>
+                <span id="kn-est-win-preview">To Win: 0 ETB</span>
+              </div>
+
+              <div class="kn-grid-80" id="keno-grid"></div>
+
+              <div class="kn-play-dock">
+                <div class="kn-stake-control-row">
+                  <div class="kn-stake-stepper">
+                    <button type="button" class="kn-step-btn" onclick="stepDirectKenoStake(-10)">−</button>
+                    <input
+                      type="number"
+                      id="kn-direct-stake"
+                      class="kn-direct-amt-input"
+                      min="10"
+                      max="500"
+                      step="10"
+                      value="10"
+                      oninput="onDirectKenoStakeInput(this.value)"
+                    />
+                    <button type="button" class="kn-step-btn" onclick="stepDirectKenoStake(10)">+</button>
+                    <span style="font-size:11px; font-weight:800; color:#94a3b8;">ETB</span>
+                  </div>
+                  <div class="kn-quick-stakes">
+                    <button type="button" class="kn-q-btn active" onclick="setDirectKenoStake(10)">10</button>
+                    <button type="button" class="kn-q-btn" onclick="setDirectKenoStake(50)">50</button>
+                    <button type="button" class="kn-q-btn" onclick="setDirectKenoStake(100)">100</button>
+                  </div>
                 </div>
-                <div class="kn-quick-stakes">
-                  <button type="button" class="kn-q-btn active" onclick="setDirectKenoStake(10)">10</button>
-                  <button type="button" class="kn-q-btn" onclick="setDirectKenoStake(50)">50</button>
-                  <button type="button" class="kn-q-btn" onclick="setDirectKenoStake(100)">100</button>
+
+                <div class="kn-action-buttons-row">
+                  <button class="kn-play-big-btn" id="kn-play-big-btn" type="button" onclick="playKenoSelectionNow()">
+                    ▶ PLAY (10 ETB)
+                  </button>
+                  <button class="kn-add-slip-sec-btn" type="button" onclick="addCurrentKenoToBetslip()">
+                    + SLIP
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="kn-slip-view" class="kn-slip-wrap" style="display:none;">
+              <div id="kn-slip-items"></div>
+
+              <div class="kn-summary-box" id="kn-slip-summary">
+                <div class="kn-summary-line">
+                  <span>TOTAL STAKE:</span>
+                  <span id="kn-total-stake-txt">0.00 ETB</span>
+                </div>
+                <div class="kn-summary-line" style="margin-bottom:0; color:#4ade80;">
+                  <span>TOTAL "TO WIN":</span>
+                  <span id="kn-total-towin-txt">0.00 ETB</span>
                 </div>
               </div>
 
-              <div class="kn-action-buttons-row">
-                <button class="kn-play-big-btn" id="kn-play-big-btn" type="button" onclick="playKenoSelectionNow()">
-                  ▶ PLAY (10 ETB)
-                </button>
-                <button class="kn-add-slip-sec-btn" type="button" onclick="addCurrentKenoToBetslip()">
-                  + SLIP
-                </button>
-              </div>
+              <button type="button" class="kn-place-slip-btn" id="kn-place-slip-btn" onclick="placeKenoBetslip()">
+                PLACE BETSLIP
+              </button>
             </div>
-          </div>
-
-          <div id="kn-slip-view" class="kn-slip-wrap" style="display:none;">
-            <div id="kn-slip-items"></div>
-
-            <div class="kn-summary-box" id="kn-slip-summary">
-              <div class="kn-summary-line">
-                <span>TOTAL STAKE:</span>
-                <span id="kn-total-stake-txt">0.00 ETB</span>
-              </div>
-              <div class="kn-summary-line" style="margin-bottom:0; color:#4ade80;">
-                <span>TOTAL "TO WIN":</span>
-                <span id="kn-total-towin-txt">0.00 ETB</span>
-              </div>
-            </div>
-
-            <button type="button" class="kn-place-slip-btn" id="kn-place-slip-btn" onclick="placeKenoBetslip()">
-              PLACE BETSLIP
-            </button>
           </div>
 
           <div class="kn-status-banner" id="keno-status">
-            ከ 1 እስከ 80 ቁጥሮች ይምረጡና PLAY ይጫኑ — 20 ኳሶች ቀስ በቀስ ወጥተው የተገኙት ቁጥሮች በአረንጓዴ ይታያሉ።
+            ከታች ቁጥር መምረጫ ቦታ (1–80) ቁጥሮች ይምረጡና PLAY ይጫኑ — ከላይ የሚወጡ ቁጥሮች ቦታ 20 ኳሶች ቀስ በቀስ ይወጣሉ።
           </div>
         </div>
       </div>
@@ -3269,10 +3303,10 @@
     let crMusicOn = true;
     let crHistory = [];
 
-    /* ATLASV Fast Keno (1-80) Live Draw & Betslip state */
+    /* Fast Keno (1-80) Separate Draw & Picker state */
     let kenoPicked = new Set();
     let kenoDrawn = new Set();
-    let kenoLastBalls = [27, 5, 76, 3, 22, 30, 1, 40];
+    let kenoLastBalls = [59, 43, 57, 6, 31, 72, 9, 45, 80, 77, 12, 24, 38, 68];
     let kenoDrawCounter = 80458;
     let kenoDirectStake = MIN_KENO_BET_ETB;
     let kenoSubTab = "game";
@@ -4746,7 +4780,7 @@
       renderAviatorBoard();
     }
 
-    /* --- ATLASV FAST KENO (1-80) LIVE DRAW & BETSLIP LOGIC --- */
+    /* --- FAST KENO (1-80) SEPARATE DRAW & PICKER LOGIC --- */
     function clampKenoStake(val) {
       const num = parseFloat(val);
       if (isNaN(num)) return MIN_KENO_BET_ETB;
@@ -4889,10 +4923,10 @@
       const labels = ["b***7", "1***5", "2***7", "4***0"];
       const stakes = [200, 100, 100, 10];
       const sets = [
+        [15, 41, 65],
         [13, 50, 51, 71],
-        [36, 65],
         [27, 45, 47, 50, 78],
-        [15, 41, 65]
+        [36, 65]
       ];
       return labels.map((lbl, idx) => ({
         player: lbl,
@@ -5167,67 +5201,58 @@
       if (knBalInline) knBalInline.textContent = `${Number(currentBal).toFixed(2)} ETB`;
 
       const latestBall = kenoLastBalls.length ? kenoLastBalls[kenoLastBalls.length - 1] : null;
-      const heroBall = document.getElementById("kn-hero-ball");
-      if (heroBall) {
-        heroBall.textContent = latestBall !== null ? String(latestBall) : "--";
-        heroBall.classList.toggle("hit-ball", latestBall !== null && kenoPicked.has(latestBall));
+      const heroEl = document.getElementById("kn-hero-ball");
+      if (heroEl) {
+        if (latestBall !== null) {
+          heroEl.textContent = String(latestBall);
+          heroEl.className = "kn-hero-ball" + (kenoPicked.has(latestBall) ? " hit-ball" : "");
+        } else {
+          heroEl.textContent = "--";
+          heroEl.className = "kn-hero-ball";
+        }
       }
 
-      const ballsBox = document.getElementById("kn-last-balls");
-      ballsBox.innerHTML = kenoLastBalls.map(n => {
-        const isHit = kenoPicked.has(n);
-        return `<span class="kn-called-disc ${isHit ? "hit-disc" : ""}">${n}</span>`;
-      }).join("");
+      const lastEl = document.getElementById("kn-last-balls");
+      if (lastEl) {
+        lastEl.innerHTML = kenoLastBalls.map(b => {
+          const hit = kenoPicked.has(b);
+          return `<span class="kn-called-disc ${hit ? "hit-disc" : ""}">${b}</span>`;
+        }).join("");
+      }
 
-      const maxM = getMaxKenoMultiplierForCount(kenoPicked.size);
+      const maxMult = getMaxKenoMultiplierForCount(kenoPicked.size);
+      const estWin = kenoPicked.size > 0 ? getKenoEstimatedWin(Array.from(kenoPicked), safeStake).toFixed(0) : "0";
       document.getElementById("kn-payout-label").textContent =
-        kenoPicked.size > 0 ? `ማባዣ: ×${maxM} (${kenoPicked.size} ቁጥር)` : "ማባዣ: 1 ቁጥር ×5 … 10 ቁጥር ×50";
-      document.getElementById("kn-est-win-preview").textContent = kenoPicked.size > 0
-        ? `To Win: ${getKenoEstimatedWin(Array.from(kenoPicked), safeStake).toFixed(0)} ETB`
-        : `Stake: ${safeStake} ETB`;
+        kenoPicked.size > 0
+          ? `ማባዣ: ×${maxMult} (${kenoPicked.size} ቁጥር)`
+          : "ማባዣ: 1 ቁጥር ×5 … 10 ቁጥር ×50";
+      document.getElementById("kn-est-win-preview").textContent = `To Win: ${estWin} ETB`;
 
       const stakeInp = document.getElementById("kn-direct-stake");
       if (stakeInp && document.activeElement !== stakeInp) {
         stakeInp.value = String(safeStake);
       }
-      document.querySelectorAll(".kn-quick-stakes .kn-q-btn").forEach(btn => {
+      document.querySelectorAll("#kn-board-view .kn-q-btn").forEach(btn => {
         btn.classList.toggle("active", parseInt(btn.textContent, 10) === safeStake);
       });
 
-      const playBtn = document.getElementById("kn-play-big-btn");
-      if (playBtn) {
-        playBtn.textContent = kenoPicked.size > 0
-          ? `▶ PLAY (${kenoPicked.size} ቁጥር · ${safeStake} ETB)`
-          : `▶ PLAY (${safeStake} ETB)`;
+      const playBigBtn = document.getElementById("kn-play-big-btn");
+      if (playBigBtn) {
+        playBigBtn.textContent = `▶ PLAY (${safeStake} ETB)`;
       }
 
-      const grid = document.getElementById("keno-grid");
+      const g = document.getElementById("keno-grid");
       let html = "";
-      for (let n = 1; n <= 80; n++) {
-        const isPicked = kenoPicked.has(n);
-        const isDrawn = kenoDrawn.has(n);
+      for (let i = 1; i <= 80; i++) {
+        const isPicked = kenoPicked.has(i);
+        const isDrawn = kenoDrawn.has(i);
         let cls = "kn-num-btn";
-        if (isPicked && isDrawn) cls += " drawn-hit";
-        else if (isPicked) cls += " picked";
+        if (isDrawn && isPicked) cls += " drawn-hit";
         else if (isDrawn) cls += " drawn-miss";
-        html += `<div class="${cls}" onclick="toggleKenoNum(${n})">${n}</div>`;
+        else if (isPicked) cls += " picked";
+        html += `<div class="${cls}" onclick="toggleKenoNum(${i})">${i}</div>`;
       }
-      grid.innerHTML = html;
-    }
-
-    function toggleKenoNum(n) {
-      if (kenoDrawAnimTimer) return;
-      kenoDrawn.clear();
-      if (kenoPicked.has(n)) {
-        kenoPicked.delete(n);
-      } else {
-        if (kenoPicked.size >= 10) {
-          alert("በአንድ ምርጫ እስከ 10 ቁጥሮች ብቻ መምረጥ ይቻላል።");
-          return;
-        }
-        kenoPicked.add(n);
-      }
-      renderKenoUI();
+      g.innerHTML = html;
     }
 
     function renderKenoUI() {
@@ -5236,139 +5261,72 @@
       renderKenoBetslip();
     }
 
-    function openMiniGame(gameKey) {
+    function toggleKenoNum(n) {
+      if (kenoDrawAnimTimer) return;
+      if (kenoDrawn.size > 0) {
+        kenoDrawn.clear();
+        kenoLastBalls = [];
+        kenoActiveTickets = [];
+      }
+      if (kenoPicked.has(n)) {
+        kenoPicked.delete(n);
+      } else {
+        if (kenoPicked.size >= 10) return;
+        kenoPicked.add(n);
+      }
+      renderKenoUI();
+    }
+
+    function openMiniGame(game) {
+      currentMiniGame = game;
       stopLaneVehicleRotations();
       stopAviatorLoop();
-      currentMiniGame = gameKey;
       showScreen("screen-minigame");
-      document.getElementById("panel-chicken").style.display = gameKey === "chicken" ? "block" : "none";
-      document.getElementById("panel-keno").style.display = gameKey === "keno" ? "block" : "none";
-      document.getElementById("panel-aviator").style.display = gameKey === "aviator" ? "block" : "none";
-
-      if (gameKey === "chicken") renderChickenUI();
-      else if (gameKey === "keno") renderKenoUI();
-      else if (gameKey === "aviator") startAviatorEngine();
+      document.getElementById("panel-chicken").style.display = game === "chicken" ? "block" : "none";
+      document.getElementById("panel-keno").style.display = game === "keno" ? "block" : "none";
+      document.getElementById("panel-aviator").style.display = game === "aviator" ? "block" : "none";
+      if (game === "chicken") renderChickenUI();
+      else if (game === "keno") renderKenoUI();
+      else if (game === "aviator") startAviatorEngine();
     }
 
-    /* --- 75-BALL BINGO ENGINE --- */
-    function generateCardMatrix(cardId) {
-      let seed = cardId * 97 + 13;
-      function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    /* --- BINGO GAME LOGIC --- */
+    function generateBingoCard(cardNum) {
       const ranges = [[1, 15], [16, 30], [31, 45], [46, 60], [61, 75]];
-      const cols = ranges.map(([min, max]) => {
+      const cols = ranges.map(([min, max], cIdx) => {
         const arr = [];
         for (let n = min; n <= max; n++) arr.push(n);
-        for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+        let seed = (cardNum * 97 + (cIdx + 1) * 31) % 997;
+        for (let i = arr.length - 1; i > 0; i--) {
+          seed = (seed * 73 + 19) % 997;
+          const j = seed % (i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
         return arr.slice(0, 5);
       });
-      const matrix = [];
+      const rows = [];
       for (let r = 0; r < 5; r++) {
         const row = [];
-        for (let c = 0; c < 5; c++) row.push((r === 2 && c === 2) ? 0 : cols[c][r]);
-        matrix.push(row);
-      }
-      return matrix;
-    }
-
-    function getOrCreateMatrix(cardId) {
-      if (!cardMatrices[cardId]) cardMatrices[cardId] = generateCardMatrix(cardId);
-      return cardMatrices[cardId];
-    }
-
-    function ensureMarkedSet(cardId) {
-      if (!markedByCard[cardId]) {
-        const s = new Set();
-        const m = getOrCreateMatrix(cardId);
-        if (m[2][2] === 0) s.add("2-2");
-        markedByCard[cardId] = s;
-      }
-      return markedByCard[cardId];
-    }
-
-    function buildSingleCardHTML(cardId, extraClass = "") {
-      const m = getOrCreateMatrix(cardId);
-      const marked = ensureMarkedSet(cardId);
-      const letters = ["B", "I", "N", "G", "O"];
-      let rowsHtml = "";
-      for (let r = 0; r < 5; r++) {
-        let cells = "";
         for (let c = 0; c < 5; c++) {
-          const val = m[r][c];
-          const key = `${r}-${c}`;
-          const isFree = val === 0;
-          const isMarked = marked.has(key);
-          const cls = isMarked ? "marked" : "";
-          const label = isFree ? "FREE" : val;
-          const clickAttr = (!isFree && isLive) ? `onclick="toggleMark(${cardId}, ${r}, ${c}, ${val})"` : "";
-          cells += `<td class="${cls}" ${clickAttr}>${label}</td>`;
+          if (r === 2 && c === 2) row.push("FREE");
+          else row.push(cols[c][r]);
         }
-        rowsHtml += `<tr>${cells}</tr>`;
+        rows.push(row);
       }
-      return `
-        <div class="single-card-panel ${extraClass}">
-          <div class="bingo-head-row">${letters.map(l => `<div class="b-letter">${l}</div>`).join("")}</div>
-          <table class="bingo-table">${rowsHtml}</table>
-          <div class="card-caption">Card #${cardId}</div>
-        </div>
-      `;
+      return rows;
     }
 
-    function stopPreCountdown() {
-      countdownActive = false;
-      if (pickCountdownTimer) { clearInterval(pickCountdownTimer); pickCountdownTimer = null; }
-    }
-
-    function updatePreTimerBadge() {
-      const badge = document.getElementById("pre-timer-badge");
-      if (!badge) return;
-      const mins = Math.floor(pickCountdownSec / 60);
-      const secs = pickCountdownSec % 60;
-      badge.textContent = `${mins}:${String(secs).padStart(2, "0")}`;
-      badge.className = countdownActive ? "badge-timer" : "badge-timer idle";
-    }
-
-    function enterIdleCardPicker(showMissedBanner = false) {
-      stopPreCountdown();
-      if (drawTimer) { clearInterval(drawTimer); drawTimer = null; }
-      isLive = false;
-      calledNumbers = [];
-      pool75 = [];
-      selectedCards = [];
-      markedByCard = {};
-      checkAllStep = 0;
-      pickCountdownSec = PICK_COUNTDOWN_SEC;
-
-      document.getElementById("live-game-view").style.display = "none";
-      document.getElementById("pre-game-view").style.display = "block";
-      document.getElementById("missed-round-banner").classList.toggle("show", !!showMissedBanner);
-      refreshTopHud();
-      updatePreGameUI();
-    }
-
-    function startPreGameCountdown() {
-      if (countdownActive || isLive) return;
-      countdownActive = true;
-      pickCountdownSec = PICK_COUNTDOWN_SEC;
-      updatePreTimerBadge();
-      document.getElementById("pre-status").textContent = `45s timer running (${selectedCards.length} card${selectedCards.length > 1 ? "s" : ""} locked)...`;
-
-      pickCountdownTimer = setInterval(() => {
-        pickCountdownSec -= 1;
-        updatePreTimerBadge();
-        if (pickCountdownSec <= 0) {
-          const hadCards = selectedCards.length > 0;
-          stopPreCountdown();
-          if (hadCards) launchLiveGame();
-          else enterIdleCardPicker(true);
+    function ensureCardInitialized(cardNum) {
+      if (!cardMatrices[cardNum]) cardMatrices[cardNum] = generateBingoCard(cardNum);
+      if (!markedByCard[cardNum]) {
+        const set = new Set();
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (cardMatrices[cardNum][r][c] === "FREE") set.add(`${r}-${c}`);
+          }
         }
-      }, 1000);
-    }
-
-    function triggerStartCountdown() {
-      if (isLive) return;
-      if (selectedCards.length === 0) { alert("መጀመሪያ ቢያንስ 1 ካርድ ይምረጡ (ከ 1 እስከ 150)።"); return; }
-      if (!countdownActive) startPreGameCountdown();
-      else document.getElementById("pre-status").textContent = `⏳ Timer running (${pickCountdownSec}s left)...`;
+        markedByCard[cardNum] = set;
+      }
     }
 
     function render150Grid() {
@@ -5378,206 +5336,304 @@
       let html = "";
       for (let i = 1; i <= 150; i++) {
         const isPicked = selectedCards.includes(i);
-        let cls = "card-num-btn";
-        if (isPicked) cls += " picked";
-        if (locked) cls += " locked";
-        else if (atMax && !isPicked) cls += " full-cap";
-        html += `<div class="${cls}" onclick="toggleCardPick(${i})">${i}</div>`;
+        const cls = ["card-num-btn", isPicked ? "picked" : "", locked ? "locked" : "", (!isPicked && atMax) ? "full-cap" : ""].filter(Boolean).join(" ");
+        html += `<div class="${cls}" onclick="toggleSelectCard(${i})">${i}</div>`;
       }
       grid.innerHTML = html;
     }
 
-    function toggleCardPick(cardId) {
-      if (isCardSelectionLocked()) {
-        document.getElementById("pre-status").textContent = countdownActive
-          ? `🔒 Timer running (${pickCountdownSec}s left) — cards locked!`
-          : "🔒 Game is live — press Back or Refresh.";
-        return;
+    function renderCardMiniTable(cardNum, highlightCalled = false, winCells = null) {
+      ensureCardInitialized(cardNum);
+      const matrix = cardMatrices[cardNum];
+      const marks = markedByCard[cardNum];
+      const calledSet = new Set(calledNumbers);
+      const letters = ["B", "I", "N", "G", "O"];
+      let headHtml = '<div class="bingo-head-row">';
+      letters.forEach(l => { headHtml += `<div class="b-letter">${l}</div>`; });
+      headHtml += "</div>";
+      let bodyHtml = '<table class="bingo-table">';
+      for (let r = 0; r < 5; r++) {
+        bodyHtml += "<tr>";
+        for (let c = 0; c < 5; c++) {
+          const val = matrix[r][c];
+          const key = `${r}-${c}`;
+          const isMarked = marks.has(key) || (highlightCalled && typeof val === "number" && calledSet.has(val));
+          const isWin = winCells && winCells.has(key);
+          const cls = [isMarked ? "marked" : "", isWin ? "win-hit" : ""].filter(Boolean).join(" ");
+          bodyHtml += `<td class="${cls}">${val === "FREE" ? "★" : val}</td>`;
+        }
+        bodyHtml += "</tr>";
       }
-      document.getElementById("missed-round-banner").classList.remove("show");
-      const idx = selectedCards.indexOf(cardId);
-      if (idx >= 0) selectedCards.splice(idx, 1);
-      else {
-        if (selectedCards.length >= MAX_CARDS) { alert(`በአንድ ዙር እስከ ${MAX_CARDS} ካርዶች ብቻ መምረጥ ይቻላል።`); return; }
-        selectedCards.push(cardId);
-      }
-      updatePreGameUI();
+      bodyHtml += "</table>";
+      return headHtml + bodyHtml;
     }
 
-    function pickRandomCards(count) {
-      if (isCardSelectionLocked()) return;
-      document.getElementById("missed-round-banner").classList.remove("show");
-      const remainingSlots = MAX_CARDS - selectedCards.length;
-      if (remainingSlots <= 0) { alert(`ቀድሞውኑ ${MAX_CARDS} ካርዶች መርጠዋል።`); return; }
-      const toAdd = Math.min(count, remainingSlots);
-      const available = [];
-      for (let i = 1; i <= 150; i++) { if (!selectedCards.includes(i)) available.push(i); }
-      for (let k = 0; k < toAdd && available.length > 0; k++) {
-        const rIdx = Math.floor(Math.random() * available.length);
-        selectedCards.push(available.splice(rIdx, 1)[0]);
+    function renderPrePreview() {
+      const box = document.getElementById("pre-preview-box");
+      if (selectedCards.length === 0) {
+        box.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards and press START!</div>`;
+        return;
       }
-      updatePreGameUI();
+      const lastCard = selectedCards[selectedCards.length - 1];
+      box.innerHTML = `<div style="font-size:11px; color:#86efac; margin-bottom:4px; text-align:center;">Card #${lastCard}</div>` + renderCardMiniTable(lastCard, false);
+    }
+
+    function formatCountdown(sec) {
+      const s = Math.max(0, sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     }
 
     function updatePreGameUI() {
-      render150Grid();
-      updatePreTimerBadge();
-      const preview = document.getElementById("pre-preview-box");
-      const startBtn = document.getElementById("start-game-btn");
-      const x1Btn = document.getElementById("rand-x1-btn");
-      const x2Btn = document.getElementById("rand-x2-btn");
       const locked = isCardSelectionLocked();
-
-      document.getElementById("picked-summary").textContent = `ካርዶች (${selectedCards.length}/${MAX_CARDS}): ${selectedCards.length ? selectedCards.join(", ") : "የለም"}`;
-
-      if (x1Btn) x1Btn.disabled = locked || selectedCards.length >= MAX_CARDS;
-      if (x2Btn) x2Btn.disabled = locked || selectedCards.length >= MAX_CARDS;
-
-      if (selectedCards.length === 0) {
-        preview.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards and press START!</div>`;
-        startBtn.classList.remove("ready");
-        if (!countdownActive) document.getElementById("pre-status").textContent = "Waiting for card...";
-      } else {
-        const lastId = selectedCards[selectedCards.length - 1];
-        preview.innerHTML = buildSingleCardHTML(lastId);
-        startBtn.classList.add("ready");
-        if (!countdownActive) document.getElementById("pre-status").textContent = `${selectedCards.length} card(s) ready — press START!`;
+      const count = selectedCards.length;
+      const startBtn = document.getElementById("start-game-btn");
+      const timerBadge = document.getElementById("pre-timer-badge");
+      document.getElementById("picked-summary").textContent = `ካርዶች (${count}/${MAX_CARDS}): ${count ? selectedCards.join(", ") : "የለም"}`;
+      if (timerBadge) {
+        timerBadge.textContent = formatCountdown(pickCountdownSec);
+        timerBadge.classList.toggle("idle", !countdownActive);
       }
+      if (countdownActive) document.getElementById("pre-status").textContent = `Countdown: ${pickCountdownSec}s — Press START or wait!`;
+      else document.getElementById("pre-status").textContent = count > 0 ? `${count} card(s) ready — Press START!` : "Waiting for card...";
+      document.getElementById("rand-x1-btn").disabled = locked || count >= MAX_CARDS;
+      document.getElementById("rand-x2-btn").disabled = locked || count >= MAX_CARDS;
+      startBtn.disabled = isLive;
+      startBtn.textContent = isLive ? "🔴 LIVE..." : (countdownActive ? `▶ START (${pickCountdownSec}s)` : "▶ START!");
+      startBtn.classList.toggle("ready", !isLive && count > 0);
+      render150Grid();
+      renderPrePreview();
+      refreshTopHud();
     }
 
-    function launchLiveGame() {
-      stopPreCountdown();
-      if (!selectedCards.length) selectedCards = [1];
-      const totalCost = selectedCards.length * currentStake;
-      if (currentBal >= totalCost) {
-        applyBalanceDelta(-totalCost);
-        adminCommissionTotal += Math.round(totalCost * ADMIN_SHARE);
+    function clearPickCountdownTimer() {
+      if (pickCountdownTimer) {
+        clearInterval(pickCountdownTimer);
+        pickCountdownTimer = null;
       }
-      isLive = true;
-      calledNumbers = [];
+      countdownActive = false;
+    }
+
+    function startPickCountdown() {
+      clearPickCountdownTimer();
+      countdownActive = true;
+      pickCountdownSec = PICK_COUNTDOWN_SEC;
+      updatePreGameUI();
+      pickCountdownTimer = setInterval(() => {
+        if (isLive) { clearPickCountdownTimer(); return; }
+        pickCountdownSec -= 1;
+        updatePreGameUI();
+        if (pickCountdownSec <= 0) {
+          clearPickCountdownTimer();
+          if (selectedCards.length > 0) beginLiveBingoRound();
+          else enterIdleCardPicker(true);
+        }
+      }, 1000);
+    }
+
+    function enterIdleCardPicker(showMissedBanner = false) {
+      clearPickCountdownTimer();
+      stopAutoDraw();
+      isLive = false;
       checkAllStep = 0;
+      calledNumbers = [];
+      pool75 = [];
+      selectedCards = [];
+      cardMatrices = {};
       markedByCard = {};
-      selectedCards.forEach(id => ensureMarkedSet(id));
+      pickCountdownSec = PICK_COUNTDOWN_SEC;
+      const note = document.getElementById("missed-round-banner");
+      if (note) note.classList.toggle("show", Boolean(showMissedBanner));
+      document.getElementById("live-game-view").style.display = "none";
+      document.getElementById("pre-game-view").style.display = "block";
+      updatePreGameUI();
+    }
+
+    function toggleSelectCard(num) {
+      if (isCardSelectionLocked()) return;
+      const note = document.getElementById("missed-round-banner");
+      if (note) note.classList.remove("show");
+      const idx = selectedCards.indexOf(num);
+      if (idx >= 0) selectedCards.splice(idx, 1);
+      else {
+        if (selectedCards.length >= MAX_CARDS) { alert(`በአንድ ዙር እስከ ${MAX_CARDS} ካርዶች ብቻ መያዝ ይችላሉ።`); return; }
+        selectedCards.push(num);
+        ensureCardInitialized(num);
+        if (!countdownActive) startPickCountdown();
+      }
+      updatePreGameUI();
+    }
+
+    function pickRandomCards(howMany) {
+      if (isCardSelectionLocked()) return;
+      const note = document.getElementById("missed-round-banner");
+      if (note) note.classList.remove("show");
+      const available = [];
+      for (let i = 1; i <= 150; i++) if (!selectedCards.includes(i)) available.push(i);
+      const canAdd = Math.min(howMany, MAX_CARDS - selectedCards.length, available.length);
+      for (let k = 0; k < canAdd; k++) {
+        const rIdx = Math.floor(Math.random() * available.length);
+        const pickedNum = available.splice(rIdx, 1)[0];
+        selectedCards.push(pickedNum);
+        ensureCardInitialized(pickedNum);
+      }
+      if (selectedCards.length > 0 && !countdownActive) startPickCountdown();
+      updatePreGameUI();
+    }
+
+    function triggerStartCountdown() {
+      if (isLive) return;
+      if (selectedCards.length === 0) pickRandomCards(1);
+      beginLiveBingoRound();
+    }
+
+    function beginLiveBingoRound() {
+      if (isLive) return;
+      const totalCost = currentStake * selectedCards.length;
+      if (currentBal < totalCost) { alert(`በቂ ባላንስ የለዎትም! የሚያስፈልገው: ${totalCost} ETB`); return; }
+      clearPickCountdownTimer();
+      applyBalanceDelta(-totalCost);
+      const roundShare = getRoundBreakdown(currentStake, MAX_PLAYERS_PER_ROUND);
+      adminCommissionTotal += roundShare.adminAmount;
+      isLive = true;
+      checkAllStep = 0;
+      calledNumbers = [];
       pool75 = Array.from({ length: 75 }, (_, i) => i + 1);
-      for (let i = pool75.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool75[i], pool75[j]] = [pool75[j], pool75[i]]; }
+      for (let i = pool75.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool75[i], pool75[j]] = [pool75[j], pool75[i]];
+      }
+      selectedCards.forEach(cNum => {
+        cardMatrices[cNum] = generateBingoCard(cNum);
+        const set = new Set();
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (cardMatrices[cNum][r][c] === "FREE") set.add(`${r}-${c}`);
+        markedByCard[cNum] = set;
+      });
       document.getElementById("pre-game-view").style.display = "none";
       document.getElementById("live-game-view").style.display = "block";
-      refreshTopHud();
       render75Board();
       renderCallStage();
       renderLiveCards();
-      if (drawTimer) clearInterval(drawTimer);
-      drawTimer = setInterval(drawNextBall, AUTO_DRAW_INTERVAL_MS);
+      refreshTopHud();
+      startAutoDraw();
+    }
+
+    function startAutoDraw() {
+      stopAutoDraw();
+      drawTimer = setInterval(() => {
+        if (!isLive) { stopAutoDraw(); return; }
+        drawNextNumber();
+      }, AUTO_DRAW_INTERVAL_MS);
+    }
+
+    function stopAutoDraw() {
+      if (drawTimer) { clearInterval(drawTimer); drawTimer = null; }
     }
 
     function render75Board() {
-      const grid = document.getElementById("board-75-grid");
+      const board = document.getElementById("board-75-grid");
+      const calledSet = new Set(calledNumbers);
       let html = "";
-      for (let n = 1; n <= 75; n++) html += `<div class="b75-cell ${calledNumbers.includes(n) ? "called" : ""}">${n}</div>`;
-      grid.innerHTML = html;
+      for (let n = 1; n <= 75; n++) html += `<div class="b75-cell ${calledSet.has(n) ? "called" : ""}">${n}</div>`;
+      board.innerHTML = html;
     }
 
     function renderCallStage() {
+      const recentBox = document.getElementById("recent-balls");
       const colEl = document.getElementById("current-ball-col");
       const numEl = document.getElementById("current-ball-num");
-      const recentEl = document.getElementById("recent-balls");
-      if (!calledNumbers.length) {
-        colEl.textContent = "-";
-        numEl.textContent = "--";
-        recentEl.innerHTML = "";
-        return;
-      }
-      const last = calledNumbers[calledNumbers.length - 1];
-      colEl.textContent = getColLetter(last);
-      numEl.textContent = last;
-      const prev = calledNumbers.slice(-5, -1).reverse();
-      recentEl.innerHTML = prev.map(b => `<div class="mini-ball"><span>${getColLetter(b)}</span><span>${b}</span></div>`).join("");
+      if (calledNumbers.length === 0) { colEl.textContent = "-"; numEl.textContent = "--"; recentBox.innerHTML = ""; return; }
+      const latest = calledNumbers[calledNumbers.length - 1];
+      colEl.textContent = getColLetter(latest);
+      numEl.textContent = latest;
+      const prevList = calledNumbers.slice(0, -1).slice(-4).reverse();
+      recentBox.innerHTML = prevList.map(b => `<div class="mini-ball"><span>${getColLetter(b)}</span><span>${b}</span></div>`).join("");
     }
 
     function renderLiveCards() {
       const box = document.getElementById("live-cards-showcase");
-      box.innerHTML = selectedCards.map(id => buildSingleCardHTML(id)).join("");
-    }
-
-    function autoMarkCalledNumber(num) {
-      selectedCards.forEach(cardId => {
-        const m = getOrCreateMatrix(cardId);
-        const marked = ensureMarkedSet(cardId);
-        for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 5; c++) { if (m[r][c] === num) marked.add(`${r}-${c}`); }
-        }
-      });
-    }
-
-    function hasWinningLine(cardId) {
-      const marked = ensureMarkedSet(cardId);
-      for (let r = 0; r < 5; r++) {
-        let ok = true;
-        for (let c = 0; c < 5; c++) { if (!marked.has(`${r}-${c}`)) { ok = false; break; } }
-        if (ok) return true;
-      }
-      for (let c = 0; c < 5; c++) {
-        let ok = true;
-        for (let r = 0; r < 5; r++) { if (!marked.has(`${r}-${c}`)) { ok = false; break; } }
-        if (ok) return true;
-      }
-      if ([0, 1, 2, 3, 4].every(i => marked.has(`${i}-${i}`))) return true;
-      if ([0, 1, 2, 3, 4].every(i => marked.has(`${i}-${4 - i}`))) return true;
-      return false;
+      box.innerHTML = selectedCards.map(cNum => `<div class="single-card-panel">${renderCardMiniTable(cNum, autoWinEnabled)}<div class="card-caption">Card #${cNum}</div></div>`).join("");
+      document.getElementById("check-all-btn").textContent = `Check All (${checkAllStep}/5)`;
     }
 
     function checkAllCardsAction() {
       if (!isLive) return;
-      checkAllStep = (checkAllStep % 5) + 1;
-      document.getElementById("check-all-btn").textContent = `Check All (${checkAllStep}/5)`;
-      calledNumbers.forEach(n => autoMarkCalledNumber(n));
+      checkAllStep = checkAllStep >= 5 ? 1 : checkAllStep + 1;
+      const calledSet = new Set(calledNumbers);
+      selectedCards.forEach(cNum => {
+        ensureCardInitialized(cNum);
+        const matrix = cardMatrices[cNum];
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (typeof matrix[r][c] === "number" && calledSet.has(matrix[r][c])) markedByCard[cNum].add(`${r}-${c}`);
+      });
       renderLiveCards();
-      if (autoWinEnabled) {
-        const winCard = selectedCards.find(id => hasWinningLine(id));
-        if (winCard) triggerWinModal(winCard);
-      }
+    }
+
+    function toggleAutoWin() {
+      autoWinEnabled = !autoWinEnabled;
+      const pill = document.getElementById("autowin-toggle");
+      const tag = document.getElementById("autowin-state");
+      pill.classList.toggle("off", !autoWinEnabled);
+      tag.textContent = autoWinEnabled ? "ON" : "OFF";
+      renderLiveCards();
+    }
+
+    function findWinningPattern(cardNum) {
+      ensureCardInitialized(cardNum);
+      const matrix = cardMatrices[cardNum];
+      const marks = markedByCard[cardNum];
+      const calledSet = new Set(calledNumbers);
+      const active = (r, c) => marks.has(`${r}-${c}`) || matrix[r][c] === "FREE" || (autoWinEnabled && typeof matrix[r][c] === "number" && calledSet.has(matrix[r][c]));
+      for (let r = 0; r < 5; r++) if ([0, 1, 2, 3, 4].every(c => active(r, c))) return new Set([0, 1, 2, 3, 4].map(c => `${r}-${c}`));
+      for (let c = 0; c < 5; c++) if ([0, 1, 2, 3, 4].every(r => active(r, c))) return new Set([0, 1, 2, 3, 4].map(r => `${r}-${c}`));
+      if ([0, 1, 2, 3, 4].every(i => active(i, i))) return new Set([0, 1, 2, 3, 4].map(i => `${i}-${i}`));
+      if ([0, 1, 2, 3, 4].every(i => active(i, 4 - i))) return new Set([0, 1, 2, 3, 4].map(i => `${i}-${4 - i}`));
+      return null;
     }
 
     function claimBingoAction() {
       if (!isLive) return;
-      calledNumbers.forEach(n => autoMarkCalledNumber(n));
-      renderLiveCards();
-      const winCard = selectedCards.find(id => hasWinningLine(id)) || selectedCards[0];
-      triggerWinModal(winCard);
+      for (const cNum of selectedCards) {
+        const winCells = findWinningPattern(cNum);
+        if (winCells) { finishRoundWithWinner(cNum, winCells); return; }
+      }
+      alert("ገና የተሟላ Bingo መስመር አልተሰራም — ቁጥሮች እየተጠሩ ናቸው!");
     }
 
-    function triggerWinModal(winningCardId) {
-      if (drawTimer) { clearInterval(drawTimer); drawTimer = null; }
-      isLive = false;
-      const roundInfo = getRoundBreakdown(currentStake, MAX_PLAYERS_PER_ROUND);
-      const payout = roundInfo.winAmount;
-      adminCommissionTotal += roundInfo.adminAmount;
-      applyBalanceDelta(payout);
+    function drawNextNumber() {
+      if (!isLive || pool75.length === 0) { if (isLive) enterIdleCardPicker(false); return; }
+      const nextBall = pool75.pop();
+      calledNumbers.push(nextBall);
+      speakCalledNumber(nextBall);
+      if (autoWinEnabled) {
+        selectedCards.forEach(cNum => {
+          ensureCardInitialized(cNum);
+          const matrix = cardMatrices[cNum];
+          for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (matrix[r][c] === nextBall) markedByCard[cNum].add(`${r}-${c}`);
+        });
+      }
+      render75Board();
+      renderCallStage();
+      renderLiveCards();
+      refreshTopHud();
+      if (autoWinEnabled) {
+        for (const cNum of selectedCards) {
+          const winCells = findWinningPattern(cNum);
+          if (winCells) { finishRoundWithWinner(cNum, winCells); return; }
+        }
+      }
+      if (pool75.length === 0) enterIdleCardPicker(false);
+    }
 
+    function finishRoundWithWinner(winningCardNum, winCells) {
+      stopAutoDraw();
+      clearPickCountdownTimer();
+      isLive = false;
+      const winAmt = computeWinForStake(currentStake, MAX_PLAYERS_PER_ROUND);
+      applyBalanceDelta(winAmt);
       const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username ? `@${tg.initDataUnsafe.user.username}` : "@Player";
       document.getElementById("win-player-label").textContent = uname;
-      document.getElementById("win-amount-label").textContent = `${payout} ETB paid`;
-      document.getElementById("win-detail-label").textContent = `1 winning card · Call ${calledNumbers.length}`;
-
-      const m = getOrCreateMatrix(winningCardId);
-      const marked = ensureMarkedSet(winningCardId);
-      const letters = ["B", "I", "N", "G", "O"];
-      let rowsHtml = "";
-      for (let r = 0; r < 5; r++) {
-        let tds = "";
-        for (let c = 0; c < 5; c++) {
-          const val = m[r][c];
-          const isFree = val === 0;
-          const isHit = marked.has(`${r}-${c}`);
-          tds += `<td class="${isHit ? "win-hit" : ""}">${isFree ? "FREE" : val}</td>`;
-        }
-        rowsHtml += `<tr>${tds}</tr>`;
-      }
-      document.getElementById("win-card-render").innerHTML = `
-        <div class="bingo-head-row">${letters.map(l => `<div class="b-letter">${l}</div>`).join("")}</div>
-        <table class="bingo-table">${rowsHtml}</table>
-        <div class="card-caption">Card #${winningCardId}</div>
-      `;
+      document.getElementById("win-amount-label").textContent = `${winAmt} ETB paid`;
+      document.getElementById("win-detail-label").textContent = `1 winning card (#${winningCardNum}) · Call ${calledNumbers.length}`;
+      document.getElementById("win-card-render").innerHTML = renderCardMiniTable(winningCardNum, true, winCells);
       document.getElementById("win-modal").classList.add("show");
     }
 
@@ -5586,72 +5642,15 @@
       enterIdleCardPicker(false);
     }
 
-    function drawNextBall() {
-      if (!isLive || !pool75.length) {
-        if (drawTimer) { clearInterval(drawTimer); drawTimer = null; }
-        isLive = false;
-        return;
-      }
-      const ball = pool75.pop();
-      calledNumbers.push(ball);
-      if (autoWinEnabled) autoMarkCalledNumber(ball);
-      refreshTopHud();
-      render75Board();
-      renderCallStage();
-      renderLiveCards();
-      speakCalledNumber(ball);
-      if (autoWinEnabled) {
-        const winCard = selectedCards.find(id => hasWinningLine(id));
-        if (winCard) triggerWinModal(winCard);
-      }
-    }
-
-    function toggleMark(cardId, r, c, val) {
-      if (!isLive) return;
-      if (!calledNumbers.includes(val)) { alert(`${val} ገና አልተጠራም!`); return; }
-      const marked = ensureMarkedSet(cardId);
-      const key = `${r}-${c}`;
-      if (marked.has(key)) marked.delete(key);
-      else marked.add(key);
-      renderLiveCards();
-      if (hasWinningLine(cardId)) triggerWinModal(cardId);
-    }
-
-    function toggleAutoWin() {
-      autoWinEnabled = !autoWinEnabled;
-      const pill = document.getElementById("autowin-toggle");
-      const tag = document.getElementById("autowin-state");
-      if (autoWinEnabled) {
-        pill.classList.remove("off");
-        tag.textContent = "ON";
-        calledNumbers.forEach(n => autoMarkCalledNumber(n));
-        renderLiveCards();
-        const winCard = selectedCards.find(id => hasWinningLine(id));
-        if (winCard) triggerWinModal(winCard);
-      } else {
-        pill.classList.add("off");
-        tag.textContent = "OFF";
-      }
-    }
-
-    if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = () => {};
-    }
-
-    refreshTopHud();
-    syncSoundUI();
-    render150Grid();
-    updatePreTimerBadge();
     renderStakeButtons();
-    syncBalanceFromServer();
-
+    syncSoundUI();
+    refreshTopHud();
     if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
-      if (registeredAccounts.telebirr && !registeredAccounts.cbe) walletProvider = "Telebirr";
-      else if (registeredAccounts.cbe && !registeredAccounts.telebirr) walletProvider = "CBE";
       showScreen("screen-lobby");
     } else {
       showScreen("screen-register");
     }
+    syncBalanceFromServer();
   </script>
 </body>
 </html>
