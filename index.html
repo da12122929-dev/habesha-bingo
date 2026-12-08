@@ -1299,9 +1299,11 @@
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
     const WINNER_PAYOUT_SHARE = 0.8;
+    const MIN_PLAYERS_TO_START = 2;
     const STAKES_LIST = [10, 20, 50, 100];
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
     const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v6";
+    const STORAGE_KEY_LIVE_SESSION = "habesha_games_live_session_v1";
 
     const RECEIVER_INFO = {
       name: "Daniel Gebreslase",
@@ -1386,6 +1388,7 @@
     savePersistedBalance(currentBal);
 
     let currentStake = 10;
+    let reservedStakeAmount = 0;
     let serverPlayersByStake = {};
     let serverBingoPlayersCount = null;
     let serverSimultaneousWinnersCount = null;
@@ -1404,6 +1407,7 @@
     let pool75 = [];
     let pickCountdownSec = PICK_COUNTDOWN_SEC;
     let countdownActive = false;
+    let waitingForSecondPlayer = false;
     let pickCountdownTimer = null;
     let drawTimer = null;
     let isLive = false;
@@ -1411,6 +1415,118 @@
     let soundEnabled = true;
     let checkAllStep = 0;
     let audioCtx = null;
+
+    function getDisplayedBalance() {
+      return Math.max(0, Number(currentBal) - (isLive ? 0 : Number(reservedStakeAmount)));
+    }
+
+    function saveLiveGameSession() {
+      try {
+        if (!isLive || !selectedCards.length) {
+          localStorage.removeItem(STORAGE_KEY_LIVE_SESSION);
+          return;
+        }
+        const markedObj = {};
+        for (const cNum of selectedCards) {
+          markedObj[String(cNum)] = Array.from(markedByCard[cNum] || ["FREE"]);
+        }
+        const payload = {
+          stake: currentStake,
+          selectedCards: selectedCards.slice(),
+          cardMatrices: cardMatrices,
+          markedByCard: markedObj,
+          calledNumbers: calledNumbers.slice(),
+          pool75: pool75.slice(),
+          autoWinEnabled: autoWinEnabled,
+          soundEnabled: soundEnabled,
+          checkAllStep: checkAllStep,
+          savedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY_LIVE_SESSION, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function clearLiveGameSession() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_LIVE_SESSION);
+      } catch (e) {}
+    }
+
+    function restoreLiveGameSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LIVE_SESSION);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.selectedCards) || !data.selectedCards.length) {
+          clearLiveGameSession();
+          return false;
+        }
+        const st = Number(data.stake);
+        if (STAKES_LIST.includes(st)) {
+          currentStake = st;
+        }
+        reservedStakeAmount = 0;
+        waitingForSecondPlayer = false;
+        selectedCards = data.selectedCards.slice(0, MAX_CARDS);
+        cardMatrices = {};
+        markedByCard = {};
+        for (const cNum of selectedCards) {
+          cardMatrices[cNum] = (data.cardMatrices && data.cardMatrices[String(cNum)]) || buildMatrix(cNum);
+          const mArr = (data.markedByCard && data.markedByCard[String(cNum)]) || ["FREE"];
+          markedByCard[cNum] = new Set(mArr);
+        }
+        calledNumbers = Array.isArray(data.calledNumbers) ? data.calledNumbers.slice() : [];
+        if (Array.isArray(data.pool75) && data.pool75.length > 0) {
+          pool75 = data.pool75.slice();
+        } else {
+          const calledSet = new Set(calledNumbers);
+          pool75 = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !calledSet.has(n));
+        }
+        autoWinEnabled = typeof data.autoWinEnabled === "boolean" ? data.autoWinEnabled : true;
+        soundEnabled = typeof data.soundEnabled === "boolean" ? data.soundEnabled : true;
+        checkAllStep = Number(data.checkAllStep) || 0;
+
+        stopBingoTimers();
+        isLive = true;
+
+        const pill = document.getElementById("autowin-toggle");
+        const tag = document.getElementById("autowin-state");
+        if (pill && tag) {
+          pill.classList.toggle("off", !autoWinEnabled);
+          tag.textContent = autoWinEnabled ? "ON" : "OFF";
+        }
+        document.getElementById("check-all-btn").textContent = `Check All (${Math.max(1, checkAllStep)}/5)`;
+
+        showScreen("screen-bingo");
+        document.getElementById("missed-round-banner").classList.remove("show");
+        document.getElementById("pre-game-view").style.display = "none";
+        document.getElementById("live-game-view").style.display = "block";
+        document.getElementById("pre-status").textContent = "Playing";
+
+        refreshTopHud();
+        render75Board();
+        renderCallStage();
+        renderLiveCards();
+
+        if (autoWinEnabled) {
+          const winners = findAllWinningCards();
+          if (winners.length > 0) {
+            triggerWinnerModal(winners);
+            return true;
+          }
+        }
+
+        drawTimer = setInterval(() => {
+          if (!isLive) return;
+          callNextBall();
+        }, AUTO_DRAW_INTERVAL_MS);
+
+        return true;
+      } catch (e) {
+        clearLiveGameSession();
+        return false;
+      }
+    }
 
     function getPlayersCountForStake(stake) {
       if (typeof serverPlayersByStake[stake] === "number" && !isNaN(serverPlayersByStake[stake])) {
@@ -1437,6 +1553,19 @@
 
     function getActiveBingoPlayersCount() {
       return getPlayersCountForStake(currentStake);
+    }
+
+    function hasEnoughPlayersToStart(stake = currentStake) {
+      return getPlayersCountForStake(stake) >= MIN_PLAYERS_TO_START;
+    }
+
+    function getPotEntriesCountForStake(stake) {
+      if (stake === currentStake && selectedCards.length > 0) {
+        const playersInRoom = getPlayersCountForStake(stake);
+        const otherPlayers = Math.max(0, playersInRoom - 1);
+        return selectedCards.length + otherPlayers;
+      }
+      return getPlayersCountForStake(stake);
     }
 
     function getTotalAllStakesPlayersCount() {
@@ -1481,6 +1610,9 @@
             }
           }
           refreshTopHud();
+          if (waitingForSecondPlayer && !countdownActive && !isLive && selectedCards.length > 0 && hasEnoughPlayersToStart(currentStake)) {
+            startCountdownNow();
+          }
         }
       } catch (e) {}
     }
@@ -1628,7 +1760,7 @@
 
       switchWalletTab(mode);
       selectWalletProvider(walletProvider);
-      document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
+      document.getElementById("wallet-modal-bal").textContent = `${Math.round(getDisplayedBalance())} ETB`;
       document.getElementById("wallet-modal").classList.add("show");
       syncBalanceFromServer();
     }
@@ -1826,13 +1958,14 @@
       document.getElementById("wallet-msg").classList.remove("show");
       const amount = Math.round(parseFloat(document.getElementById("wallet-amount").value || "0"));
       const account = (document.getElementById("wallet-account").value || "").trim();
+      const availBal = getDisplayedBalance();
 
       if (isNaN(amount) || amount < MIN_WITHDRAW_ETB) {
         showWalletFeedback(`⚠️ ዝቅተኛው የማውጣት መጠን ${MIN_WITHDRAW_ETB} ETB ነው።`, true);
         return;
       }
-      if (amount > currentBal) {
-        showWalletFeedback(`❌ በቂ ባላንስ የለዎትም። የሚያስፈልገው: ${amount} ETB (ባላንስዎ: ${Math.round(currentBal)} ETB)`, true);
+      if (amount > availBal) {
+        showWalletFeedback(`❌ በቂ ባላንስ የለዎትም። የሚያስፈልገው: ${amount} ETB (ባላንስዎ: ${Math.round(availBal)} ETB)`, true);
         return;
       }
       if (account.length < 5) {
@@ -1863,8 +1996,9 @@
       const { method, account, amount } = pendingWithdraw;
       pendingWithdraw = null;
       document.getElementById("wd-confirm-box").classList.remove("show");
+      const availBal = getDisplayedBalance();
 
-      if (amount > currentBal) {
+      if (amount > availBal) {
         showWalletFeedback(`❌ በቂ ባላንስ የለዎትም። የሚያስፈልገው: ${amount} ETB`, true);
         return;
       }
@@ -1891,7 +2025,7 @@
           } else {
             setBalance(currentBal - amount);
           }
-          document.getElementById("wallet-modal-bal").textContent = `${Math.round(currentBal)} ETB`;
+          document.getElementById("wallet-modal-bal").textContent = `${Math.round(getDisplayedBalance())} ETB`;
           showWalletFeedback(
             `⏳ የማውጣት ጥያቄዎ (#${data.withdrawal_id}) በ ${amount} ETB ወደ Admin ተልኳል።\n` +
             `ሲጸድቅ ወደ ${method} (${account}) ይላክልዎታል።`
@@ -1916,12 +2050,14 @@
 
     function getRoundBreakdown(stake, playersCount = getPlayersCountForStake(stake), winnersCount = 1) {
       const safePlayers = Math.max(0, Math.round(playersCount || 0));
-      const grossPot = stake * safePlayers;
+      const entriesCount = getPotEntriesCountForStake(stake);
+      const grossPot = stake * entriesCount;
       const winAmount = Math.round(grossPot * WINNER_PAYOUT_SHARE);
       const safeWinners = Math.max(1, Math.round(winnersCount || 1));
       const sharePerWinner = Math.floor(winAmount / safeWinners);
       return {
         players: safePlayers,
+        entries: entriesCount,
         grossPool: grossPot,
         totalPool: winAmount,
         winAmount: winAmount,
@@ -2033,22 +2169,24 @@
       if (soundEnabled) {
         playCallTone(25);
       }
+      saveLiveGameSession();
     }
 
     function refreshTopHud() {
       const playersCount = getActiveBingoPlayersCount();
       const totalPlayersAllRooms = getTotalAllStakesPlayersCount();
       const winAmt = computeWinForStake(currentStake, playersCount);
+      const shownBal = Math.round(getDisplayedBalance());
       const playersCountEl = document.getElementById("bingo-players-count");
       if (playersCountEl) playersCountEl.textContent = String(totalPlayersAllRooms);
-      document.getElementById("lobby-bal").textContent = `${Math.round(currentBal)} ETB`;
-      document.getElementById("stake-bal").textContent = `${Math.round(currentBal)} ETB`;
-      document.getElementById("top-bal").textContent = `${Math.round(currentBal)}`;
+      document.getElementById("lobby-bal").textContent = `${shownBal} ETB`;
+      document.getElementById("stake-bal").textContent = `${shownBal} ETB`;
+      document.getElementById("top-bal").textContent = `${shownBal}`;
       document.getElementById("top-stake").textContent = `${currentStake}`;
       document.getElementById("top-win").textContent = `${winAmt} ETB`;
       document.getElementById("top-count").textContent = `${calledNumbers.length}/75`;
       const wBal = document.getElementById("wallet-modal-bal");
-      if (wBal) wBal.textContent = `${Math.round(currentBal)} ETB`;
+      if (wBal) wBal.textContent = `${shownBal} ETB`;
       renderStakeButtons();
     }
 
@@ -2081,6 +2219,7 @@
           render75Board();
           renderCallStage();
           renderLiveCards();
+          saveLiveGameSession();
         } else {
           document.getElementById("live-game-view").style.display = "none";
           document.getElementById("pre-game-view").style.display = "block";
@@ -2118,6 +2257,16 @@
       if (stakeChanged && selectedCards.length > 0 && !countdownActive) {
         enterIdleCardPicker(false);
         return;
+      }
+
+      if (stakeChanged && selectedCards.length > 0 && countdownActive) {
+        const needed = currentStake * selectedCards.length;
+        if (currentBal < needed) {
+          enterIdleCardPicker(false);
+          return;
+        }
+        reservedStakeAmount = needed;
+        refreshTopHud();
       }
 
       document.getElementById("live-game-view").style.display = "none";
@@ -2175,9 +2324,16 @@
     function addSingleCardIfAllowed(num) {
       if (selectedCards.includes(num)) return true;
       if (selectedCards.length >= MAX_CARDS) return false;
+      const nextCount = selectedCards.length + 1;
+      const nextCost = currentStake * nextCount;
+      if (currentBal < nextCost) {
+        alert(`⚠️ ለ ${nextCount} ካርድ (${nextCost} ETB) በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — እባክዎ Deposit ያድርጉ።`);
+        return false;
+      }
       selectedCards.push(num);
       cardMatrices[num] = buildMatrix(num);
       markedByCard[num] = new Set(["FREE"]);
+      reservedStakeAmount = currentStake * selectedCards.length;
       return true;
     }
 
@@ -2187,6 +2343,7 @@
       selectedCards.splice(idx, 1);
       delete cardMatrices[num];
       delete markedByCard[num];
+      reservedStakeAmount = currentStake * selectedCards.length;
     }
 
     function onCardGridClick(num) {
@@ -2205,7 +2362,9 @@
         return;
       }
       if (!addSingleCardIfAllowed(num)) {
-        alert("በአንድ ዙር እስከ 3 ካርዶች ብቻ መያዝ ይቻላል!");
+        if (selectedCards.length >= MAX_CARDS) {
+          alert("በአንድ ዙር እስከ 3 ካርዶች ብቻ መያዝ ይቻላል!");
+        }
         return;
       }
       document.getElementById("missed-round-banner").classList.remove("show");
@@ -2230,7 +2389,9 @@
         guard += 1;
         const r = Math.floor(Math.random() * TOTAL_CARDS_COUNT) + 1;
         if (!selectedCards.includes(r)) {
-          addSingleCardIfAllowed(r);
+          if (!addSingleCardIfAllowed(r)) {
+            break;
+          }
           added += 1;
         }
       }
@@ -2279,7 +2440,7 @@
       if (!selectedCards.length) {
         summary.textContent = `ካርዶች (0/${MAX_CARDS}): የለም`;
         startBtn.classList.remove("ready");
-        statusEl.textContent = countdownActive ? "45s (Can Add)" : "Waiting for card...";
+        statusEl.textContent = countdownActive ? "45s (Can Add)" : (waitingForSecondPlayer ? "Waiting 2nd player..." : "Waiting for card...");
         box.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards (1-200) and press START!</div>`;
         return;
       }
@@ -2287,9 +2448,13 @@
       summary.textContent = `ካርዶች (${selectedCards.length}/${MAX_CARDS}): ` + selectedCards.map(c => `#${c}`).join(", ");
       startBtn.classList.add("ready");
       const canAddMore = selectedCards.length < MAX_CARDS;
-      statusEl.textContent = countdownActive
-        ? (canAddMore ? "45s (Can Add)" : "45s (3/3)")
-        : (canAddMore ? "Can Change (+Add)" : "3/3 (Can Change)");
+      if (countdownActive) {
+        statusEl.textContent = canAddMore ? "45s (Can Add)" : "45s (3/3)";
+      } else if (waitingForSecondPlayer) {
+        statusEl.textContent = "Waiting 2nd player...";
+      } else {
+        statusEl.textContent = canAddMore ? "Can Change (+Add)" : "3/3 (Can Change)";
+      }
       const lastCard = selectedCards[selectedCards.length - 1];
       box.innerHTML = createBingoTableHTML(lastCard);
     }
@@ -2386,6 +2551,7 @@
         }
       }
 
+      saveLiveGameSession();
       refreshTopHud();
       render75Board();
       renderCallStage();
@@ -2404,6 +2570,12 @@
         enterIdleCardPicker(true);
         return;
       }
+      if (!hasEnoughPlayersToStart(currentStake)) {
+        waitingForSecondPlayer = true;
+        countdownActive = false;
+        updatePreGameUI();
+        return;
+      }
       const totalStakeCost = currentStake * selectedCards.length;
       if (currentBal < totalStakeCost) {
         alert(`⚠️ ለ ${selectedCards.length} ካርድ (እያንዳንዳቸው ${currentStake} ETB = ${totalStakeCost} ETB) በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — እባክዎ Deposit ያድርጉ።`);
@@ -2411,6 +2583,8 @@
         return;
       }
 
+      waitingForSecondPlayer = false;
+      reservedStakeAmount = 0;
       applyBalanceDelta(-totalStakeCost);
       stopBingoTimers();
       isLive = true;
@@ -2425,6 +2599,7 @@
       document.getElementById("live-game-view").style.display = "block";
       document.getElementById("pre-status").textContent = "Playing";
 
+      saveLiveGameSession();
       refreshTopHud();
       render75Board();
       renderCallStage();
@@ -2437,9 +2612,12 @@
       }, AUTO_DRAW_INTERVAL_MS);
     }
 
-    function triggerStartCountdown() {
-      if (!selectedCards.length) {
-        alert("መጀመሪያ 1፣ 2 ወይም 3 ካርዶች ይምረጡ (ወይም x1 / x2 ይጫኑ) — ቆጠራው የሚጀምረው ካርድ ተይዞ START ሲባል ነው!");
+    function startCountdownNow() {
+      if (!selectedCards.length) return;
+      if (!hasEnoughPlayersToStart(currentStake)) {
+        waitingForSecondPlayer = true;
+        countdownActive = false;
+        updatePreGameUI();
         return;
       }
       const totalStakeCost = currentStake * selectedCards.length;
@@ -2449,10 +2627,13 @@
       }
       if (countdownActive) return;
 
+      waitingForSecondPlayer = false;
+      reservedStakeAmount = totalStakeCost;
       stopBingoTimers();
       countdownActive = true;
       pickCountdownSec = PICK_COUNTDOWN_SEC;
       document.getElementById("missed-round-banner").classList.remove("show");
+      refreshTopHud();
       updatePreGameUI();
 
       pickCountdownTimer = setInterval(() => {
@@ -2470,9 +2651,34 @@
       }, 1000);
     }
 
+    function triggerStartCountdown() {
+      if (!selectedCards.length) {
+        alert("መጀመሪያ 1፣ 2 ወይም 3 ካርዶች ይምረጡ (ወይም x1 / x2 ይጫኑ) — ቆጠራው የሚጀምረው ካርድ ተይዞ START ሲባል ነው!");
+        return;
+      }
+      const totalStakeCost = currentStake * selectedCards.length;
+      if (currentBal < totalStakeCost) {
+        alert(`⚠️ ለ ${selectedCards.length} ካርድ (${totalStakeCost} ETB) በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — "+" ወይም 💳 Wallet ተጭነው Deposit ያድርጉ።`);
+        return;
+      }
+      if (!hasEnoughPlayersToStart(currentStake)) {
+        waitingForSecondPlayer = true;
+        countdownActive = false;
+        pickCountdownSec = PICK_COUNTDOWN_SEC;
+        refreshTopHud();
+        updatePreGameUI();
+        alert("⏳ አንድ ሰው ብቻውን ጨዋታ መጀመር አይችልም! ቢያንስ 2 ተጫዋቾች ገብተው ቁጥር ሲመርጡ 45 ሰከንድ መቁጠር ይጀምራል።");
+        return;
+      }
+      startCountdownNow();
+    }
+
     function enterIdleCardPicker(missedPreviousRound = false) {
       stopBingoTimers();
       isLive = false;
+      waitingForSecondPlayer = false;
+      reservedStakeAmount = 0;
+      clearLiveGameSession();
       countdownActive = false;
       pickCountdownSec = PICK_COUNTDOWN_SEC;
       selectedCards = [];
@@ -2496,11 +2702,13 @@
       const tag = document.getElementById("autowin-state");
       pill.classList.toggle("off", !autoWinEnabled);
       tag.textContent = autoWinEnabled ? "ON" : "OFF";
+      saveLiveGameSession();
     }
 
     function checkAllCardsAction() {
       checkAllStep = (checkAllStep % 5) + 1;
       document.getElementById("check-all-btn").textContent = `Check All (${checkAllStep}/5)`;
+      saveLiveGameSession();
       const summary = selectedCards.map(cNum => {
         const winCells = getWinningLineCells(cNum);
         const marked = markedByCard[cNum] || new Set(["FREE"]);
@@ -2521,6 +2729,9 @@
     function triggerWinnerModal(winnersInput) {
       stopBingoTimers();
       isLive = false;
+      waitingForSecondPlayer = false;
+      reservedStakeAmount = 0;
+      clearLiveGameSession();
       const winnersList = Array.isArray(winnersInput)
         ? winnersInput
         : [{ cardNum: winnersInput, winCells: getWinningLineCells(winnersInput) }];
@@ -2567,16 +2778,25 @@
       }
     }
 
+    window.addEventListener("beforeunload", () => {
+      if (isLive) {
+        saveLiveGameSession();
+      }
+    });
+
     syncSoundUI();
     refreshTopHud();
     updatePreGameUI();
     syncBalanceFromServer();
     syncBingoRoomState();
 
-    if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
-      showScreen("screen-lobby");
-    } else {
-      showScreen("screen-register");
+    const restoredLive = restoreLiveGameSession();
+    if (!restoredLive) {
+      if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
+        showScreen("screen-lobby");
+      } else {
+        showScreen("screen-register");
+      }
     }
   </script>
 </body>
