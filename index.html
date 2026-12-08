@@ -1298,6 +1298,7 @@
     const AUTO_DRAW_INTERVAL_MS = 2200;
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
+    const WINNER_PAYOUT_SHARE = 0.8;
     const STAKES_LIST = [10, 20, 50, 100];
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
     const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v6";
@@ -1915,13 +1916,15 @@
 
     function getRoundBreakdown(stake, playersCount = getPlayersCountForStake(stake), winnersCount = 1) {
       const safePlayers = Math.max(0, Math.round(playersCount || 0));
-      const totalPot = stake * safePlayers;
+      const grossPot = stake * safePlayers;
+      const winAmount = Math.round(grossPot * WINNER_PAYOUT_SHARE);
       const safeWinners = Math.max(1, Math.round(winnersCount || 1));
-      const sharePerWinner = Math.floor(totalPot / safeWinners);
+      const sharePerWinner = Math.floor(winAmount / safeWinners);
       return {
         players: safePlayers,
-        totalPool: totalPot,
-        winAmount: totalPot,
+        grossPool: grossPot,
+        totalPool: winAmount,
+        winAmount: winAmount,
         winnersCount: safeWinners,
         sharePerWinner: sharePerWinner
       };
