@@ -2965,7 +2965,7 @@
     const ADMIN_SHARE = 0.20;
     const INITIAL_DEMO_BALANCE = 150;
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
-    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v6";
+    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v7";
 
     const RECEIVER_INFO = {
       name: "Daniel Gebreslase",
@@ -3014,13 +3014,13 @@
       const qBalRaw = params.get("bal");
       if (qBalRaw !== null && qBalRaw.trim() !== "") {
         const qBal = parseFloat(qBalRaw);
-        if (!isNaN(qBal) && qBal >= 0) {
+        if (!isNaN(qBal) && qBal > 0) {
           savePersistedBalance(qBal);
           return qBal;
         }
       }
       const saved = readSavedBalanceFromStorage();
-      if (saved !== null) {
+      if (saved !== null && saved > 0) {
         return saved;
       }
       return INITIAL_DEMO_BALANCE;
@@ -3114,6 +3114,7 @@
     let kenoViewTab = "board";
     let kenoBetslip = [];
     let nextKenoSlipId = 1;
+    let kenoDrawAnimTimer = null;
 
     /* Spribe-style Aviator state (Min 5 ETB, No automatic win without Cash Out) */
     let avLoopTimer = null;
@@ -3151,7 +3152,7 @@
       try {
         const res = await fetch(`${PAYMENT_SERVER_URL}/api/balance/${uid}`);
         const data = await res.json();
-        if (data && data.ok && typeof data.balance === "number") {
+        if (data && data.ok && typeof data.balance === "number" && data.balance > 0) {
           setBalance(data.balance);
         }
       } catch (e) {}
@@ -3167,7 +3168,7 @@
           body: JSON.stringify({ user_id: uid, delta: delta })
         });
         const data = await res.json();
-        if (data && data.ok && typeof data.balance === "number") {
+        if (data && data.ok && typeof data.balance === "number" && data.balance > 0) {
           setBalance(data.balance);
         }
       } catch (e) {}
@@ -4655,6 +4656,10 @@
     }
 
     function resetKeno() {
+      if (kenoDrawAnimTimer) {
+        clearInterval(kenoDrawAnimTimer);
+        kenoDrawAnimTimer = null;
+      }
       kenoPicked.clear();
       kenoDrawn.clear();
       renderKenoUI();
@@ -4707,6 +4712,11 @@
     }
 
     function runKenoDrawForSlips(slipsToPlay) {
+      if (kenoDrawAnimTimer) {
+        clearInterval(kenoDrawAnimTimer);
+        kenoDrawAnimTimer = null;
+      }
+
       const normalizedSlips = slipsToPlay.map(s => ({
         ...s,
         stake: clampKenoStake(s.stake)
@@ -4723,39 +4733,56 @@
       kenoDrawCounter += 1;
 
       const pool = Array.from({ length: 80 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const target20 = pool.slice(0, 20);
       kenoDrawn.clear();
-      const drawnArr = [];
-      for (let i = 0; i < 20; i++) {
-        const idx = Math.floor(Math.random() * pool.length);
-        const num = pool.splice(idx, 1)[0];
-        kenoDrawn.add(num);
-        drawnArr.push(num);
-      }
-      kenoLastBalls = drawnArr;
-
-      let totalWon = 0;
-      const slipSummaries = normalizedSlips.map(item => {
-        const hits = item.numbers.filter(n => kenoDrawn.has(n)).length;
-        const mult = getKenoMultiplier(item.numbers.length, hits);
-        const won = Number((item.stake * mult).toFixed(2));
-        totalWon = Number((totalWon + won).toFixed(2));
-        return `[${item.numbers.join(",")}] → ${hits}/${item.numbers.length} hits (${mult}x) = +${won.toFixed(2)} ETB`;
-      });
-
-      if (totalWon > 0) {
-        applyBalanceDelta(totalWon);
-      }
-
-      const net = Number((totalWon - totalStake).toFixed(2));
-      document.getElementById("keno-status").textContent =
-        `🎯 DRAW #${kenoDrawCounter}: ${slipSummaries.join(" | ")} · አጠቃላይ ሽልማት: ${totalWon.toFixed(2)} ETB (Net: ${net >= 0 ? "+" : ""}${net.toFixed(2)} ETB)`;
+      kenoLastBalls = [];
 
       kenoViewTab = "board";
       document.getElementById("kn-tab-board").classList.add("active");
       document.getElementById("kn-tab-slip").classList.remove("active");
       document.getElementById("kn-board-view").style.display = "block";
       document.getElementById("kn-slip-view").style.display = "none";
+      document.getElementById("keno-status").textContent =
+        `🎲 DRAW #${kenoDrawCounter} እየወጣ ነው...`;
       renderKenoUI();
+
+      let stepIdx = 0;
+      kenoDrawAnimTimer = setInterval(() => {
+        if (stepIdx >= target20.length) {
+          clearInterval(kenoDrawAnimTimer);
+          kenoDrawAnimTimer = null;
+
+          let totalWon = 0;
+          const slipSummaries = normalizedSlips.map(item => {
+            const hits = item.numbers.filter(n => kenoDrawn.has(n)).length;
+            const mult = getKenoMultiplier(item.numbers.length, hits);
+            const won = Number((item.stake * mult).toFixed(2));
+            totalWon = Number((totalWon + won).toFixed(2));
+            return `[${item.numbers.join(",")}] → ${hits}/${item.numbers.length} hits (${mult}x) = +${won.toFixed(2)} ETB`;
+          });
+
+          if (totalWon > 0) {
+            applyBalanceDelta(totalWon);
+          }
+
+          const net = Number((totalWon - totalStake).toFixed(2));
+          document.getElementById("keno-status").textContent =
+            `🎯 DRAW #${kenoDrawCounter}: ${slipSummaries.join(" | ")} · አጠቃላይ ሽልማት: ${totalWon.toFixed(2)} ETB (Net: ${net >= 0 ? "+" : ""}${net.toFixed(2)} ETB)`;
+          renderKenoUI();
+          return;
+        }
+
+        const ball = target20[stepIdx];
+        kenoDrawn.add(ball);
+        kenoLastBalls.push(ball);
+        stepIdx += 1;
+        renderKenoUI();
+      }, 110);
     }
 
     function playKenoSelectionNow() {
