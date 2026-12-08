@@ -185,7 +185,15 @@
       color: #b8c0d4;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 0 4px;
+    }
+    .live-players-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #e2e8f0;
     }
     .bingo-enter-btn {
       width: 100%;
@@ -983,20 +991,15 @@
                 </linearGradient>
               </defs>
 
-              <!-- Outer gradient background -->
               <rect width="400" height="400" fill="url(#bgOuterGrad)" />
-
-              <!-- Inner rounded card -->
               <rect x="34" y="34" width="332" height="332" rx="44" fill="url(#innerPanelGrad)" stroke="#ffffff" stroke-opacity="0.72" stroke-width="5" />
               <rect x="40" y="40" width="320" height="320" rx="40" fill="none" stroke="#1e293b" stroke-opacity="0.25" stroke-width="2" />
 
-              <!-- Top Blue "B" Bingo Ball -->
               <circle cx="200" cy="116" r="46" fill="#ffffff" />
               <circle cx="200" cy="116" r="41" fill="url(#blueBallGrad)" stroke="#1e293b" stroke-width="2.5" />
               <circle cx="200" cy="116" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
               <text x="200" y="123" text-anchor="middle" font-size="21" font-weight="900" fill="#1e3a8a">B</text>
 
-              <!-- Bottom Pink Star Bingo Ball -->
               <circle cx="200" cy="282" r="48" fill="#ffffff" />
               <circle cx="200" cy="282" r="43" fill="url(#pinkBallGrad)" stroke="#1e293b" stroke-width="2.5" />
               <circle cx="200" cy="282" r="21" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
@@ -1007,7 +1010,6 @@
                 stroke-width="1.2"
               />
 
-              <!-- Left Star -->
               <g transform="translate(96, 114) rotate(-14)">
                 <polygon
                   points="0,-28 8.5,-9.5 29,-6.8 14,7.6 17.8,28 0,18 -17.8,28 -14,7.6 -29,-6.8 -8.5,-9.5"
@@ -1018,7 +1020,6 @@
                 />
               </g>
 
-              <!-- Right Star -->
               <g transform="translate(304, 114) rotate(14)">
                 <polygon
                   points="0,-28 8.5,-9.5 29,-6.8 14,7.6 17.8,28 0,18 -17.8,28 -14,7.6 -29,-6.8 -8.5,-9.5"
@@ -1029,7 +1030,6 @@
                 />
               </g>
 
-              <!-- Center BINGO Banner Text -->
               <text
                 x="200"
                 y="224"
@@ -1065,7 +1065,10 @@
               >BINGO</text>
             </svg>
           </div>
-          <div class="meta"><span>👤 24</span><span>Bingo</span></div>
+          <div class="meta">
+            <span class="live-players-badge">👤 <span id="bingo-players-count">0</span></span>
+            <span>Bingo</span>
+          </div>
         </div>
         <button class="bingo-enter-btn" type="button" onclick="openBingoStakes()">▶ ወደ Bingo ጨዋታ ግባ</button>
       </div>
@@ -1103,7 +1106,7 @@
           <span class="ico">🪙</span><span class="val" id="top-stake">10</span>
         </div>
         <div class="top-cell">
-          <span class="ico">🏆</span><span class="val" id="top-win">240 ETB</span>
+          <span class="ico">🏆</span><span class="val" id="top-win">0 ETB</span>
         </div>
         <div class="top-cell">
           <span class="ico">✓</span><span class="val" id="top-count">0/75</span>
@@ -1278,7 +1281,7 @@
     <div class="win-card-box">
       <div style="font-size:28px;">🏆</div>
       <h2 id="win-player-label">@Player</h2>
-      <div class="amt" id="win-amount-label">240 ETB paid</div>
+      <div class="amt" id="win-amount-label">0 ETB paid</div>
       <small id="win-detail-label">1 winning card · Call 12</small>
       <div class="win-inner-card" id="win-card-render"></div>
       <button class="play-again-btn" type="button" onclick="closeWinModal()">Play Again</button>
@@ -1291,7 +1294,6 @@
     const AUTO_DRAW_INTERVAL_MS = 2200;
     const MIN_DEPOSIT_ETB = 20;
     const MIN_WITHDRAW_ETB = 50;
-    const MAX_PLAYERS_PER_ROUND = 30;
     const WINNER_SHARE = 0.80;
     const ADMIN_SHARE = 0.20;
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
@@ -1368,6 +1370,7 @@
 
     let adminCommissionTotal = 0;
     let currentStake = 10;
+    let serverBingoPlayersCount = null;
 
     let regMode = "telebirr";
     let registeredAccounts = loadRegisteredAccounts();
@@ -1390,6 +1393,32 @@
     let soundEnabled = true;
     let checkAllStep = 0;
     let audioCtx = null;
+
+    function getActiveBingoPlayersCount() {
+      if (typeof serverBingoPlayersCount === "number" && !isNaN(serverBingoPlayersCount) && serverBingoPlayersCount >= 0) {
+        return Math.max(0, Math.round(serverBingoPlayersCount));
+      }
+      const qPlayers = parseInt(params.get("players") || "", 10);
+      if (!isNaN(qPlayers) && qPlayers >= 0) {
+        return qPlayers;
+      }
+      if (isLive || selectedCards.length > 0) {
+        return 1;
+      }
+      return 0;
+    }
+
+    async function syncBingoRoomState() {
+      if (!PAYMENT_SERVER_URL) return;
+      try {
+        const res = await fetch(`${PAYMENT_SERVER_URL}/api/bingo/state?stake=${currentStake}`);
+        const data = await res.json();
+        if (data && data.ok && typeof data.players_count === "number") {
+          serverBingoPlayersCount = Math.max(0, Math.round(data.players_count));
+          refreshTopHud();
+        }
+      } catch (e) {}
+    }
 
     function setBalance(nextVal) {
       currentBal = Math.max(0, Number(nextVal) || 0);
@@ -1816,15 +1845,15 @@
       return isLive || countdownActive;
     }
 
-    function getRoundBreakdown(stake, playersCount = MAX_PLAYERS_PER_ROUND) {
-      const safePlayers = Math.min(Math.max(1, playersCount), MAX_PLAYERS_PER_ROUND);
+    function getRoundBreakdown(stake, playersCount = getActiveBingoPlayersCount()) {
+      const safePlayers = Math.max(0, Math.round(playersCount || 0));
       const totalPool = stake * safePlayers;
       const adminAmount = Math.round(totalPool * ADMIN_SHARE);
       const winAmount = totalPool - adminAmount;
       return { players: safePlayers, totalPool, winAmount, adminAmount };
     }
 
-    function computeWinForStake(stake, playersCount = MAX_PLAYERS_PER_ROUND) {
+    function computeWinForStake(stake, playersCount = getActiveBingoPlayersCount()) {
       return getRoundBreakdown(stake, playersCount).winAmount;
     }
 
@@ -1926,7 +1955,10 @@
     }
 
     function refreshTopHud() {
-      const winAmt = computeWinForStake(currentStake, MAX_PLAYERS_PER_ROUND);
+      const playersCount = getActiveBingoPlayersCount();
+      const winAmt = computeWinForStake(currentStake, playersCount);
+      const playersCountEl = document.getElementById("bingo-players-count");
+      if (playersCountEl) playersCountEl.textContent = String(playersCount);
       document.getElementById("lobby-bal").textContent = `${Math.round(currentBal)} ETB`;
       document.getElementById("stake-bal").textContent = `${Math.round(currentBal)} ETB`;
       document.getElementById("top-bal").textContent = `${Math.round(currentBal)}`;
@@ -1949,10 +1981,12 @@
         target.style.display = "block";
       }
       refreshTopHud();
+      syncBingoRoomState();
     }
 
     function refreshCurrentScreen() {
       syncBalanceFromServer();
+      syncBingoRoomState();
       refreshTopHud();
       syncSoundUI();
       const activeScreen = document.querySelector(".screen.active");
@@ -2391,7 +2425,7 @@
     function triggerWinnerModal(cardNum, winCells) {
       stopBingoTimers();
       isLive = false;
-      const breakdown = getRoundBreakdown(currentStake, MAX_PLAYERS_PER_ROUND);
+      const breakdown = getRoundBreakdown(currentStake, getActiveBingoPlayersCount());
       const payout = breakdown.winAmount;
       adminCommissionTotal += breakdown.adminAmount;
       applyBalanceDelta(payout);
@@ -2431,6 +2465,7 @@
     refreshTopHud();
     updatePreGameUI();
     syncBalanceFromServer();
+    syncBingoRoomState();
 
     if (registeredAccounts && (registeredAccounts.telebirr || registeredAccounts.cbe)) {
       showScreen("screen-lobby");
