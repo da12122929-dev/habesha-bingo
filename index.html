@@ -1299,7 +1299,7 @@
     const MIN_WITHDRAW_ETB = 50;
     const STAKES_LIST = [10, 20, 50, 100];
     const STORAGE_KEY_USER_ACCOUNTS = "habesha_games_registered_accounts_v1";
-    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v5";
+    const STORAGE_KEY_BALANCE = "habesha_games_saved_balance_v6";
 
     const RECEIVER_INFO = {
       name: "Daniel Gebreslase",
@@ -1331,6 +1331,18 @@
 
     const tgUserId = getTelegramUserId();
 
+    function clearOldBalanceStorageKeys() {
+      try {
+        [
+          "habesha_games_saved_balance_v1",
+          "habesha_games_saved_balance_v2",
+          "habesha_games_saved_balance_v3",
+          "habesha_games_saved_balance_v4",
+          "habesha_games_saved_balance_v5"
+        ].forEach(k => localStorage.removeItem(k));
+      } catch (e) {}
+    }
+
     function readSavedBalanceFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_BALANCE);
@@ -1345,6 +1357,7 @@
     }
 
     function loadPersistedBalance() {
+      clearOldBalanceStorageKeys();
       const qBalRaw = params.get("bal");
       if (qBalRaw !== null && qBalRaw.trim() !== "") {
         const qBal = parseFloat(qBalRaw);
