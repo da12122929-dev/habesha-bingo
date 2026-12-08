@@ -335,6 +335,9 @@
       color: #042812;
       border-color: #6ee7b7;
     }
+    .card-num-btn.picked.no-remove {
+      cursor: default;
+    }
     .card-num-btn.locked {
       cursor: not-allowed;
     }
@@ -1842,7 +1845,11 @@
     }
 
     function isCardSelectionLocked() {
-      return isLive || countdownActive;
+      return isLive;
+    }
+
+    function canRemovePickedCard() {
+      return !isLive && !countdownActive;
     }
 
     function getRoundBreakdown(stake, playersCount = getActiveBingoPlayersCount()) {
@@ -2072,12 +2079,14 @@
       const grid = document.getElementById("cards-150-grid");
       grid.innerHTML = "";
       const locked = isCardSelectionLocked();
+      const noRemove = !canRemovePickedCard();
       const atMax = selectedCards.length >= MAX_CARDS;
       for (let i = 1; i <= 150; i++) {
         const btn = document.createElement("div");
         const isPicked = selectedCards.includes(i);
         btn.className = "card-num-btn" +
           (isPicked ? " picked" : "") +
+          (isPicked && noRemove ? " no-remove" : "") +
           (locked ? " locked" : "") +
           (!isPicked && atMax ? " full-cap" : "");
         btn.textContent = i;
@@ -2107,17 +2116,21 @@
 
     function onCardGridClick(num) {
       if (isCardSelectionLocked()) {
-        alert("START ስለተባለ ቁጥር መቀየር ወይም መሰረዝ አይቻልም!");
+        alert("ጨዋታው ስለጀመረ ቁጥር መቀየር ወይም መሰረዝ አይቻልም!");
         return;
       }
       if (selectedCards.includes(num)) {
+        if (!canRemovePickedCard()) {
+          alert("45 ሰከንድ እየቆጠረ ስለሆነ የመረጡትን ቁጥር ማጥፋት አይቻልም! አዲስ ተጨማሪ ቁጥር (እስከ 3) ብቻ መጨመር ይችላሉ።");
+          return;
+        }
         removeSingleCard(num);
         refreshTopHud();
         updatePreGameUI();
         return;
       }
       if (!addSingleCardIfAllowed(num)) {
-        alert("በአንድ ዙር እስከ 3 ካርዶች ብቻ መያዝ ይቻላል! ሌላ ለመቀየር የተመረጠውን ቁጥር ተጭነው ያንሱት።");
+        alert("በአንድ ዙር እስከ 3 ካርዶች ብቻ መያዝ ይቻላል!");
         return;
       }
       document.getElementById("missed-round-banner").classList.remove("show");
@@ -2127,7 +2140,7 @@
 
     function pickRandomCards(count) {
       if (isCardSelectionLocked()) {
-        alert("START ስለተባለ ካርድ መቀየር አይቻልም!");
+        alert("ጨዋታው ስለጀመረ ካርድ መቀየር አይቻልም!");
         return;
       }
       const availableSlots = MAX_CARDS - selectedCards.length;
@@ -2191,7 +2204,7 @@
       if (!selectedCards.length) {
         summary.textContent = `ካርዶች (0/${MAX_CARDS}): የለም`;
         startBtn.classList.remove("ready");
-        statusEl.textContent = "Waiting for card...";
+        statusEl.textContent = countdownActive ? "45s (Can Add)" : "Waiting for card...";
         box.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards and press START!</div>`;
         return;
       }
@@ -2200,7 +2213,7 @@
       startBtn.classList.add("ready");
       const canAddMore = selectedCards.length < MAX_CARDS;
       statusEl.textContent = countdownActive
-        ? "45s (Locked)"
+        ? (canAddMore ? "45s (Can Add)" : "45s (3/3)")
         : (canAddMore ? "Can Change (+Add)" : "3/3 (Can Change)");
       const lastCard = selectedCards[selectedCards.length - 1];
       box.innerHTML = createBingoTableHTML(lastCard);
@@ -2308,13 +2321,14 @@
         enterIdleCardPicker(true);
         return;
       }
-      if (currentBal < currentStake) {
-        alert(`⚠️ ለ Bingo ${currentStake} በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — እባክዎ Deposit ያድርጉ።`);
+      const totalStakeCost = currentStake * selectedCards.length;
+      if (currentBal < totalStakeCost) {
+        alert(`⚠️ ለ ${selectedCards.length} ካርድ (እያንዳንዳቸው ${currentStake} ETB = ${totalStakeCost} ETB) በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — እባክዎ Deposit ያድርጉ።`);
         enterIdleCardPicker(false);
         return;
       }
 
-      applyBalanceDelta(-currentStake);
+      applyBalanceDelta(-totalStakeCost);
       stopBingoTimers();
       isLive = true;
       pool75 = Array.from({ length: 75 }, (_, i) => i + 1);
@@ -2345,8 +2359,9 @@
         alert("መጀመሪያ 1፣ 2 ወይም 3 ካርዶች ይምረጡ (ወይም x1 / x2 ይጫኑ) — ቆጠራው የሚጀምረው ካርድ ተይዞ START ሲባል ነው!");
         return;
       }
-      if (currentBal < currentStake) {
-        alert(`⚠️ ለ Bingo ${currentStake} በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — "+" ወይም 💳 Wallet ተጭነው Deposit ያድርጉ።`);
+      const totalStakeCost = currentStake * selectedCards.length;
+      if (currentBal < totalStakeCost) {
+        alert(`⚠️ ለ ${selectedCards.length} ካርድ (${totalStakeCost} ETB) በቂ ባላንስ የለዎትም (ባላንስዎ: ${Math.round(currentBal)} ETB) — "+" ወይም 💳 Wallet ተጭነው Deposit ያድርጉ።`);
         return;
       }
       if (countdownActive) return;
