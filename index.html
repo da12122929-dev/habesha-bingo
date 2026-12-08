@@ -310,7 +310,7 @@
     }
     .missed-note.show { display: block; }
 
-    .cards-150 {
+    .cards-200 {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
       gap: 4px;
@@ -1134,12 +1134,12 @@
           <span class="badge-dark" id="pre-status">Waiting for card...</span>
         </div>
 
-        <div class="cards-150" id="cards-150-grid"></div>
+        <div class="cards-200" id="cards-200-grid"></div>
 
         <div class="pre-bottom">
           <div class="preview-slot" id="pre-preview-box">
             <div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">
-              Pick 1 to 3 cards and press START!
+              Pick 1 to 3 cards (1-200) and press START!
             </div>
           </div>
 
@@ -1293,6 +1293,7 @@
 
   <script>
     const MAX_CARDS = 3;
+    const TOTAL_CARDS_COUNT = 200;
     const PICK_COUNTDOWN_SEC = 45;
     const AUTO_DRAW_INTERVAL_MS = 2200;
     const MIN_DEPOSIT_ETB = 20;
@@ -1386,6 +1387,7 @@
     let currentStake = 10;
     let serverPlayersByStake = {};
     let serverBingoPlayersCount = null;
+    let serverSimultaneousWinnersCount = null;
 
     let regMode = "telebirr";
     let registeredAccounts = loadRegisteredAccounts();
@@ -1444,6 +1446,18 @@
       return total;
     }
 
+    function getSimultaneousWinnersCount(localWinnersCount = 1) {
+      let count = Math.max(1, localWinnersCount);
+      if (typeof serverSimultaneousWinnersCount === "number" && !isNaN(serverSimultaneousWinnersCount)) {
+        count = Math.max(count, Math.round(serverSimultaneousWinnersCount));
+      }
+      const qWinners = parseInt(params.get("winners") || "", 10);
+      if (!isNaN(qWinners) && qWinners >= 1) {
+        count = Math.max(count, qWinners);
+      }
+      return count;
+    }
+
     async function syncBingoRoomState() {
       if (!PAYMENT_SERVER_URL) return;
       try {
@@ -1453,6 +1467,9 @@
           if (typeof data.players_count === "number") {
             serverBingoPlayersCount = Math.max(0, Math.round(data.players_count));
             serverPlayersByStake[currentStake] = serverBingoPlayersCount;
+          }
+          if (typeof data.winners_count === "number") {
+            serverSimultaneousWinnersCount = Math.max(1, Math.round(data.winners_count));
           }
           if (data.stakes && typeof data.stakes === "object") {
             for (const st of STAKES_LIST) {
@@ -1896,14 +1913,22 @@
       return !isLive && !countdownActive;
     }
 
-    function getRoundBreakdown(stake, playersCount = getPlayersCountForStake(stake)) {
+    function getRoundBreakdown(stake, playersCount = getPlayersCountForStake(stake), winnersCount = 1) {
       const safePlayers = Math.max(0, Math.round(playersCount || 0));
-      const winAmount = stake * safePlayers;
-      return { players: safePlayers, totalPool: winAmount, winAmount };
+      const totalPot = stake * safePlayers;
+      const safeWinners = Math.max(1, Math.round(winnersCount || 1));
+      const sharePerWinner = Math.floor(totalPot / safeWinners);
+      return {
+        players: safePlayers,
+        totalPool: totalPot,
+        winAmount: totalPot,
+        winnersCount: safeWinners,
+        sharePerWinner: sharePerWinner
+      };
     }
 
     function computeWinForStake(stake, playersCount = getPlayersCountForStake(stake)) {
-      return getRoundBreakdown(stake, playersCount).winAmount;
+      return getRoundBreakdown(stake, playersCount, 1).winAmount;
     }
 
     function renderStakeButtons() {
@@ -2122,13 +2147,13 @@
       return rows;
     }
 
-    function render150Grid() {
-      const grid = document.getElementById("cards-150-grid");
+    function render200Grid() {
+      const grid = document.getElementById("cards-200-grid");
       grid.innerHTML = "";
       const locked = isCardSelectionLocked();
       const noRemove = !canRemovePickedCard();
       const atMax = selectedCards.length >= MAX_CARDS;
-      for (let i = 1; i <= 150; i++) {
+      for (let i = 1; i <= TOTAL_CARDS_COUNT; i++) {
         const btn = document.createElement("div");
         const isPicked = selectedCards.includes(i);
         btn.className = "card-num-btn" +
@@ -2198,9 +2223,9 @@
       const toAdd = Math.min(count, availableSlots);
       let added = 0;
       let guard = 0;
-      while (added < toAdd && guard < 500) {
+      while (added < toAdd && guard < 800) {
         guard += 1;
-        const r = Math.floor(Math.random() * 150) + 1;
+        const r = Math.floor(Math.random() * TOTAL_CARDS_COUNT) + 1;
         if (!selectedCards.includes(r)) {
           addSingleCardIfAllowed(r);
           added += 1;
@@ -2241,7 +2266,7 @@
     }
 
     function updatePreGameUI() {
-      render150Grid();
+      render200Grid();
       updatePickerTimerBadge();
       const summary = document.getElementById("picked-summary");
       const startBtn = document.getElementById("start-game-btn");
@@ -2252,7 +2277,7 @@
         summary.textContent = `ካርዶች (0/${MAX_CARDS}): የለም`;
         startBtn.classList.remove("ready");
         statusEl.textContent = countdownActive ? "45s (Can Add)" : "Waiting for card...";
-        box.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards and press START!</div>`;
+        box.innerHTML = `<div style="font-size:12px; color:#a7f3d0; text-align:center; margin-top:55px;">Pick 1 to 3 cards (1-200) and press START!</div>`;
         return;
       }
 
@@ -2325,6 +2350,17 @@
       return null;
     }
 
+    function findAllWinningCards() {
+      const winners = [];
+      for (const cNum of selectedCards) {
+        const winCells = getWinningLineCells(cNum);
+        if (winCells) {
+          winners.push({ cardNum: cNum, winCells });
+        }
+      }
+      return winners;
+    }
+
     function callNextBall() {
       if (!isLive) return;
       if (!pool75.length) {
@@ -2353,12 +2389,9 @@
       renderLiveCards();
 
       if (autoWinEnabled) {
-        for (const cNum of selectedCards) {
-          const winCells = getWinningLineCells(cNum);
-          if (winCells) {
-            triggerWinnerModal(cNum, winCells);
-            break;
-          }
+        const winners = findAllWinningCards();
+        if (winners.length > 0) {
+          triggerWinnerModal(winners);
         }
       }
     }
@@ -2474,31 +2507,40 @@
     }
 
     function claimBingoAction() {
-      for (const cNum of selectedCards) {
-        const winCells = getWinningLineCells(cNum);
-        if (winCells) {
-          triggerWinnerModal(cNum, winCells);
-          return;
-        }
+      const winners = findAllWinningCards();
+      if (winners.length > 0) {
+        triggerWinnerModal(winners);
+        return;
       }
       alert("❌ ገና በየትኛውም ካርድ BINGO አልሞላም! ተጨማሪ ቁጥሮች ይጠሩ።");
     }
 
-    function triggerWinnerModal(cardNum, winCells) {
+    function triggerWinnerModal(winnersInput) {
       stopBingoTimers();
       isLive = false;
-      const breakdown = getRoundBreakdown(currentStake, getActiveBingoPlayersCount());
-      const payout = breakdown.winAmount;
+      const winnersList = Array.isArray(winnersInput)
+        ? winnersInput
+        : [{ cardNum: winnersInput, winCells: getWinningLineCells(winnersInput) }];
+
+      const totalWinners = getSimultaneousWinnersCount(winnersList.length);
+      const breakdown = getRoundBreakdown(currentStake, getActiveBingoPlayersCount(), totalWinners);
+      const payout = breakdown.sharePerWinner;
       applyBalanceDelta(payout);
 
       const uname = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username
         ? `@${tg.initDataUnsafe.user.username}`
         : "@Player";
 
+      const firstWinner = winnersList[0];
+      const cardsLabel = winnersList.map(w => `#${w.cardNum}`).join(", ");
+      const splitNote = totalWinners > 1
+        ? ` · ${totalWinners} winners split (${breakdown.winAmount} ETB ÷ ${totalWinners})`
+        : "";
+
       document.getElementById("win-player-label").textContent = uname;
       document.getElementById("win-amount-label").textContent = `${payout} ETB paid`;
-      document.getElementById("win-detail-label").textContent = `Card #${cardNum} · Call ${calledNumbers.length}`;
-      document.getElementById("win-card-render").innerHTML = createBingoTableHTML(cardNum, winCells);
+      document.getElementById("win-detail-label").textContent = `Card ${cardsLabel} · Call ${calledNumbers.length}${splitNote}`;
+      document.getElementById("win-card-render").innerHTML = createBingoTableHTML(firstWinner.cardNum, firstWinner.winCells);
       document.getElementById("win-modal").classList.add("show");
     }
 
